@@ -177,3 +177,21 @@
 | 채택 | `docs/platform/CLIENT/IOS/`, `docs/ui/IOS/`, `docs/spec/<DOMAIN>/CLIENT/IOS/`에 ANDROID와 같은 파일 번호와 이름으로 둔다. 플랫폼 문서의 첫 제목은 `# 2-2 요구사항: iOS`처럼 끝에 구분한다.<br>iOS 결정 ID는 접두사 `I-`를 쓰고 세트마다 번호 구간을 나눠 충돌을 막는다. 구간은 platform I-001~I-029, ui I-030~I-059, ACCOUNT I-060~I-079, PAYMENT I-080~I-089, CHAT I-090~I-109, STORY I-110~I-139, NOTIFICATION I-140~I-159, MODERATION I-160~I-169이다. |
 | 영향 | 진입 문서, 작성 가이드, 용어집, 분석 기준과 운영 문서에 iOS 적용 범위를 더한다. iOS 저장소 `manyak-ios`는 생성 전이므로 IOS 세트의 코드 위치는 계획 모듈로만 적고 파일 링크를 두지 않는다. |
 | 근거 | [KNK-2154](https://kimandkang.atlassian.net/browse/KNK-2154) |
+
+<br>
+
+<a id="c-027"></a>
+
+**C-027. iOS 플랫폼 기반 결정 ID에 I-170~I-199 구간을 더함**
+
+| 항목 | 내용 |
+|---|---|
+| 날짜 | 2026-11-29 |
+| 상태 | Accepted |
+| 관계 | [C-026](#c-026)의 구간 배정을 유지하고 platform 구간만 늘린다. |
+| 승인 근거 | 2026-11-29 KNK-2153 작업 대화에서 사용자가 하네스 문서 결정을 위임했다. |
+| 배경 | platform 구간 I-001~I-029를 모두 썼고 I-019를 대체할 결정에 새 ID가 필요하다. I-169 다음 번호는 어느 세트에도 배정되지 않았다. |
+| 채택 | platform iOS 결정은 I-001~I-029에 이어 I-170~I-199를 쓴다. 다른 세트의 구간은 바꾸지 않는다. |
+| 대안 | 다른 세트 구간의 남은 번호를 씀: 세트마다 구간을 나눠 ID의 출처를 구분하는 C-026의 규칙이 깨진다. |
+| 영향 | `docs/platform/CLIENT/IOS/DECISIONS.md`의 기록 규칙에 새 구간을 적는다. |
+| 근거 | [KNK-2153](https://kimandkang.atlassian.net/browse/KNK-2153) |

@@ -6,7 +6,7 @@
 
 | 단계 | 실행 |
 |---|---|
-| 요청 | 이어쓰기, 재생성과 입력 수정은 POST, 이어받기는 본문 없는 GET. `Accept: text/event-stream`. 공용 요청 계층의 공통 헤더와 인증 경계(선제 재발급, 401 뒤 재발급 한 번과 재전송 한 번) 사용. `X-Manyak-App-Version` 없음 |
+| 요청 | 이어쓰기, 재생성과 입력 수정은 POST, 이어받기는 본문 없는 GET. `Accept: text/event-stream`. 공용 요청 계층의 공통 헤더와 인증 경계(선제 재발급, 401 뒤 재발급 한 번과 재전송 한 번) 사용 |
 | 본문 | 이어쓰기 `userInput`, `lastTurnId`, `realtimeImage`. 첫 턴의 `lastTurnId`는 키를 생략하지 않고 null로 씀. 선택 값을 생략하는 기본 인코딩과 별개로 이 필드만 명시 인코딩<br>재생성 마지막 `turnId`, `realtimeImage`. 사용자 입력을 다시 보내지 않음<br>입력 수정 `turnId`, 앞뒤 공백을 뺀 `userInput`, `userSource: typed`, `realtimeImage`<br>`realtimeImage`는 요청 스냅샷 값을 항상 명시 |
 | 수신 | `URLSession.bytes`로 응답을 받아 상태와 `Content-Type`을 확인한 뒤 바이트를 순서대로 읽음. 서드파티 SSE 라이브러리 없음 ([I-090](DECISIONS.md#i-090)) |
 | 시간 제한 | 새 바이트가 60초 동안 없으면 읽기 시간 초과. 연결 전체 시간 상한 없음. 일반 요청의 시간 설정은 바꾸지 않음 ([I-092](DECISIONS.md#i-092)) |
