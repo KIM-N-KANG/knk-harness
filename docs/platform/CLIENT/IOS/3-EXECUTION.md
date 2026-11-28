@@ -22,13 +22,14 @@
 
 ### 3-2 네트워크 요청
 
-`ManyakNetwork`는 `URLSession`의 async 메서드 위에 요청 래퍼를 둔다. 인증이 없는 클라이언트(로그인, 재발급)와 인증 클라이언트 두 가지를 두며 공통 헤더, 인증과 오류 변환은 이 래퍼에서만 처리한다. 헤더의 의미와 오류 본문 형식은 [공통 연동](../CONTRACT.md)을 따른다.
+`ManyakNetwork`는 `URLSession`의 async 메서드 위에 요청 래퍼를 둔다. 인증이 없는 클라이언트(로그인, 재발급)와 인증 클라이언트 두 가지를 두며 공통 헤더, 인증과 오류 변환은 이 래퍼에서만 처리한다. 헤더의 의미와 오류 본문 형식은 [공통 연동](../CONTRACT.md)을 따르며 플랫폼과 앱 버전 헤더의 서버 판정은 [ACCOUNT 백엔드 요청 헤더](../../../spec/ACCOUNT/BACKEND/4-2-CONTRACT.md#4-2-1-공통-규칙과-헤더)가 정한다.
 
 | 헤더 | 처리 |
 |---|---|
 | `X-Manyak-Device-Id` | 첫 요청 전에 만든 기기 ID를 모든 요청에 실음. 값이 없으면 필수 경로 요청을 보내지 않음 |
 | `X-Manyak-Session-Id` | 분석 세션 값이 있을 때만 실음 |
-| `X-Manyak-App-Version` | 미정(서버 선행 변경 필요). 현재 서버는 이 헤더가 있으면 분석 `platform`을 `Android`로 기록하므로 싣지 않음 ([I-019](DECISIONS.md#i-019)) |
+| `X-Manyak-Platform` | 모든 요청에 `ios`를 실음 ([I-170](DECISIONS.md#i-170)) |
+| `X-Manyak-App-Version` | 모든 요청에 마케팅 버전(`CFBundleShortVersionString`)을 실음 ([I-170](DECISIONS.md#i-170)) |
 | `X-Manyak-Request-Id` | 생성하지 않음. 응답 값을 오류의 `requestId`로 보관 |
 
 기기 ID의 생성, 교체와 분석 SDK 주입 순서는 ACCOUNT가 정한다. 인증 클라이언트는 `ManyakAuth`가 구현한 토큰 포트로 access 토큰을 붙인다. 만료 전 선제 재발급, 401 뒤 재발급 한 번과 원 요청 재전송 한 번, 앱 전체에서 재발급을 하나만 실행하는 직렬화는 이 경계에서만 처리하며 재발급 결과별 세션 처리와 시간 기준은 ACCOUNT를 따른다. ([ACCOUNT iOS 재발급](../../../spec/ACCOUNT/CLIENT/IOS/4-4-EXECUTION.md#4-4-2-재발급))

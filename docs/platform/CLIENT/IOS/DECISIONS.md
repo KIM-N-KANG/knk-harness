@@ -10,7 +10,7 @@
 - 상태와 구현 설명은 원본의 기록 시점을 기준으로 해석한다. 현재 적용 여부나 배포 완료를 과거 기록만으로 단정하지 않는다.
 - 결정이 바뀌면 새 ID로 기록하고 대체하는 결정과 적용 범위를 명시한다.
 - 원문에 구분되지 않은 배경, 대안과 영향은 추측해서 보충하지 않는다.
-- 이 세트의 ID는 I-001부터 I-029까지 쓴다. 사용자가 확인하기 전의 작성 중 결정은 상태를 Proposed로 둔다.
+- 이 세트의 ID는 I-001부터 I-029까지 쓰고 이어서 I-170부터 I-199까지 쓴다. ([C-027](../../../reference/decisions/DOCUMENTATION.md#c-027)) 사용자가 확인하기 전의 작성 중 결정은 상태를 Proposed로 둔다.
 
 <br>
 
@@ -387,7 +387,7 @@
 |---|---|
 | 날짜 | 2026-11-28 |
 | 상태 | Accepted |
-| 관계 | 없음 |
+| 관계 | [I-170](#i-170)이 대체한다(2026-11-29) |
 | 승인 근거 | KNK-2154 작업 대화에서 사용자가 확정했다 |
 | 배경 | [ACCOUNT 백엔드 계약](../../../spec/ACCOUNT/BACKEND/4-2-CONTRACT.md#4-2-1-공통-규칙과-헤더)은 이 헤더를 Android 앱이 모든 요청에 싣는 앱 버전으로 정하고, 서버는 헤더가 있으면 서버 분석 이벤트의 `platform`을 `Android`로 기록한다([5-4-9 분석 이벤트](../../../spec/ACCOUNT/BACKEND/5-4-OBSERVABILITY.md#5-4-9-분석-이벤트)). |
 | 채택 | iOS는 서버가 iOS를 구분하는 계약을 추가하기 전까지 이 헤더를 싣지 않는다. 헤더 값과 형식은 미정(서버 선행 변경 필요)이다. |
@@ -595,3 +595,23 @@
 | 이유 | 첫 버전에는 단계적 출시를 선택할 수 없다. |
 | 영향 | 첫 버전은 비교할 직전 버전이 없어 버전 비교 중단 기준을 적용하지 않고 같은 지표를 출시 뒤 관찰한다. 문제가 있으면 수정판을 낸다. |
 | 근거 | [Apple 도움말: Release a version update in phases](https://developer.apple.com/help/app-store-connect/update-your-app/release-a-version-update-in-phases/)(2026-11-28 확인) |
+
+<br>
+
+<a id="i-170"></a>
+<a id="i-170-x-manyak-platform과-x-manyak-app-version-헤더를-모든-요청에-실음"></a>
+
+**I-170. X-Manyak-Platform과 X-Manyak-App-Version 헤더를 모든 요청에 실음**
+
+| 항목 | 내용 |
+|---|---|
+| 날짜 | 2026-11-29 |
+| 상태 | Accepted |
+| 관계 | [I-019](#i-019)를 대체한다. 적용 범위는 `ManyakNetwork`의 인증이 없는 클라이언트와 인증 클라이언트가 보내는 모든 요청(SSE 포함)이다 |
+| 승인 근거 | 2026-11-29 KNK-2153 작업 대화에서 사용자가 I-019를 새 결정으로 갱신하도록 요청했다 |
+| 배경 | I-019는 서버가 `X-Manyak-App-Version`이 있는 요청을 Android로 기록해서 이 헤더를 싣지 않았다. [ACCOUNT 백엔드 결정 22](../../../spec/ACCOUNT/BACKEND/DECISIONS.md#8-관측)(2026-11-28)로 서버는 `X-Manyak-Platform`(`ios`, `android`, `web`)으로 요청 플랫폼을 판정하고, 이 헤더가 없거나 다른 값인데 `X-Manyak-App-Version`이 있을 때만 `android`로 판정한다. 서버 담당자는 iOS 앱이 두 헤더를 함께 보낸다고 답했고 서버 변경은 KNK-2170으로 끝났다. |
+| 채택 | 모든 요청에 `X-Manyak-Platform: ios`와 `X-Manyak-App-Version`을 싣는다. 앱 버전 값은 마케팅 버전(`CFBundleShortVersionString`)이다. |
+| 대안 | `X-Manyak-Platform`만 실음: 서버 분석 이벤트, 로그와 Sentry에 `app_version`이 없어 iOS 버전별로 오류와 이벤트를 나눌 수 없다 |
+| 이유 | iOS 요청도 서버 분석 이벤트, 로그와 Sentry에 플랫폼과 앱 버전이 남는다. 피드백의 `appVersion`([CHAT I-099](../../../spec/CHAT/CLIENT/IOS/DECISIONS.md#i-099))과 같은 값이라 두 기록의 버전이 맞는다. |
+| 영향 | iOS 요청의 서버 분석 이벤트가 `platform` `iOS`와 `app_version`으로 기록된다. 서버 분석 이벤트에는 1~50자인 앱 버전만 실린다. Amplitude Swift SDK가 클라이언트 이벤트에 싣는 `platform` 값과 서버 값 `iOS`가 같은지는 첫 dev 이벤트에서 대조한다. |
+| 근거 | [ACCOUNT 백엔드 요청 헤더](../../../spec/ACCOUNT/BACKEND/4-2-CONTRACT.md#4-2-1-공통-규칙과-헤더), [ACCOUNT 백엔드 결정 22](../../../spec/ACCOUNT/BACKEND/DECISIONS.md#8-관측), [KNK-2170](https://kimandkang.atlassian.net/browse/KNK-2170), [KNK-2153](https://kimandkang.atlassian.net/browse/KNK-2153) |
