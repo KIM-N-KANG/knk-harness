@@ -6,11 +6,11 @@
 
 | 단계 | 실행 |
 |---|---|
-| SDK 초기화 | Kakao SDK는 앱 시작 때 첫 화면과 URL 처리 전에 네이티브 앱 키로 초기화. Google Sign-In은 iOS 클라이언트 ID와 서버 클라이언트 ID로 설정. 키가 비면 SDK를 호출하지 않고 `ProviderNotConfigured` |
+| SDK 초기화 | Kakao SDK는 앱 시작 때 첫 화면과 URL 처리 전에 네이티브 앱 키로 초기화. Google Sign-In은 iOS 클라이언트 ID와 서버 클라이언트 ID로 설정. 키가 비었거나 키로 만든 복귀 URL 스킴이 `Info.plist`에 없으면 SDK를 호출하지 않고 `ProviderNotConfigured` ([I-072](DECISIONS.md#i-072)) |
 | 복귀 URL | 앱 타깃이 받은 URL을 먼저 `ManyakAuth`에 넘겨 제공자 SDK의 복귀인지 판정. 제공자 복귀는 앱 열기 진입으로 해석하지 않음 ([공통 UI 앱 열기 링크](../../../../ui/IOS/4-4-EXECUTION.md#4-4-1-앱-열기-링크와-푸시-진입)) |
-| Kakao 인증 | 카카오톡 앱 로그인을 쓸 수 있으면 먼저 시도. 쓸 수 없거나 취소 외 이유로 실패하면 카카오 계정 로그인. 사용자 취소는 `ProviderCancelled`이고 폴백 없음. ID 토큰 없는 성공은 `ProviderFailed` |
-| Google 인증 | SDK 로그인 화면에서 ID 토큰 수신. 취소는 `ProviderCancelled`, 그 밖의 SDK 실패는 `ProviderFailed`. SDK의 이전 로그인 복원으로 토큰을 받지 않음 |
-| 소셜 인증 | SDK 신원 인증과 서버 로그인 분리. 자동 반복 없음 |
+| Kakao 인증 | 카카오톡 앱 로그인을 쓸 수 있으면 먼저 시도. 쓸 수 없거나 취소 외 이유로 실패하면 카카오 계정 로그인. 사용자 취소는 `ProviderCancelled`이고 폴백 없음. 카카오톡에서 복귀 URL 없이 앱으로 돌아오면 사용자 취소 ([I-074](DECISIONS.md#i-074)). ID 토큰 없는 성공은 `ProviderFailed`. ID 토큰을 꺼낸 뒤 SDK가 저장한 토큰을 지움 ([I-073](DECISIONS.md#i-073)) |
+| Google 인증 | SDK 로그인 화면에서 ID 토큰 수신. 취소는 `ProviderCancelled`, 그 밖의 SDK 실패는 `ProviderFailed`. SDK의 이전 로그인 복원으로 토큰을 받지 않음. ID 토큰을 꺼낸 뒤 SDK의 로컬 로그인 상태를 지움 ([I-073](DECISIONS.md#i-073)) |
+| 소셜 인증 | SDK 신원 인증과 서버 로그인 분리. 자동 반복 없음. 진행 중인 로그인이 있으면 새 로그인을 시작하지 않음 |
 | 가입 대기 | `CONSENT_REQUIRED`이면 토큰 저장 없이 대기 공개. 프로세스 종료 후 인증 진행 표시 복원 금지 |
 | 가입 완료 | 서버 완료 → 토큰 저장 → 회원 공개 → 대기 해제 → 서버 회원 동의 재확인 |
 | 신규 가입 기록 | `isNewUser`가 참인 토큰을 저장한 같은 인증 작업에서 등록된 `SignupOnboardingWriter`를 모두 호출 |
