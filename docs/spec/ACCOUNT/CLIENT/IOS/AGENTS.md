@@ -25,7 +25,7 @@
 
 ### 2 코드 위치
 
-iOS 저장소 `manyak-ios`에서 이 세트의 구현은 `ManyakAuth`의 Keychain 토큰, 세션 상태, `SessionGate`, 재발급, 제공자 로그인과 가입 대기의 동의 완료, `ManyakLogin`의 로그인 화면, 앱 타깃의 제공자 복귀 URL 전달만 있다. 아래는 이 세트를 구현하는 모듈이며 파일 링크를 두지 않는다.
+iOS 저장소 `manyak-ios`에서 이 세트의 구현은 `ManyakAuth`의 Keychain 토큰, 세션 상태, `SessionGate`, 재발급, 제공자 로그인과 가입 대기의 동의 완료, `ManyakLogin`의 로그인 화면, `ManyakLegal`의 동의 조회와 기록, 동의 시트와 법적 문서 화면, `ManyakCommon`의 `MemberConsent`, 앱 타깃의 제공자 복귀 URL 전달만 있다. 아래는 이 세트를 구현하는 모듈이며 파일 링크를 두지 않는다.
 
 | 계획 모듈 | 맡는 범위 |
 |---|---|
