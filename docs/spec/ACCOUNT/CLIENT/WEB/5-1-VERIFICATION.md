@@ -12,7 +12,7 @@
 | AUTH-GUEST, AUTH-MIGRATE | [게스트와 회원](2-2-REQUIREMENTS.md#2-2-1-게스트와-회원), [서재와 체험](2-2-REQUIREMENTS.md#2-2-2-서재와-체험) |
 | AUTH-LINK | [연동과 초대](../2-2-REQUIREMENTS.md#2-2-4-연동과-초대), [연동 실행](4-4-EXECUTION.md#4-4-4-계정-연동) |
 | AUTH-SESSION, AUTH-LOGOUT, MY-ACCOUNT-DELETION | [종료와 데이터 보호](../2-2-REQUIREMENTS.md#2-2-5-종료와-데이터-보호), [토큰 재발급과 종료](4-4-EXECUTION.md#4-4-2-토큰-재발급과-종료) |
-| MY-MENU | [마이 정보 순서](../3-1-INFORMATION-ARCHITECTURE.md#3-1-2-마이-정보-순서), [웹 마이](3-1-INFORMATION-ARCHITECTURE.md#3-1-2-마이와-문서) |
+| MY-MENU | [마이 정보 순서](../3-1-INFORMATION-ARCHITECTURE.md#3-1-2-마이-정보-순서), [웹 마이](3-1-INFORMATION-ARCHITECTURE.md#3-1-2-마이와-문서), [사업자 정보](../2-2-REQUIREMENTS.md#2-2-7-사업자-정보와-문서-링크) |
 | MY-PROFILE, MY-PERSONA | [프로필과 페르소나](../2-2-REQUIREMENTS.md#2-2-3-프로필과-페르소나), [화면 배치](../3-3-LAYOUT.md) |
 | MY-INVITE, ONBD-INVITE | [연동과 초대](../2-2-REQUIREMENTS.md#2-2-4-연동과-초대), [웹 접속 구분](2-2-REQUIREMENTS.md#2-2-3-로그인과-이관) |
 | LEGAL-DOC, LEGAL-ENTRY | [문서 동일성과 버전 구분](../2-2-REQUIREMENTS.md#2-2-2-로그인과-동의), [법적 콘텐츠](4-1-CONTRACT.md#4-1-2-법적-콘텐츠) |
@@ -241,7 +241,7 @@ WebKit 테스트 환경에서는 목 응답의 COOP 헤더만으로 창 참조 �
 | LEGAL-ENTRY-04 | P1  | 게스트(비로그인)                           | `/terms`, `/privacy` URL 직접 진입                             | 라우트 가드 없이 두 페이지 모두 열람 가능                                                                                     | ◐ e2e `legal/legal`(`/terms`만) | [3-1-1 화면과 진입](../3-1-INFORMATION-ARCHITECTURE.md#3-1-1-화면과-진입) 검수 기준              |
 | LEGAL-ENTRY-05 | P1  | 회원 로그인 상태                           | `/terms`, `/privacy` 진입                                      | 게스트와 동일하게 열람 가능(회원/게스트 무관)                                                                                 | 수동                            | [3-1-1 화면과 진입](../3-1-INFORMATION-ARCHITECTURE.md#3-1-1-화면과-진입)                        |
 | LEGAL-ENTRY-06 | P1 | `/terms`, `/privacy` 표시됨 | 헤더 마냑 로고 탭 | 로고는 링크가 아니라 이동하지 않음. 헤더에 링크 없음 | ✅ e2e `legal/legal` | [웹 문서 열람](../../../../ui/WEB/2-2-REQUIREMENTS.md#2-2-2-문서와-검색) |
-| LEGAL-ENTRY-08 | P1 | 서비스 안내(`/about`) 표시됨 | "약관 및 정책"의 "서비스 이용약관", "개인정보 처리방침" 링크 각각 탭 | 각 링크 뒤에 새 창 아이콘이 보이고, 새 브라우저 탭에서 `/terms`, `/privacy`를 각각 열며 원래 `/about` 탭 유지: 로그인 후에도 접근 가능한 상시 진입점 | ✅ e2e `my/service-info` | [3-3-2 서비스 안내](../../../../ui/3-3-LAYOUT.md#3-3-2-서비스-안내) |
+| LEGAL-ENTRY-09 | P1 | 게스트와 회원 각각 | 홈(`/`) 맨 아래 확인 | 섹션 목록 아래에 [3-3-7 홈과 마이 하단 사업자 정보](../3-3-LAYOUT.md#3-3-7-홈과-마이-하단-사업자-정보)의 구분선, 사업자 정보 여덟 쌍과 문서 링크 세 개를 접지 않고 표시. 내용과 링크 동작은 MY-MENU-23과 같음 | UI 검사(화면 표현) | [2-2-7 사업자 정보와 문서 링크](../2-2-REQUIREMENTS.md#2-2-7-사업자-정보와-문서-링크), KNK-2148 |
 
 <br>
 
@@ -253,7 +253,7 @@ WebKit 테스트 환경에서는 목 응답의 COOP 헤더만으로 창 참조 �
 
 | ID           | P   | 사전조건        | 절차                  | 기대 결과                                                                                                                                                                         | 자동화                                            | 근거                         |
 | ------------ | --- | --------------- | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- | ---------------------------- |
-| LEGAL-DOC-01 | P1  | `/terms` 진입   | 본문 확인, 세로 스크롤 | 제1조(목적)~제16조(문의처), 부칙까지 조문 섹션이 순서대로 렌더. 개인 운영 주체, 만 14세 이상 이용 조건, Google, Kakao 계정, 게스트 이관, 이프, 공개, 공유, AI 평가 데이터 조건을 포함하고 끝까지 스크롤 가능 | ◐ e2e `legal/legal`, unit `tests/features/legal/content.test.ts`, UI 검사(화면 표현) | [3-1-1 화면과 진입](../3-1-INFORMATION-ARCHITECTURE.md#3-1-1-화면과-진입) 화면 구성      |
+| LEGAL-DOC-01 | P1  | `/terms` 진입   | 본문 확인, 세로 스크롤 | 제1조(목적)~제16조(문의처)와 제8조 뒤의 제8조의2, 부칙까지 조문 섹션이 순서대로 렌더. 사업자 운영 주체, 만 14세 이상 이용 조건, Google, Kakao 계정, 게스트 이관, 이프와 유상 이프 구매, 공개, 공유, AI 평가 데이터 조건을 포함하고 끝까지 스크롤 가능 | ◐ e2e `legal/legal`, unit `tests/features/legal/content.test.ts`, UI 검사(화면 표현) | [3-1-1 화면과 진입](../3-1-INFORMATION-ARCHITECTURE.md#3-1-1-화면과-진입) 화면 구성      |
 | LEGAL-DOC-02 | P1  | `/privacy` 진입 | 본문 확인, 세로 스크롤 | 도입 문단 + "1. 개인정보처리자와 적용 범위"~"19. 개인정보 처리방침의 변경", 부칙 섹션 렌더. 웹, Android 실제 처리 항목, 보유기간, 위탁, 국외 이전, 권리 행사, 보호책임자, 이메일 포함 | ◐ e2e `legal/legal`, unit `tests/features/legal/content.test.ts`, UI 검사(화면 표현) | [3-1-1 화면과 진입](../3-1-INFORMATION-ARCHITECTURE.md#3-1-1-화면과-진입) 화면 구성      |
 | LEGAL-DOC-03 | P1 | 두 페이지 각각 | 본문 최상단 확인 | 본문 최상단에 문서 제목(h1) + "시행일 {날짜} · {버전}" 표기. 값은 `terms-content.ts`, `privacy-content.ts` 정본과 일치 | ✅ e2e `legal/legal` | [3-1-1 화면과 진입](../3-1-INFORMATION-ARCHITECTURE.md#3-1-1-화면과-진입) 검수 기준 |
 | LEGAL-DOC-04 | P2 | 두 페이지 각각 | 헤더 구성 확인 | 홈과 같은 크기의 마냑 로고(링크 아님)만 표시. 뒤로가기, 헤더 문서 제목, 하단 탭 없음 | ◐ e2e `legal/legal`, UI 검사(화면 표현) | [3-1-1 화면과 진입](../3-1-INFORMATION-ARCHITECTURE.md#3-1-1-화면과-진입), [웹 문서 열람](../../../../ui/WEB/2-2-REQUIREMENTS.md#2-2-2-문서와-검색) |
@@ -267,6 +267,10 @@ WebKit 테스트 환경에서는 목 응답의 COOP 헤더만으로 창 참조 �
 | LEGAL-DOC-12 | P1 | `/privacy` 진입 | Android 앱 Meta SDK 고지 확인 | "12. 행태정보의 수집 및 맞춤형 광고"가 웹 Meta 픽셀과 함께 Android 앱 Meta SDK 사용, 광고 식별자(AAID)와 앱 설치 및 실행 이벤트, 기기와 OS 정보의 Meta 직접 전송, 기기 설정의 광고 ID 삭제 또는 재설정 방법을 고지. Android 단말 저장 정보(2)는 광고 식별자 외 권한을 요청하지 않는다고 표시하고, 국외 이전(7)은 Meta SDK 경로를 제12항으로 위임하며 앱 단말 저장(11)에 Meta SDK 저장 정보를 반영 | ✅ unit `tests/features/legal/content.test.ts`(문구 계약) | KNK-1719 처리방침 v1.8, KNK-1718 Android Meta SDK |
 | LEGAL-DOC-13 | P1 | `/privacy` 진입 | Amplitude 전송 식별자와 해시 범위 확인 | 국외 이전(7)의 Amplitude 항목이 전송 정보를 기기 식별자와 로그인한 경우 회원 공개 식별자로 표시하고 "기기 식별자 해시"로 적지 않음. 안전성 확보 조치(10)는 기기 식별자 해시 처리를 서버 로그, 오류 기록, 데이터베이스 범위로 한정 | ✅ unit `tests/features/legal/content.test.ts`(문구 계약) | KNK-1766 처리방침 v1.9, [W-043](DECISIONS.md#w-043) |
 | LEGAL-DOC-14 | P1 | `/privacy` 진입 | 일본 저장과 처리 리전 고지 확인 | 위탁(6)이 Oracle Cloud Infrastructure 일본 오사카 리전의 서버, 데이터베이스, 캐시, 로그 처리와 저장, Cloudflare의 이미지 파일과 데이터베이스 백업 저장, CDN 운영을 표시하고 AWS와 한국 리전을 적지 않음. 국외 이전(7)이 Oracle(일본)의 서비스 데이터 상시 저장, Cloudflare의 아시아 태평양 지역 R2 저장, Vercel의 일본 오사카 리전 처리를 표시하고, Oracle과 R2 저장분의 보유기간을 제4항과 백업 최대 7일에 맞춤. 보유 기간(4)의 애플리케이션 로그 보관처에 CloudWatch를 적지 않음 | ✅ unit `tests/features/legal/content.test.ts`(문구 계약) | KNK-2134 처리방침 v1.10, KNK-2126 운영 OCI 오사카 이전, [W-043](DECISIONS.md#w-043) |
+| LEGAL-DOC-15 | P1 | `/terms` 진입 | 유상 이프 구매와 환불 조건 확인 | 정의(제2조)가 보상 이프와 유상 이프를 구분하고, 제8조가 보상 30일과 유상 5년 유효기간, 만료가 가까운 것부터 사용, 탈퇴 전 환불 요청 안내를 표시. 제8조의2가 그로블 결제창과 판매자인 운영자, Android 구매 불가, 구매 전 가격과 수량 표시, 보너스의 구매분 합산, 과오납금 환급, 결제일 7일 이내 미사용 구매분의 전액 청약철회, 일부 사용과 기간 경과 시 철회 제한과 법령상 예외, 표시 광고와 다른 경우 3개월과 30일, 이메일 요청과 3영업일 처리, 만 19세 미만 계약 취소와 예외, 서비스 종료 시 환불 기준을 표시. 제4조가 개정 전후 비교 공지, 불리한 변경의 개별 알림, 간주 동의를 표시하고 부칙이 시행 전 구매분의 경과 규정을 둠. 유상 구매 기능이 없다는 문구와 무료 시험적 서비스 표현 없음 | ✅ unit `tests/features/legal/content.test.ts`(문구 계약) | KNK-2138 약관 v1.5, [PAYMENT 제품 제약](../../../PAYMENT/BACKEND/2-REQUIREMENTS.md#2-4-제품-제약), [W-047](DECISIONS.md#w-047) |
+| LEGAL-DOC-16 | P1 | `/privacy` 진입 | 유상 이프 결제 정보 고지 확인 | 처리 항목(2)이 유상 이프 구매 정보(주문 공개 식별자, 상품, 결제 금액, 적립 수량, 주문 상태, 그로블 거래 식별자, 결제와 환불 일시, 회수 기록), 그로블에서 제공받는 휴대전화번호와 수집 설정 시 주문자명과 이메일, 결제수단 정보 미수신, 이메일 문의와 요청 정보를 표시하고 수집 방법에 그로블로부터의 제공과 문의처 이메일을 적음. 목적(3)에 결제 확인과 적립, 청약철회와 환불, 미성년자 계약 취소, 분쟁 대응을 표시. 보유 기간(4)이 전자상거래법과 같은 법 시행령 제6조에 따른 계약과 청약철회, 대금결제와 공급 기록 5년, 불만과 분쟁처리 기록 3년의 탈퇴 뒤 분리 보관, 이메일 요청의 5년과 1년 보관, 법정대리인 확인 자료의 확인 뒤 파기를 표시하고 유상 결제 기능이 없다는 문구를 적지 않음. 제3자 제공과 공개(5)가 그로블 결제창 주소의 주문 공개 식별자 전달을, 위탁(6)이 통신판매중개자인 그로블을 수탁자에서 제외함을 표시. 위탁(6)과 국외 이전(7)의 Google 항목에 Gmail 문의처 이메일 보관을, 만 14세 미만(15)에 법정 거래기록 보존 예외를 표시 | ✅ unit `tests/features/legal/content.test.ts`(문구 계약) | KNK-2138 처리방침 v1.11, [W-043](DECISIONS.md#w-043) |
+| LEGAL-DOC-17 | P1 | 두 페이지 각각 | 운영 주체와 문의처 확인 | 약관 제1조, 제3조, 제16조와 처리방침 도입 문단, 1항, 13항 전송자, 17항이 운영자를 사업자 나그네랩(대표 강경현)으로 표시하고 개인 운영자, 사이드 프로젝트, 사업자 정보 미등록 문구를 적지 않음. 약관 부칙이 세 조항과 기존 이용계약 승계 규정의 2026-12-04 선시행을, 처리방침 1항이 개인정보 이전과 이전받는 자의 주소, 전화번호, 이메일, 거부 방법을 표시. 문의처 이메일이 [공식 문의 이메일](4-1-CONTRACT.md#4-1-2-법적-콘텐츠)과 같고 위탁(6)과 국외 이전(7)이 Cloudflare의 문의처 이메일 전달을 표시. 광고 동의 처리 결과 통지의 전송자가 13항 전송자와 같음 | ✅ unit `tests/features/legal/content.test.ts`(문구 계약) | KNK-2146, [W-051](DECISIONS.md#w-051) |
+| LEGAL-DOC-18 | P1 | `/privacy` 진입 | 소셜 로그인 추가 수집 항목 고지 확인 | 처리 항목(2)이 Google 로그인은 제공되는 경우 이메일, Kakao 로그인은 이메일(필수 동의)과 동의한 경우의 성별과 연령대(선택 동의), 가입 후 직접 입력하는 성별과 출생연도(선택)를 표시하고 선택 항목을 제공하지 않아도 서비스 이용에 제한이 없음을 적음. 소셜 프로필 이름과 사진 미저장 문구 유지. 목적(3)에 선택 정보를 이용한 이용 통계와 분석, 서비스 개선, 맞춤 콘텐츠 추천을, 보유 기간(4)에 선택 정보의 회원 탈퇴 시까지 보유와 탈퇴 처리 시 파기를 표시. Kakao 동의항목 심사 신청의 필수와 선택 구분이 이 고지와 같음 | ✅ unit `tests/features/legal/content.test.ts`(문구 계약) | KNK-2150 처리방침 v1.12 |
 
 <br>
 
@@ -385,17 +389,18 @@ WebKit 테스트 환경에서는 목 응답의 COOP 헤더만으로 창 참조 �
 
 | ID | P | 사전조건 | 절차 | 기대 결과 | 자동화 | 근거 |
 |---|---|---|---|---|---|---|
-| MY-MENU-01 | P0 | 게스트 | `/my` 진입 | 프로필 영역에 "게스트" 표시 + 로그인 버튼. 로그아웃 버튼 없음 | ✅ e2e `my/my-page` | [3-1-1 화면과 진입](../3-1-INFORMATION-ARCHITECTURE.md#3-1-1-화면과-진입), [웹 헤더](../../../../ui/WEB/3-3-LAYOUT.md#3-3-1-셸과-공용-요소) |
+| MY-MENU-01 | P0 | 게스트 | `/my` 진입 | 프로필 영역에 "게스트" 표시 + 로그인 버튼. 프로필 원 가운데에 옅은 마냑 심볼(28px, 3단계 전경색). 로그아웃 버튼 없음 | ✅ e2e `my/my-page` | [3-1-1 화면과 진입](../3-1-INFORMATION-ARCHITECTURE.md#3-1-1-화면과-진입), [웹 헤더](../../../../ui/WEB/3-3-LAYOUT.md#3-3-1-셸과-공용-요소) |
 | MY-MENU-03   | P0  | 게스트                                            | 로그인 버튼 탭         | `/login`으로 이동(마이 → 로그인 진입점)                                                                                 | ✅ e2e `my/login-page`                         | ACCOUNT-US-001, [3-1-1 화면과 진입](../3-1-INFORMATION-ARCHITECTURE.md#3-1-1-화면과-진입) 진입점                 |
 | MY-MENU-04   | P0  | 회원 로그인 상태                                  | `/my` 진입             | 닉네임 표시 + 로그아웃, 회원 탈퇴 메뉴 표시. 로그인 버튼 없음                                                            | ✅ e2e `my/my-page`, `my/account-deletion`     | [3-1-1 화면과 진입](../3-1-INFORMATION-ARCHITECTURE.md#3-1-1-화면과-진입)                                |
 | MY-MENU-06   | P2  | 회원, `me` 응답에 `profileThumbnailBase64` 있음   | 프로필 이미지 확인     | base64 썸네일(`data:image/png;base64,...`)을 세션 이미지보다 우선해 원형으로 렌더                                       | ✅ e2e `my/my-page`                            | 구현(`profile-header`)                       |
 | MY-MENU-07 | P1 | 회원 | 닉네임 아래 영역 확인 | 닉네임 아래 google → kakao 순서로 Chip 표시. Google만 연동이면 점선 "카카오 연동하기", 둘 다 연동이면 Chip 2개만 표시. 연동 실행, 오류는 AUTH-LINK 담당 | ◐ e2e `my/my-page`, UI 검사(화면 표현) | [3-1-1 화면과 진입](../3-1-INFORMATION-ARCHITECTURE.md#3-1-1-화면과-진입) 계정 연동, KNK-740 |
 | MY-MENU-08   | P2  | 회원, `me` 응답의 `linkedProviders`가 비었거나 없음 | 닉네임 아래 영역 확인  | 연동 Chip 행 자체를 렌더하지 않음(연동 버튼 2개가 잠깐 보이는 오해 방지)                                                | 수동                                           | [3-1-1 화면과 진입](../3-1-INFORMATION-ARCHITECTURE.md#3-1-1-화면과-진입) 계정 연동, KNK-740             |
-| MY-MENU-09   | P2  | 프로필 이미지 없음 또는 이미지 로드 실패          | 프로필 영역 확인       | 회색 원 placeholder로 대체. 레이아웃 깨짐 없음                                                                          | 수동(UI 검사) | 구현(`profile-header`)                       |
+| MY-MENU-09   | P2  | 회원, 프로필 이미지 없음 또는 이미지 로드 실패    | 프로필 영역 확인       | 마냑 심볼 없는 회색 원 placeholder로 대체. 레이아웃 깨짐 없음                                                                          | 수동(UI 검사) | 구현(`profile-header`)                       |
 | MY-MENU-16   | P2  | 세션 판별 중(`loading`)                           | `/my` 진입 직후 관찰   | 닉네임, 이프 카드 자리에 스켈레톤 표시(게스트 UI 깜빡임 없음)                                                          | 수동                                           | 구현(`profile-header`, `credit-balance-card`) |
 | MY-MENU-19 | P2 | 회원, base64 썸네일 없음, 세션 이미지가 환경별 프로필 프리셋 URL | 프로필 이미지 확인 | 운영 `api.manyak.app`과 개발 `dev-api.manyak.app`의 `/profile-presets/**` 이미지가 원형으로 렌더링 | 수동 | [웹 이미지 검증](../../../../platform/CLIENT/WEB/4-EXECUTION.md#4-1-이미지), KNK-832 |
 | MY-MENU-20   | P0  | 회원                                              | 회원 탈퇴 메뉴 탭      | `/my/account-deletion`으로 이동. 사용자 제거 아이콘(`UserRemove02Icon`)과 위험색 문구 표시                               | ✅ e2e `my/account-deletion`                  | ACCOUNT-US-013, [3-1-1 화면과 진입](../3-1-INFORMATION-ARCHITECTURE.md#3-1-1-화면과-진입) 회원 탈퇴            |
 | MY-MENU-22 | P2 | 회원 | 친구 초대 메뉴 확인 | "친구 초대" 라벨 아래에 작은 강조색 보조 문구 "하고 N 이프 받기" 표시(N은 `GET /credits/policies`의 `inviteReward`). 라벨과 이어 한 문장으로 읽힘 | 수동(UI 검사) | [3-1-1 화면과 진입](../3-1-INFORMATION-ARCHITECTURE.md#3-1-1-화면과-진입) 마이 페이지 회원 상태 구성, [4-1 연동 계약](../4-1-CONTRACT.md) 이프 정책 수치 표시, KNK-1092, 1095 |
+| MY-MENU-23 | P1 | 게스트와 회원 각각 | `/my` 맨 아래 확인, 문서 링크 탭 | [3-3-7 홈과 마이 하단 사업자 정보](../3-3-LAYOUT.md#3-3-7-홈과-마이-하단-사업자-정보)의 사업자 정보 여덟 쌍(호스팅서비스 제공자 포함)을 펼친 채로, 그 아래 문서 링크 세 개를 표시하고 값이 사이트 상수와 같음. 서비스 이용약관, 개인정보 처리방침은 새 탭에서 `/terms`, `/privacy`를, 사업자정보 확인은 새 탭에서 공정거래위원회 사업자정보 공개 페이지를 엶 | ◐ unit `tests/constants/site.test.ts`(항목, 이메일, 공정위 주소), UI 검사(화면 표현) | [2-2-7 사업자 정보와 문서 링크](../2-2-REQUIREMENTS.md#2-2-7-사업자-정보와-문서-링크), KNK-2146, KNK-2148 |
 
 <br>
 
@@ -425,7 +430,7 @@ WebKit 테스트 환경에서는 목 응답의 COOP 헤더만으로 창 참조 �
 
 `ONBD-INVITE-06`은 게스트 온보딩 페이지 제거로 폐기됐다. 간편 제작 첫 진입 안내와의 겹침은 `STORY-TUTORIAL-08`에서 검증한다. ([STORY QA](../../../STORY/CLIENT/WEB/5-1-VERIFICATION.md#5-1-8-story-tutorial))
 
-`MY-MENU-15`는 `AUTH-LOGOUT-01`로, `MY-INFO-04`는 `LEGAL-ENTRY-08`로 통합했다.
+`MY-MENU-15`는 `AUTH-LOGOUT-01`로, `MY-INFO-04`는 `LEGAL-ENTRY-08`로 통합했다. `LEGAL-ENTRY-08`은 서비스 안내를 없애며 폐기했고 상시 진입점은 `MY-MENU-23`의 마이 하단 링크가 맡는다([C-024](../DECISIONS.md#c-024)).
 
 `AUTH-HANDOFF-02`부터 `12`, `14`부터 `18`은 로그인 핸드오프 제거로 폐기됐다. `AUTH-HANDOFF-01`, `13`은 인앱 게스트 이용 검증으로 유지한다.
 
