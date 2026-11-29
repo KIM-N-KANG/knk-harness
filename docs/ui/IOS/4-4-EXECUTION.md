@@ -13,7 +13,7 @@
 3. 경로만 `https://manyak.app{경로}`로 옮긴다. 쿼리, 조각, 포트와 사용자 정보는 쓰지 않는다.
 4. `ManyakNavigation`의 해석기가 [진입 목적지](3-1-INFORMATION-ARCHITECTURE.md#3-1-2-진입-목적지)의 앱 열기 링크 열로 목적지를 고른다. 해석기는 푸시와 같으며 진입 종류별 허용 목적지만 다르다.
 
-푸시 탭 진입은 알림 응답에서 목적지 URL과 수신자 식별자를 읽어 만든다. 푸시 URL은 스킴이 `https`이고 호스트가 `manyak.app` 또는 `www.manyak.app`이며 기본 포트일 때만 허용하고 사용자 정보가 있으면 홈으로 해석한다. iOS 페이로드에서 두 값을 읽는 형식은 미정(서버 선행 변경 필요)이다. ([NOTIFICATION 푸시 데이터](../../spec/NOTIFICATION/BACKEND/4-2-CONTRACT.md#4-2-10-푸시-데이터))
+푸시 탭 진입은 알림 응답에서 목적지 URL과 수신자 식별자를 읽어 만든다. 푸시 URL은 스킴이 `https`이고 호스트가 `manyak.app` 또는 `www.manyak.app`이며 기본 포트일 때만 허용하고 사용자 정보가 있으면 홈으로 해석한다. iOS는 알림 응답 `userInfo`의 최상위 문자열 키 `deepLink`와 `recipientId`를 읽는다. ([I-058](DECISIONS.md#i-058)) ([NOTIFICATION 푸시 데이터](../../spec/NOTIFICATION/BACKEND/4-2-CONTRACT.md#4-2-10-푸시-데이터))
 
 | 단계 | 처리 |
 |---|---|
