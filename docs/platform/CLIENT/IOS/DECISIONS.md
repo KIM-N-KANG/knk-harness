@@ -635,3 +635,43 @@
 | 이유 | 상태가 보관 대기열 하나라 넣었지만 꺼내지 않은 Effect가 생기지 않는다. 남는 경쟁은 기다리던 수집에 넘긴 직후의 취소 하나이고 메인 액터에서 깨어날 때 확인한다. |
 | 영향 | [2-2](2-STATE-MANAGEMENT.md#2-2-효과-수집과-보관)의 보장과 [4-2](4-VERIFICATION.md#4-2-계약-테스트와-구조) 계약 여섯 가지는 같다. 꺼내기 전 수집 취소 절차에 기다리던 수집에 넘긴 직후 취소하는 경우를 더했다. |
 | 근거 | [KNK-2179](https://kimandkang.atlassian.net/browse/KNK-2179), manyak-ios KNK-2179 PR의 `MviStore` 계약 테스트 |
+
+<br>
+
+<a id="i-172"></a>
+<a id="i-172-userdefaults-suite-이름과-기기-id-파일-위치"></a>
+
+**I-172. UserDefaults suite 이름과 기기 ID 파일 위치**
+
+| 항목 | 내용 |
+|---|---|
+| 날짜 | 2026-11-29 |
+| 상태 | Accepted |
+| 관계 | [I-008](#i-008)의 기기 suite와 회원 suite, [I-024](#i-024)의 기기 ID 파일에 이름을 정한다 |
+| 승인 근거 | 2026-11-29 KNK-2153 자율 실행에서 사용자가 하네스 문서 결정을 위임했고 KNK-2180 구현에서 정했다 |
+| 배경 | [2-4](2-STATE-MANAGEMENT.md#2-4-로컬-저장)는 suite 이름, 키와 파일 이름을 출시 뒤 바꾸지 않는다고 정했지만 값은 정하지 않았다. `UserDefaults(suiteName:)`은 앱 번들 ID와 같은 이름의 suite를 열지 않는다. Android는 기기 ID를 `UUID.randomUUID().toString()`의 소문자 표기로 만든다. |
+| 채택 | 기기 suite는 `app.manyak.device`, 회원 suite는 `app.manyak.member`이다. 기기 ID는 Application Support 바로 아래 `device-id` 파일에 소문자 UUID 문자열로 둔다. 파일은 원자적으로 쓰고 쓸 때와 읽을 때마다 백업 제외 표시를 붙인다. 파일이 없거나 내용이 비었거나 UTF-8로 읽을 수 없으면 새로 만들고, 있는 파일을 읽지 못하면 새로 만들지 않는다. |
+| 대안 | `UserDefaults.standard`를 기기 suite로 씀: 회원 suite와 나눠 지울 수는 있지만 SDK가 쓰는 값과 섞여 기기 suite의 키 목록을 확인할 수 없다<br>기기 ID를 대문자 `UUID().uuidString`으로 씀: 같은 값을 쓰는 Android, 서버 분석과 표기가 달라진다 |
+| 이유 | 번들 ID 접두사를 붙여 다른 suite와 겹치지 않는다. 원자적 쓰기는 파일을 바꿔 넣으므로 백업 제외 표시를 다시 붙여야 하고, 쓰기와 표시 사이에 프로세스가 끝난 파일은 다음 읽기에서 표시한다. 보호 데이터 접근 전처럼 있는 파일을 읽지 못할 때 새 값을 만들면 기기 ID가 바뀐다. |
+| 영향 | 세 이름은 출시 뒤 바꾸지 않는다. 바꾸면 기존 설치의 기기 설정과 회원 값, 기기 ID를 읽지 못한다. 각 suite의 키는 소유 도메인이 정한다. |
+| 근거 | [KNK-2180](https://kimandkang.atlassian.net/browse/KNK-2180), manyak-ios KNK-2180 PR의 `DeviceIdStore`와 `UserDefaultsSuites` 테스트 |
+
+<br>
+
+<a id="i-173"></a>
+<a id="i-173-기기-id가-없는-요청은-보내지-않고-network로-끝냄"></a>
+
+**I-173. 기기 ID가 없는 요청은 보내지 않고 Network로 끝냄**
+
+| 항목 | 내용 |
+|---|---|
+| 날짜 | 2026-11-29 |
+| 상태 | Accepted |
+| 관계 | [3-2](3-EXECUTION.md#3-2-네트워크-요청)의 `X-Manyak-Device-Id` 처리. 기기 ID의 준비 시점은 [ACCOUNT iOS 시작과 재설치 판정](../../../spec/ACCOUNT/CLIENT/IOS/4-4-EXECUTION.md#4-4-4-시작과-재설치-판정) |
+| 승인 근거 | 2026-11-29 KNK-2153 자율 실행에서 사용자가 하네스 문서 결정을 위임했고 KNK-2180 구현에서 정했다 |
+| 배경 | 3-2는 기기 ID가 없으면 필수 경로 요청을 보내지 않는다고 했고 ACCOUNT는 보호 데이터에 접근할 수 없는 동안 요청을 보내지 않는다고 했다. 서버는 기기 ID 없이 가입한 회원의 체험 잔여를 소진 상태로 시드하며 정상 흐름에서 되돌리지 않는다. 요청 계층은 요청마다 필수 경로인지 알지 못한다. Android도 기기 ID를 읽지 못하면 모든 요청을 막고 네트워크 오류로 끝낸다. |
+| 채택 | 요청 계층은 기기 ID를 얻지 못한 요청을 경로와 관계없이 보내지 않고 `Network`로 돌려준다. 빈 값을 헤더에 싣지 않는다. |
+| 대안 | 필수 경로만 막고 나머지는 헤더 없이 보냄: 요청마다 필수 여부를 표시해야 하고 표시를 빠뜨린 가입 요청이 체험 잔여를 잃는다 |
+| 이유 | 기기 ID를 얻지 못하는 때는 보호 데이터 접근 전이나 저장 실패라 다른 요청도 보낼 때가 아니다. `Network`는 세션을 끝내지 않고 재시도로 회복할 수 있다. |
+| 영향 | 기기 ID 파일을 읽지 못하는 동안 모든 요청이 `Network`로 끝난다. 시작 판정이 보호 데이터 접근을 기다린 뒤 요청을 시작하므로 정상 흐름에서는 생기지 않는다. |
+| 근거 | [KNK-2180](https://kimandkang.atlassian.net/browse/KNK-2180), Android `ccc93f77`의 `DeviceIdInterceptor` |
