@@ -28,9 +28,9 @@ iOS 저장소 `manyak-ios`에서 이 세트를 구현하는 모듈이다. 파일
 
 | 모듈 | 맡는 범위 |
 |---|---|
-| `ManyakNotification` | Firebase Messaging, 토큰 등록, 권한, 알림 센터 위임 객체, 알림함, 알림 설정과 광고 동의, 세션 종료 알림 정리 |
+| `ManyakNotification` | FCM 토큰 포트, 토큰 등록, 권한, 알림 센터 위임 객체, 알림함, 알림 설정과 광고 동의, 세션 종료 알림 정리 |
 | `ManyakNotice` | 공지 목록과 상세, 기기 읽음 기록과 안 읽음 판정 |
-| 앱 타깃 `Manyak` | Firebase 초기화, APNs 등록 요청, 위임 객체 지정, 권한 요청 순서, 서버 토큰 삭제와 정리 항목 등록, 헤더 종과 마이 배지 조립 |
+| 앱 타깃 `Manyak` | Firebase 초기화와 Firebase Messaging 호출, APNs 등록 요청, 위임 객체 지정, 권한 요청 순서, 서버 토큰 삭제와 정리 항목 등록, 헤더 종과 마이 배지 조립 |
 | `ManyakNavigation` | 푸시와 알림함 deepLink 해석 |
 | `ManyakCreate` | 검수 결과 대기 화면 관찰 구현 |
 
