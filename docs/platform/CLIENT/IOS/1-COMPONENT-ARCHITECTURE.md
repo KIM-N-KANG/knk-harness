@@ -103,7 +103,7 @@ iOS는 BFF 없이 백엔드에 직접 요청한다. Swift 6 언어 모드, Swift
 | 색 | 토큰마다 라이트와 다크 두 값. 저장 형식(Asset Catalog 색 세트 또는 Swift 상수)은 구현 선택 |
 | 타이포그래피 | 역할별 글꼴, 크기와 행간 비율을 함께 내림. 크기는 Dynamic Type 단계에 따라 조정 |
 | 글꼴 | Pretendard(400, 500, 700)와 MaruBuri(400, 700)를 `ManyakDesignSystem` 리소스로 번들. 첫 화면을 그리기 전에 한 번 등록 |
-| 아이콘 | 원본 SVG를 `ManyakDesignSystem`의 Asset Catalog에 템플릿 렌더링으로 둠 |
+| 아이콘 | 원본 SVG를 `ManyakDesignSystem`의 Asset Catalog에 템플릿 렌더링으로 둠. 원본 색으로 두는 예외는 [화면 배치](../../../ui/IOS/3-3-LAYOUT.md#3-3-5-글자와-아이콘) |
 | 문자열 | 사용자에게 보이는 문구는 소유 타깃의 String Catalog(`.xcstrings`)에 둠. 패키지 타깃은 `Bundle.module`, 앱 타깃은 앱 번들에서 읽음. 한국어만 두고 패키지의 기본 지역화(`defaultLocalization`)는 `ko` |
 | 문자열 소유 | 앱 셸은 앱 타깃, 공통 오류와 공용 문구는 `ManyakCommon`, 디자인 공용 문구는 `ManyakDesignSystem`, 신고는 `ManyakReport`, 기능 문구는 각 기능 타깃 |
 | 자리 표시자 | Android의 `%1$s`, `%1$d`는 Swift 형식 지정자로 바꾸고 인자 순서 유지 |
