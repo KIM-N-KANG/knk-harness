@@ -26,7 +26,7 @@
 
 | 헤더 | 처리 |
 |---|---|
-| `X-Manyak-Device-Id` | 첫 요청 전에 만든 기기 ID를 모든 요청에 실음. 값이 없으면 필수 경로 요청을 보내지 않음 |
+| `X-Manyak-Device-Id` | 첫 요청 전에 만든 기기 ID를 모든 요청에 실음. 값이 없으면 빈 값을 싣지 않고 요청을 보내지 않으며 `Network`로 끝냄 ([I-173](DECISIONS.md#i-173)) |
 | `X-Manyak-Session-Id` | 분석 세션 값이 있을 때만 실음 |
 | `X-Manyak-Platform` | 모든 요청에 `ios`를 실음 ([I-170](DECISIONS.md#i-170)) |
 | `X-Manyak-App-Version` | 모든 요청에 마케팅 버전(`CFBundleShortVersionString`)을 실음 ([I-170](DECISIONS.md#i-170)) |

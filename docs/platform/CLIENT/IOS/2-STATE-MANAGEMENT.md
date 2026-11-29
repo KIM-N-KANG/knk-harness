@@ -78,11 +78,11 @@ flowchart TD
 | 저장 대상 | 저장소 | 귀속과 정리 |
 |---|---|---|
 | 기능 데이터베이스 | GRDB(SQLite). 소유 기능 타깃 하나만 엶 | 회원 귀속 행은 회원 ID로 격리. 테이블과 정리 범위는 소유 도메인 |
-| 기기 귀속 키와 값 | UserDefaults 기기 suite | 로그아웃에도 유지 |
-| 회원 귀속 키와 값 | UserDefaults 회원 suite | 로그아웃 정리에서 suite 전체 삭제 |
+| 기기 귀속 키와 값 | UserDefaults 기기 suite `app.manyak.device` ([I-172](DECISIONS.md#i-172)) | 로그아웃에도 유지 |
+| 회원 귀속 키와 값 | UserDefaults 회원 suite `app.manyak.member` ([I-172](DECISIONS.md#i-172)) | 로그아웃 정리에서 suite 전체 삭제 |
 | 토큰 | Keychain | 접근 정책과 재설치 처리는 [ACCOUNT iOS](../../../spec/ACCOUNT/CLIENT/IOS/4-3-STATE-MANAGEMENT.md#4-3-1-세션과-토큰) |
 | 이미지 캐시 | Nuke 메모리와 디스크 캐시 | 로그아웃 정리에서 삭제 |
-| 기기 ID | Application Support의 백업 제외 파일 | 로그아웃 정리에서 새 값으로 교체. UserDefaults에 두지 않음 ([ACCOUNT iOS](../../../spec/ACCOUNT/CLIENT/IOS/4-4-EXECUTION.md#4-4-4-시작과-재설치-판정)) |
+| 기기 ID | Application Support의 백업 제외 파일 `device-id`. 값은 소문자 UUID 문자열 ([I-172](DECISIONS.md#i-172)) | 로그아웃 정리에서 새 값으로 교체. UserDefaults에 두지 않음. 있는 파일을 읽지 못하면 새 값을 만들지 않음 ([ACCOUNT iOS](../../../spec/ACCOUNT/CLIENT/IOS/4-4-EXECUTION.md#4-4-4-시작과-재설치-판정)) |
 | 기기 백업 | 기능 데이터베이스 파일, 기기 ID 파일과 종료 저널 파일은 백업에서 제외. UserDefaults 두 suite는 포함. Keychain 토큰은 기기 전용이라 다른 기기로 복원되지 않음 | 복원한 기기는 토큰과 기기 ID가 없어 새 기기 ID를 만들고 Guest로 시작하며 그 시작에서 복원된 회원 suite를 지움 ([I-024](DECISIONS.md#i-024)) |
 
 회원 데이터를 쓰는 저장소는 `UserScopedStore`를 따르고 앱 타깃의 등록 배열에 등록한다. 로그아웃 정리가 끝날 때까지 필요한 값(세션 종료 저널 등)은 회원 suite에 두지 않는다. 로그아웃 뒤 늦게 도착한 응답이 지운 데이터를 되살리지 않도록 회원 데이터 쓰기는 `SessionGate`의 세대 확인을 거친다. 토큰과 동의 대기 코드 같은 비밀값은 UserDefaults와 데이터베이스에 두지 않는다. ([I-008](DECISIONS.md#i-008))
