@@ -534,3 +534,23 @@
 | 이유 | 템플릿 렌더링은 다색 자산을 한 색으로 칠하고 브랜드 가이드가 금지한 tint를 사용처마다 막아야 한다. |
 | 영향 | 원본 색으로 둘 자산은 iOS 저장소의 아이콘 변환 스크립트가 목록으로 정한다. 새 다색 자산이나 브랜드 로고를 더하면 목록과 3-3-5를 함께 바꾼다. |
 | 근거 | [KNK-2181](https://kimandkang.atlassian.net/browse/KNK-2181), [3-3-5 글자와 아이콘](3-3-LAYOUT.md#3-3-5-글자와-아이콘) |
+
+<br>
+
+<a id="i-056"></a>
+<a id="i-056-테마-선택은-기기-suite의-theme_mode에-두고-앱-창의-모양을-직접-바꿈"></a>
+
+**I-056. 테마 선택은 기기 suite의 theme_mode에 두고 앱 창의 모양을 직접 바꿈**
+
+| 항목 | 내용 |
+|---|---|
+| 날짜 | 2026-11-30 |
+| 상태 | Accepted |
+| 관계 | [4-4-3 테마와 토스트](4-4-EXECUTION.md#4-4-3-테마와-토스트)의 저장 위치와 적용 방법 |
+| 승인 근거 | 2026-11-30 KNK-2153 야간 자율 실행에서 사용자가 위임했고 KNK-2230 구현에서 정했다. 출시 뒤 바꿀 수 없는 저장 이름이라 사용자 확인이 남았다 |
+| 배경 | 4-4-3은 테마 선택을 `ManyakCommon`의 기기 귀속 저장소에 두고 첫 화면 전에 앱 창 전체에 적용한다고만 정했다. Android `ccc93f77`은 기기 DataStore의 `theme_mode` 키에 enum 이름 `SYSTEM`, `LIGHT`, `DARK`를 저장하고 값이 없거나 읽지 못하면 `SYSTEM`이다. SwiftUI `preferredColorScheme`은 값을 `nil`로 되돌려도 창이 기기 모양으로 돌아오지 않는 경우가 있다. |
+| 채택 | 선택은 UserDefaults 기기 suite `app.manyak.device`의 키 `theme_mode`에 Android와 같은 문자열 `SYSTEM`, `LIGHT`, `DARK`로 저장한다. 없거나 모르는 값이면 `SYSTEM`이다. 앱 타깃은 앱 창의 `overrideUserInterfaceStyle`을 첫 화면 전에 정하고 선택이 바뀌면 바로 바꾼다. `SYSTEM`은 `unspecified`로 둬 기기 모양 변경을 따른다. 토스트 창은 앱 창의 모양을 옮겨 받는다. |
+| 대안 | SwiftUI `preferredColorScheme`: 시스템 설정으로 되돌릴 때 창이 따라오지 않을 수 있다<br>소문자 원시 값: Android와 저장 값이 달라진다 |
+| 이유 | 같은 이름을 쓰면 플랫폼 사이 값을 대조하기 쉽고, 창 단위 적용은 시트, 알림창과 전체 화면 덮개가 별도 처리 없이 같은 모양을 받는다. |
+| 영향 | 키와 값 이름은 출시 뒤 바꾸지 않는다. 바꾸면 이전 선택을 읽지 못하고 시스템 설정으로 돌아간다. 회원 suite 정리는 이 값을 지우지 않는다. 마이의 테마 변경은 `ThemeModeAccess` 포트로 읽고 바꾼다. |
+| 근거 | [KNK-2230](https://kimandkang.atlassian.net/browse/KNK-2230), [4-4-3 테마와 토스트](4-4-EXECUTION.md#4-4-3-테마와-토스트) |
