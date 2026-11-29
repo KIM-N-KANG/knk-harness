@@ -31,7 +31,8 @@ iOS 저장소 `manyak-ios`에는 타깃 선언만 있고 이 세트의 구현은
 | 계획 모듈 | 맡는 범위 |
 |---|---|
 | `ManyakCredit` | 이프 충전 화면과 Store, 출석과 내역 API, 정책과 체험 저장소 구현. `AttendanceClaimer`와 내역, 정책, 체험 포트 구현 |
-| `ManyakCommon` | `CreditPolicy`, 체험, 출석과 내역 조회 포트, 내역 줄 entity, 부족 절차 `CreditShortageController`와 내역 절차 |
+| `ManyakCommon` | `CreditPolicy`, 체험, 출석, 내역 조회와 회원 잔액 포트(`MemberCreditAccess`), 내역 줄 entity, 부족 절차 `CreditShortageController`와 내역 절차 |
+| `ManyakMy` | `MemberCreditAccess` 구현(회원 정보 기준 저장소) |
 | `ManyakDesignSystem` | 이프 마크와 수치, 잔액 카드, 부족 시트, 내역 행과 목록 상태 |
 | `ManyakNavigation` | 이프 충전 라우트 값과 푸시 경로의 `tab` 해석 |
 | 앱 타깃 `Manyak` | 정책과 체험 조회 시작, 충전 목적지 조립, 친구 초대 줄 전달, 체험 저장소 정리 등록 |

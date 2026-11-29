@@ -135,3 +135,23 @@
 | 이유 | 도메인 공통 표현이 정한 문구를 따르고, 회원 정보가 오기 전에는 이미 출석한 회원에게 누를 수 있는 버튼을 보이지 않는다. |
 | 영향 | 무료 충전 탭의 요청 중 표시가 Android 코드(스피너)와 하네스 공통 표현(문구)에서 다르다. 별도 티켓으로 기준 문서 정리 |
 | 근거 | [Android 무료 충전 탭](https://github.com/KIM-N-KANG/manyak-android/blob/ccc93f77289fd960def116184c2c86c552e4124e/feature/credit/src/main/java/app/manyak/credit/presentation/CreditFreeChargeTab.kt) |
+
+<br>
+
+<a id="i-086"></a>
+<a id="i-086-회원-잔액과-출석-여부는-공용-포트로-읽고-manyakmy가-구현"></a>
+
+**I-086. 회원 잔액과 출석 여부는 공용 포트로 읽고 ManyakMy가 구현**
+
+| 항목 | 내용 |
+|---|---|
+| 날짜 | 2026-11-29 |
+| 상태 | Accepted |
+| 관계 | [4-2 구성](4-2-COMPONENT-ARCHITECTURE.md)과 [4-3-1 값과 수명](4-3-STATE-MANAGEMENT.md#4-3-1-값과-수명)의 잔액과 출석 여부. ACCOUNT iOS의 회원 정보 기준 저장소는 `ManyakMy` |
+| 승인 근거 | KNK-2193 자율 실행에서 사용자가 2026-11-29에 하네스 문서 결정을 위임했다 |
+| 배경 | 부족 시트의 공용 절차(`ManyakCommon`)와 충전 화면(`ManyakCredit`)은 시트를 열 때와 출석 성공 뒤 회원 정보의 잔액과 출석 여부를 다시 읽는다. 회원 정보 기준 저장소는 `ManyakMy`에 있고 `ManyakCommon`, `ManyakCredit`, `ManyakChat`, `ManyakCreate`는 `ManyakMy`를 참조하지 못한다. 4-2의 공용 포트 목록에는 이 값을 읽는 포트가 없었다. Android는 `core/common`의 프로필 저장소 계약을 부족 절차가 직접 쓴다. |
+| 채택 | `ManyakCommon`에 잔액과 출석 여부만 담은 메인 액터 관찰 포트를 둔다. 현재 값(모르면 없음)과 다시 읽기를 제공하고 다시 읽기 실패는 받아 둔 값을 유지한다. `ManyakMy`의 회원 정보 기준 저장소가 구현하고 앱 타깃 조립 객체가 소비 Store에 넘긴다. |
+| 대안 | 프로필 전체를 `ManyakCommon` 포트로 공개: 부족 절차와 충전 화면이 쓰지 않는 닉네임, 이미지와 연동 정보까지 열린다<br>`ManyakCredit`이 `users/me/credits`로 잔액을 따로 조회: 출석 여부가 없고 회원 정보와 잔액이 두 곳에서 갈라진다 |
+| 이유 | 기능 타깃끼리 참조하지 않는 의존 규칙을 지키면서 회원 정보를 한 저장소에서만 갱신한다. 공용 절차는 필요한 두 값만 안다. |
+| 영향 | `ManyakMy` 프로필 저장소(마이 작업)가 생기기 전에는 앱 타깃이 이 포트의 구현을 넘길 수 없다. 부족 절차와 충전 Store의 단위 테스트는 `ManyakTesting`의 대역을 쓴다. |
+| 근거 | [KNK-2193](https://kimandkang.atlassian.net/browse/KNK-2193), [ACCOUNT iOS 4-2-1](../../../ACCOUNT/CLIENT/IOS/4-2-COMPONENT-ARCHITECTURE.md#4-2-1-모듈과-공용-포트) |
