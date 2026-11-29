@@ -6,7 +6,7 @@
 
 | 구성 | 책임과 경계 |
 |---|---|
-| `ManyakAuth` | 제공자 SDK 로그인, 소셜 서버 인증, 가입 대기, Keychain 토큰, `SessionState`, `SessionGate`, 재발급 직렬화와 시작 판정. `ManyakNetwork`의 토큰 포트 구현. Google Sign-In과 Kakao SDK 타입을 밖으로 공개하지 않음 |
+| `ManyakAuth` | 제공자 SDK 로그인, 소셜 서버 인증, 가입 대기, Keychain 토큰, `SessionState`, `SessionGate`, 재발급 직렬화, 시작 판정과 `SessionTerminationCoordinator`. `ManyakNetwork`의 토큰 포트 구현. Google Sign-In과 Kakao SDK 타입을 밖으로 공개하지 않음. 앱 타깃이 넘긴 등록 배열과 분석 동작으로 종료 정리 ([I-078](DECISIONS.md#i-078)) |
 | `ManyakLogin` | 로그인 화면. 제공자 호출은 `ManyakAuth`의 계약으로만 |
 | `ManyakLegal` | 동의 조회와 기록, 앱 루트 수명의 동의 상태와 시트, 법적 문서 화면. `ManyakCommon`의 `MemberConsent` 구현 |
 | `ManyakMy` | 프로필, 초대와 페르소나의 기준 저장소와 마이, 편집, 초대, 탈퇴 화면. 같은 저장 키를 쓰는 인스턴스 중복 금지 |
@@ -14,7 +14,7 @@
 | `ManyakCommon`의 `UserScopedStore` | 회원 데이터 정리 계약. 기기 suite와 회원 suite도 `ManyakCommon`이 제공 |
 | `SignupOnboardingWriter` | `ManyakMy`의 초대와 `ManyakOnboarding`의 스토리 온보딩이 구현. 신규 가입 토큰 발급 때 `ManyakAuth`가 등록된 구현을 모두 호출 |
 | `ManyakDesignSystem` | 홈과 마이가 함께 쓰는 사업자 정보 푸터, 이미지 캐시 비우기 |
-| 앱 타깃 `Manyak` | 루트 선택, `SessionTerminationCoordinator`, `UserScopedStore`와 `SignupOnboardingWriter` 등록 배열, 회원 데이터 자동 조회, 제공자 복귀 URL 전달 |
+| 앱 타깃 `Manyak` | 루트 선택, `UserScopedStore`와 `SignupOnboardingWriter` 등록 배열, 회원 데이터 자동 조회, 제공자 복귀 URL 전달 |
 | 네트워크와 분석 | 요청 때 식별자 포트 사용. `ManyakNetwork`는 Amplitude SDK에 직접 의존하지 않음 |
 
 회원 세션 수명의 별도 객체 묶음을 두지 않고 앱 수명 객체, 명시적 종료와 정리 계약으로 회원 데이터를 다룬다. 인증 요청 계층, 토큰 포트, 재발급 액터와 무인증 요청 계층의 순환은 재발급을 무인증 계층으로 보내고 조립 객체가 생성 순서를 정해 끊는다. ([IOS 모듈과 허용 의존](../../../../platform/CLIENT/IOS/1-COMPONENT-ARCHITECTURE.md#1-2-모듈과-허용-의존), [공용 포트와 조립](../../../../platform/CLIENT/IOS/1-COMPONENT-ARCHITECTURE.md#1-4-공용-포트와-조립))

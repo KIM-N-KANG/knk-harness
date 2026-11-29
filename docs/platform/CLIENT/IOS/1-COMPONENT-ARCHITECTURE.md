@@ -20,13 +20,13 @@ iOS는 BFF 없이 백엔드에 직접 요청한다. Swift 6 언어 모드, Swift
 
 | 경계 | 책임 |
 |---|---|
-| 앱 타깃 `Manyak` | 유일한 실행 타깃. 조립 객체, 라우터, 세션 종료 조정자와 등록 배열. 앱 확장 타깃 없음 |
+| 앱 타깃 `Manyak` | 유일한 실행 타깃. 조립 객체, 라우터와 등록 배열. 앱 확장 타깃 없음 |
 | `ManyakCommon` | 공용 포트, `DomainError`와 `DomainResult`, `MviStore` 기반과 공용 저장. 다른 프로젝트 타깃 의존 없음 |
 | `ManyakDesignSystem` | `ManyakTheme` 토큰, 값과 콜백을 받는 공용 SwiftUI 컴포넌트, 글꼴, 아이콘과 원격 이미지 로딩. 저장소 의존 없음 |
 | `ManyakNavigation` | 라우트 값, 딥링크와 푸시 진입 해석. 다른 프로젝트 타깃 의존 없음 |
 | `ManyakNetwork` | `URLSession` 요청 계층, 공통 헤더, 오류 변환과 인증 포트 |
 | `ManyakAnalytics` | Amplitude와 Crashlytics 어댑터. 자체 값과 기본 타입만 받고 기능 모델 의존 없음 |
-| `ManyakAuth` | 세션, 토큰과 제공자 로그인 |
+| `ManyakAuth` | 세션, 토큰, 제공자 로그인과 세션 종료 조정자. 종료 정리 대상은 앱 타깃의 등록 배열로 받음 ([ACCOUNT iOS I-078](../../../spec/ACCOUNT/CLIENT/IOS/DECISIONS.md#i-078)) |
 | `ManyakReport` | `ManyakChat`, `ManyakStudio`, `ManyakStory`가 함께 쓰는 신고 |
 | 기능 타깃 12개 | 실제 필요한 계층 폴더만 둠. 기능 사이 직접 의존 없음 |
 | `ManyakTesting` | 테스트 타깃 전용. `URLProtocol` 대역, 조작 가능한 시계, 두 타깃 이상이 같은 동작으로 쓰는 공용 계약의 Fake. 프로덕션 의존 없음 |
