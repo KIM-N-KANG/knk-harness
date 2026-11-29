@@ -15,7 +15,7 @@
 | 신고 시트 | `ManyakReport` Presentation의 SwiftUI 뷰 | 신고 상태와 Intent 콜백만 받아 시스템 시트 안의 내용을 그림. 전송 중 끌어내리기와 바깥 탭 닫기 잠금 ([I-161](DECISIONS.md#i-161)) |
 | 신고 요청 | `ManyakReport` Data | reason enum 이름과 변환한 detail 전송, 201 본문 없는 성공 처리 |
 | 문구 | `ManyakReport`의 String Catalog | 제목, 설명, 사유, 상세 라벨, 플레이스홀더, 버튼과 결과 토스트 |
-| 소비 화면 Store | 스토리 상세, 제작 목록, 채팅 목록, 채팅방 | 자기 State에 신고 상태를 두고 컨트롤러로 전이. 결과를 토스트 Effect로 냄 |
+| 소비 화면 Store | 스토리 상세, 제작 목록, 채팅 목록, 채팅방 | 자기 State에 신고 상태를 두고 컨트롤러로 전이. 제출기가 전달한 결과로 상태만 전이하고 결과 토스트는 내지 않음 ([I-162](DECISIONS.md#i-162)) |
 | 신고 제출기 | `ManyakReport`의 앱 수명 객체 | 제출 요청을 화면 수명과 무관하게 끝까지 실행. 결과 토스트와 분석 이벤트를 내고 소비 화면 Store가 남아 있으면 결과를 전달 ([I-162](DECISIONS.md#i-162)) |
 | 조립 | 앱 타깃 조립 객체 | 신고 요청 구현과 신고 제출기를 한 번 만들어 소비 타깃의 Store에 넘김 |
 
