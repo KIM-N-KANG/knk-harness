@@ -39,6 +39,7 @@ CI를 두지 않는다. ([I-184](DECISIONS.md#i-184)) 자동 검증은 PR을 올
 | 단계 | swift-format 검사, SwiftLint, iOS 시뮬레이터 단위 테스트 전체, 시뮬레이터용 Debug 빌드 |
 | 판정 | 한 단계라도 실패하면 실패. PR을 올리거나 push하지 않음 |
 | 기록 | 단계별 결과, 걸린 시간과 검증한 커밋 해시를 PR 본문 검증 절에 남김. 머지 전에 기록이 PR의 끝 커밋에 대한 것인지 확인 |
+| 강제 | 저장소의 `pre-push` 훅이 검증 통과 기록이 없는 코드 push를 막고 그 자리에서 `scripts/verify.sh`를 돌림. 클론마다 한 번 `git config core.hooksPath .githooks`로 켬 |
 | 제외 | XCUITest, Release Archive, 서명과 업로드 |
 | 비밀값 | 두지 않음. 비밀값 xcconfig 없이 빌드 |
 
