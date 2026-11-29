@@ -650,9 +650,9 @@
 | 관계 | [I-008](#i-008)의 기기 suite와 회원 suite, [I-024](#i-024)의 기기 ID 파일에 이름을 정한다 |
 | 승인 근거 | 2026-11-29 KNK-2153 자율 실행에서 사용자가 하네스 문서 결정을 위임했고 KNK-2180 구현에서 정했다 |
 | 배경 | [2-4](2-STATE-MANAGEMENT.md#2-4-로컬-저장)는 suite 이름, 키와 파일 이름을 출시 뒤 바꾸지 않는다고 정했지만 값은 정하지 않았다. `UserDefaults(suiteName:)`은 앱 번들 ID와 같은 이름의 suite를 열지 않는다. Android는 기기 ID를 `UUID.randomUUID().toString()`의 소문자 표기로 만든다. |
-| 채택 | 기기 suite는 `app.manyak.device`, 회원 suite는 `app.manyak.member`이다. 기기 ID는 Application Support 바로 아래 `device-id` 파일에 소문자 UUID 문자열로 둔다. 파일은 원자적으로 쓰고 쓸 때마다 백업 제외 표시를 붙인다. 파일이 없거나 내용이 비면 새로 만들고, 있는 파일을 읽지 못하면 새로 만들지 않는다. |
+| 채택 | 기기 suite는 `app.manyak.device`, 회원 suite는 `app.manyak.member`이다. 기기 ID는 Application Support 바로 아래 `device-id` 파일에 소문자 UUID 문자열로 둔다. 파일은 원자적으로 쓰고 쓸 때와 읽을 때마다 백업 제외 표시를 붙인다. 파일이 없거나 내용이 비었거나 UTF-8로 읽을 수 없으면 새로 만들고, 있는 파일을 읽지 못하면 새로 만들지 않는다. |
 | 대안 | `UserDefaults.standard`를 기기 suite로 씀: 회원 suite와 나눠 지울 수는 있지만 SDK가 쓰는 값과 섞여 기기 suite의 키 목록을 확인할 수 없다<br>기기 ID를 대문자 `UUID().uuidString`으로 씀: 같은 값을 쓰는 Android, 서버 분석과 표기가 달라진다 |
-| 이유 | 번들 ID 접두사를 붙여 다른 suite와 겹치지 않는다. 원자적 쓰기는 파일을 바꿔 넣으므로 백업 제외 표시를 다시 붙여야 한다. 보호 데이터 접근 전처럼 있는 파일을 읽지 못할 때 새 값을 만들면 기기 ID가 바뀐다. |
+| 이유 | 번들 ID 접두사를 붙여 다른 suite와 겹치지 않는다. 원자적 쓰기는 파일을 바꿔 넣으므로 백업 제외 표시를 다시 붙여야 하고, 쓰기와 표시 사이에 프로세스가 끝난 파일은 다음 읽기에서 표시한다. 보호 데이터 접근 전처럼 있는 파일을 읽지 못할 때 새 값을 만들면 기기 ID가 바뀐다. |
 | 영향 | 세 이름은 출시 뒤 바꾸지 않는다. 바꾸면 기존 설치의 기기 설정과 회원 값, 기기 ID를 읽지 못한다. 각 suite의 키는 소유 도메인이 정한다. |
 | 근거 | [KNK-2180](https://kimandkang.atlassian.net/browse/KNK-2180), manyak-ios KNK-2180 PR의 `DeviceIdStore`와 `UserDefaultsSuites` 테스트 |
 
