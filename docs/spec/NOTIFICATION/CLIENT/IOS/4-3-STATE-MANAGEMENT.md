@@ -8,7 +8,7 @@
 
 | 상태 | 기준 |
 |---|---|
-| 공지 읽음 | `ManyakNotice`가 UserDefaults 기기 suite의 키 하나에 둔 최신순 ID 배열, 최대 100개. `UserScopedStore`에 참여하지 않음 |
+| 공지 읽음 | `ManyakNotice`가 UserDefaults 기기 suite의 키 `notice.read_ids`(출시 뒤 고정)에 둔 최신순 ID 배열, 최대 100개. `UserScopedStore`에 참여하지 않음 |
 | 공지 안 읽음 | 메인 셸 수명 객체가 목록 첫 페이지(기본 크기 20건)와 읽은 ID로 계산. 읽은 ID가 바뀌면 조회 없이 다시 계산 |
 | 알림함 | 알림함 Store의 두 분류 목록, 커서와 선택 분류. 디스크 저장과 프로세스 종료 뒤 복원 없음 |
 | 알림 읽음 | 목록 조회와 읽음 요청을 알림함 데이터 계층의 actor 하나로 직렬화. 모두 읽음 실패는 두 목록과 수 복원 |
