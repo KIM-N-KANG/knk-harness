@@ -7,7 +7,7 @@
 | 상태와 저장 | 처리 |
 |---|---|
 | 세션 | `SessionState`의 `Pending`, `Guest`, 회원, `CleanupFailed`. 읽을 수 있는 토큰 쌍으로 회원 판정, `/auth/me` 성공을 로그인 성립 조건으로 삼지 않음. `Guest`는 내부 세션 상태이며 게스트 기능 이용을 뜻하지 않음 ([I-063](DECISIONS.md#i-063)) |
-| 토큰 저장 | Keychain의 일반 암호 항목 하나에 access, refresh와 만료 스냅샷을 JSON으로 저장. 접근 시점은 첫 잠금 해제 후 기기 전용(`kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`), iCloud 키체인 동기화 끔. 생체 인증이나 기기 암호 확인을 요구하는 접근 제어 없음 ([I-061](DECISIONS.md#i-061)) |
+| 토큰 저장 | Keychain의 일반 암호 항목 하나에 access, refresh와 만료 스냅샷을 JSON으로 저장. 접근 시점은 첫 잠금 해제 후 기기 전용(`kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`), iCloud 키체인 동기화 끔. 생체 인증이나 기기 암호 확인을 요구하는 접근 제어 없음. 항목 식별자와 JSON 키는 출시 뒤 고정 ([I-061](DECISIONS.md#i-061), [I-070](DECISIONS.md#i-070)) |
 | 노출 | `ManyakAuth`의 Data와 토큰 포트 안에서만 취급. UI, 로그, Crashlytics와 분석 전달 금지 |
 | 읽기 결과 | 없음, 사용 가능, 손상, 읽기 실패. 결과별 처리는 [시작과 재설치 판정](4-4-EXECUTION.md#4-4-4-시작과-재설치-판정) |
 | 설치 표시 | 기기 suite의 값 하나. 앱 삭제와 함께 지워지는 UserDefaults로 첫 실행을 판정하고 앱 삭제 뒤에도 남는 Keychain 항목을 정리 ([I-064](DECISIONS.md#i-064)) |
