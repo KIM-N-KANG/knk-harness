@@ -45,7 +45,7 @@ iOS는 BFF 없이 백엔드에 직접 요청한다. Swift 6 언어 모드, Swift
 | `ManyakReport` | `ManyakCommon`, `ManyakNetwork`, `ManyakDesignSystem`, `ManyakAnalytics` |
 | `ManyakChat`, `ManyakStudio`, `ManyakStory` | 기반 6개, `ManyakReport` |
 | 나머지 기능 9개 | 기반 6개 |
-| 앱 타깃 `Manyak` | 기반 6개, `ManyakReport`, 기능 12개 |
+| 앱 타깃 `Manyak` | 기반 6개, `ManyakReport`, 기능 12개, 서드파티 소유 표에서 앱 타깃이 소유한 SDK |
 | `ManyakTesting` | `ManyakCommon`. 테스트 타깃만 의존 |
 
 기반 6개는 `ManyakCommon`, `ManyakDesignSystem`, `ManyakNavigation`, `ManyakNetwork`, `ManyakAnalytics`, `ManyakAuth`다. 나머지 기능 9개는 `ManyakHome`, `ManyakCredit`, `ManyakLogin`, `ManyakLegal`, `ManyakMy`, `ManyakCreate`, `ManyakNotification`, `ManyakNotice`, `ManyakOnboarding`이다. 테스트 타깃은 대상 타깃의 허용 의존과 `ManyakTesting` 안에서만 의존하고 다른 기능의 테스트 코드를 쓰지 않는다.
