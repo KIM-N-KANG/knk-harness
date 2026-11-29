@@ -20,13 +20,13 @@ iOS는 BFF 없이 백엔드에 직접 요청한다. Swift 6 언어 모드, Swift
 
 | 경계 | 책임 |
 |---|---|
-| 앱 타깃 `Manyak` | 유일한 실행 타깃. 조립 객체, 라우터와 등록 배열. 앱 확장 타깃 없음 |
+| 앱 타깃 `Manyak` | 유일한 실행 타깃. 조립 객체, 라우터와 등록 배열. 분석, 크래시 수집과 제공자 로그인 SDK를 부르는 구현 ([I-183](DECISIONS.md#i-183)). 앱 확장 타깃 없음 |
 | `ManyakCommon` | 공용 포트, `DomainError`와 `DomainResult`, `MviStore` 기반과 공용 저장. 다른 프로젝트 타깃 의존 없음 |
 | `ManyakDesignSystem` | `ManyakTheme` 토큰, 값과 콜백을 받는 공용 SwiftUI 컴포넌트, 글꼴, 아이콘과 원격 이미지 로딩. 저장소 의존 없음 |
 | `ManyakNavigation` | 라우트 값, 딥링크와 푸시 진입 해석. 다른 프로젝트 타깃 의존 없음 |
 | `ManyakNetwork` | `URLSession` 요청 계층, 공통 헤더, 오류 변환과 인증 포트 |
-| `ManyakAnalytics` | Amplitude와 Crashlytics 어댑터. 자체 값과 기본 타입만 받고 기능 모델 의존 없음 |
-| `ManyakAuth` | 세션, 토큰, 제공자 로그인과 세션 종료 조정자. 종료 정리 대상은 앱 타깃의 등록 배열로 받음 ([ACCOUNT iOS I-078](../../../spec/ACCOUNT/CLIENT/IOS/DECISIONS.md#i-078)) |
+| `ManyakAnalytics` | Amplitude와 Crashlytics 포트, 대기열과 수집 판단. SDK 의존 없음. 자체 값과 기본 타입만 받고 기능 모델 의존 없음 |
+| `ManyakAuth` | 세션, 토큰, 제공자 로그인 포트와 결과 변환, 세션 종료 조정자. SDK 의존 없음. 종료 정리 대상은 앱 타깃의 등록 배열로 받음 ([ACCOUNT iOS I-078](../../../spec/ACCOUNT/CLIENT/IOS/DECISIONS.md#i-078)) |
 | `ManyakReport` | `ManyakChat`, `ManyakStudio`, `ManyakStory`가 함께 쓰는 신고 |
 | 기능 타깃 12개 | 실제 필요한 계층 폴더만 둠. 기능 사이 직접 의존 없음 |
 | `ManyakTesting` | 테스트 타깃 전용. `URLProtocol` 대역, 조작 가능한 시계, 두 타깃 이상이 같은 동작으로 쓰는 공용 계약의 Fake. 프로덕션 의존 없음 |
@@ -54,12 +54,12 @@ iOS는 BFF 없이 백엔드에 직접 요청한다. Swift 6 언어 모드, Swift
 |---|---|---|
 | GRDB.swift | `ManyakCreate` | 제작 데이터베이스 |
 | Nuke | `ManyakDesignSystem` | 원격 이미지 로딩과 캐시 |
-| Amplitude Swift SDK | `ManyakAnalytics` | 제품 분석 |
-| Firebase Crashlytics | `ManyakAnalytics` | 크래시와 non-fatal 수집 |
-| Firebase Messaging | `ManyakNotification` | 푸시 토큰 |
-| Google Sign-In, Kakao SDK | `ManyakAuth` | 제공자 로그인 |
+| Amplitude Swift SDK | 앱 타깃 `Manyak`. 포트는 `ManyakAnalytics` | 제품 분석 |
+| Firebase Crashlytics | 앱 타깃 `Manyak`. 포트는 `ManyakAnalytics` | 크래시와 non-fatal 수집 |
+| Firebase Messaging | 앱 타깃 `Manyak`. 포트는 `ManyakNotification` | 푸시 토큰 |
+| Google Sign-In, Kakao SDK | 앱 타깃 `Manyak`. 포트는 `ManyakAuth` | 제공자 로그인 |
 
-서드파티 SDK의 타입은 소유 타깃 밖으로 공개하지 않으며 다른 타깃은 소유 타깃이 정의한 타입만 쓴다. Firebase 초기화는 앱 타깃이 시작할 때 한 번 한다. 정확한 버전은 구현 저장소의 `Package.resolved`를 따른다.
+서드파티 SDK의 타입은 소유 타깃 밖으로 공개하지 않으며 다른 타깃은 소유 타깃이 정의한 타입만 쓴다. 단위 테스트에 필요하지 않은 SDK는 앱 타깃이 소유하고 패키지 타깃에는 SDK 타입이 없는 포트, 자체 값과 판단 로직만 둔다. 앱 타깃은 SDK 호출과 SDK 값을 자체 값으로 옮기는 변환만 한다. ([I-183](DECISIONS.md#i-183)) Firebase 초기화는 앱 타깃이 시작할 때 한 번 한다. 정확한 버전은 구현 저장소의 `Package.resolved`를 따르며, 앱 타깃이 소유한 SDK는 `App/Manyak.xcodeproj` 안의 `Package.resolved`를 따른다.
 
 <br>
 
