@@ -33,7 +33,7 @@ iOS 저장소 `manyak-ios`에는 프로젝트 뼈대와 빈 타깃 선언만 있
 | 빌드 설정 | 공용 xcconfig, 커밋하지 않는 비밀값 xcconfig와 예시 파일 | `app/build.gradle.kts`, `local.properties.example` |
 | Firebase 설정 | `GoogleService-Info.plist` | `google-services.json` |
 | 품질 설정 | swift-format과 SwiftLint 설정 파일 | `.editorconfig`, `config/detekt/detekt.yml` |
-| CI | `.github/workflows/`의 iOS 워크플로 | `.github/workflows/android-ci.yml` |
+| CI | 없음. 로컬 `scripts/verify.sh` ([I-184](DECISIONS.md#i-184)) | `.github/workflows/android-ci.yml` |
 | 에이전트 스킬 | `.agents/skills/` 원본과 `.claude/skills/` 링크 | 같은 구조 |
 | 저장소 지침 | `AGENTS.md` | `AGENTS.md` |
 
