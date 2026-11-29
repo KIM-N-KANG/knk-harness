@@ -17,7 +17,7 @@
 | 기기 토큰 삭제 미완료 | UserDefaults 기기 suite의 키 `notification.device_token_delete_pending`(출시 뒤 고정). 세션 종료 정리의 기기 토큰 삭제가 실패하면 남기고 삭제나 새 등록이 성공하면 지움 |
 | 알림 권한 | 시스템 권한 상태가 기준. 앱이 질문 여부를 따로 저장하지 않음 |
 | 보류 진입 | 앱 타깃 메모리. 프로세스 종료와 세션 종료에서 폐기 |
-| 광고 질문 | UserDefaults 회원 suite. 거절 0, 1, 2와 첫 거절 뒤 재진입 횟수 |
+| 광고 질문 | UserDefaults 회원 suite의 키 `notification.marketing_declines`(거절 0, 1, 2)와 `notification.marketing_entries_since_decline`(첫 거절 뒤 재진입 횟수). 출시 뒤 고정 |
 | 검수 화면 관찰 | 프로세스 메모리의 대기 제출본과 표시한 결과. 디스크 복원 안 함 |
 | 표시 중 알림 | 시스템 알림 센터. 세션 종료 정리에서 모두 제거 |
 
