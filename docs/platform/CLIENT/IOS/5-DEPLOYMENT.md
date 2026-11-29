@@ -33,14 +33,15 @@
 
 | 항목 | 내용 |
 |---|---|
-| 실행 계기 | `dev`, `main` 대상 PR과 push |
+| 실행 계기 | `dev`, `main` 대상 PR. 문서와 에이전트 스킬만 바꾼 PR은 제외. push에서는 실행하지 않음 |
+| 빌드 캐시 | 두지 않음. 실행마다 패키지를 받아 처음부터 빌드 |
 | 러너 | GitHub Actions macOS 러너의 `xcode-27` 이미지. 설치된 Xcode 27 가운데 가장 높은 버전 선택 |
-| 단계 | swift-format 검사, SwiftLint, iOS 시뮬레이터 단위 테스트, 시뮬레이터용 Debug 빌드 |
-| 판정 | 한 단계라도 실패하면 실패 |
-| 제외 | XCUITest, Release Archive, 서명과 업로드 |
+| 단계 | iOS 시뮬레이터 단위 테스트 전체 |
+| 판정 | 컴파일이나 테스트가 하나라도 실패하면 실패 |
+| 제외 | swift-format 검사, SwiftLint와 시뮬레이터용 Debug 빌드(커밋 전 로컬 검증이 맡음), XCUITest, Release Archive, 서명과 업로드 |
 | 비밀값 | 두지 않음. 비밀값 xcconfig 없이 빌드 |
 
-Xcode 27은 `macos-latest` 이미지에 없고 `xcode-27` 라벨의 러너 이미지에 있어 그 라벨을 쓴다(2026-11-28 확인). ([I-013](DECISIONS.md#i-013))
+Xcode 27은 `macos-latest` 이미지에 없고 `xcode-27` 라벨의 러너 이미지에 있어 그 라벨을 쓴다(2026-11-28 확인). ([I-013](DECISIONS.md#i-013)) 실행 계기와 단계는 [I-182](DECISIONS.md#i-182)를 따른다.
 
 <br>
 
