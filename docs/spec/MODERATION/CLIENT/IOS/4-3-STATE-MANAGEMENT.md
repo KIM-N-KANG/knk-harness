@@ -21,7 +21,7 @@ flowchart TD
 
 | 전이 | 조건과 결과 |
 |---|---|
-| 열기 | 대상 storyId가 있을 때만. 연 순간의 storyId를 신고 상태에 고정하고 `client_report_sheet_opened` |
+| 열기 | 대상 storyId가 있을 때만. 연 순간의 storyId를 신고 상태에 고정하고 시트가 화면에 나타날 때 한 번 `client_report_sheet_opened` ([I-164](DECISIONS.md#i-164)) |
 | 사유와 상세 | 전송 중이면 무시. 상세는 UTF-16 단위 500을 넘는 부분을 오류 없이 마지막 온전한 글자 뒤에서 자르고 한글 조합 중인 글자를 깨지 않음 ([I-160](DECISIONS.md#i-160)) |
 | 제출 | 대상과 사유가 있고 진행 중 제출 작업이 없을 때만. 전송 중으로 바꾸고 `client_report_submitted`를 보낸 뒤 요청 |
 | 성공 | 초기 상태. 짧은 토스트 “신고가 접수되었어요” |
