@@ -61,7 +61,7 @@
 
 | 이름 | 기본값 | 주입 출처 | 비고 |
 |---|---|---|---|
-| `MANYAK_AI_BASE_URL` | 없음 | 운영 `services/server.env` `http://ai.internal`(내부 프록시) | |
+| `MANYAK_AI_BASE_URL` | 없음 | 운영 `k8s/server.yaml` `http://ai`(Service) | |
 | `MANYAK_AI_MODERATION_TIMEOUT` | `180s` | 주입 없음 | 150초보다 길어야 함 |
 | `MANYAK_AI_MODERATION_POOL_SIZE` | `4` | 주입 없음 | 인스턴스의 실행 슬롯 수 |
 | `MANYAK_AI_MODERATION_RECLAIM_AFTER` | `300s` | 주입 없음 | 임대<br>AI 시간 제한보다 길어야 함 |

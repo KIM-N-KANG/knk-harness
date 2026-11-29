@@ -4,7 +4,7 @@
 
 ### 1 목적과 범위
 
-운영 구성은 2026-11-25에 확인한 manyak-terraform [`oci/prod`와 `terraform/envs/prod`](https://github.com/KIM-N-KANG/manyak-terraform/tree/cbc91ff/oci/prod)를 기준으로 한다. 서비스 배포는 같은 날 확인한 [server](https://github.com/KIM-N-KANG/manyak-server/blob/8f92ce7b/.github/workflows/docker-image.yml), [ai](https://github.com/KIM-N-KANG/manyak-ai/blob/071dcd4/.github/workflows/docker-image.yml), [notification](https://github.com/KIM-N-KANG/manyak-notification/blob/c1f531c/.github/workflows/docker-image.yml) 워크플로를 기준으로 한다. 이 문서의 선언값은 실측값이나 배포 완료 증거가 아니다. 실제 실행 이미지는 배포 기록과 호스트의 배포 기록으로 확인한다. 2026-11-24에 운영을 AWS에서 OCI 오사카로 옮겼고 AWS 자원은 모두 지웠다. ([KNK-2126](https://kimandkang.atlassian.net/browse/KNK-2126), [DPL-D10](DECISIONS.md#dpl-d10))
+운영 구성은 2026-11-25에 확인하고 2026-11-30 k3s 전환(DPL-D11)을 반영한 manyak-terraform [`oci/prod`와 `terraform/envs/prod`](https://github.com/KIM-N-KANG/manyak-terraform/tree/cbc91ff/oci/prod)를 기준으로 한다. 서비스 배포는 같은 날 확인한 [server](https://github.com/KIM-N-KANG/manyak-server/blob/8f92ce7b/.github/workflows/docker-image.yml), [ai](https://github.com/KIM-N-KANG/manyak-ai/blob/071dcd4/.github/workflows/docker-image.yml), [notification](https://github.com/KIM-N-KANG/manyak-notification/blob/c1f531c/.github/workflows/docker-image.yml) 워크플로를 기준으로 한다. 이 문서의 선언값은 실측값이나 배포 완료 증거가 아니다. 실제 실행 이미지는 배포 기록과 호스트의 배포 기록으로 확인한다. 2026-11-24에 운영을 AWS에서 OCI 오사카로 옮겼고 AWS 자원은 모두 지웠다. ([KNK-2126](https://kimandkang.atlassian.net/browse/KNK-2126), [DPL-D10](DECISIONS.md#dpl-d10))
 
 <br>
 
@@ -28,9 +28,9 @@ Terraform에서 관리하지 않는 웹 호스팅 설정, Play 배포 트랙이�
 | 항목 | 운영 | 로컬 통합 |
 | --- | --- | --- |
 | 선언 위치 | `oci/prod`(호스트 구성), `terraform/envs/prod`(DNS, OCI 자원) | manyak-infra Compose |
-| 컴퓨트 | OCI 오사카 VM 한 대(Arm 2 OCPU, 12 GB). server, ai, notification 컨테이너를 서비스마다 따로 배포 | Docker Compose |
-| 호스트 구성 | 공개 프록시와 내부 프록시(kamal-proxy), PostgreSQL, Redis, Kafka, 로그 라우터(fluent-bit), 호스트 수집기(otel-agent), tailnet 출구(ts-egress) | 독립 Compose 서비스 |
-| DB | 호스트의 PostgreSQL 16 컨테이너. 데이터는 블록 볼륨 `/data/postgres` | PostgreSQL 컨테이너 |
+| 컴퓨트 | OCI 오사카 VM 한 대(Arm 2 OCPU, 12 GB). server, ai, notification은 그 VM의 k3s(단일 노드)에서 파드로 돌고 서비스마다 따로 배포 | Docker Compose |
+| 호스트 구성 | docker: 공개 프록시(kamal-proxy, TLS), PostgreSQL, Redis, Kafka, 호스트 수집기(otel-agent), tailnet 출구(ts-egress)<br>k3s: 앱 파드, 입구(traefik), 로그 수집(fluent-bit), 파드 지표 수집(pod-metrics) | 독립 Compose 서비스 |
+| DB | 호스트의 PostgreSQL 16 컨테이너(docker). 데이터는 블록 볼륨 `/data/postgres` | PostgreSQL 컨테이너 |
 | Redis | 호스트의 Redis 컨테이너. 데이터 볼륨에 AOF로 영속 | 비영속 Redis 컨테이너 |
 | 큐 | 호스트의 Kafka(KRaft 단일 노드) | Kafka 컨테이너 |
 | 서버 프로파일 | `prod` | `local` |
@@ -40,7 +40,7 @@ Terraform에서 관리하지 않는 웹 호스팅 설정, Play 배포 트랙이�
 
 개발 환경은 `dev` 브랜치에 머지하면 CI가 GHCR `:dev` 이미지를 올리고 dev 환경이 자동으로 받아 교체한다. 주소는 `https://dev-api.manyak.app`이다.
 
-운영 컨테이너끼리의 호출은 내부 프록시를 거친다. 서버는 AI를 `http://ai.internal`로, 알림은 서버를 `http://server.internal`로 호출한다. 서버 상태 검사만으로 AI 기능 성공을 판정하지 않는다. 개발 검수는 운영 DB와 운영 호스트 배포를 검증하지 않는다.
+운영 앱끼리의 호출은 k3s Service를 거친다. 서버는 AI를 `http://ai`로, 알림은 서버를 `http://server`로 호출한다. NetworkPolicy로 server는 입구(traefik)와 notification에서만, ai는 server에서만 요청을 받는다. 서버 상태 검사만으로 AI 기능 성공을 판정하지 않는다. 개발 검수는 운영 DB와 운영 호스트 배포를 검증하지 않는다.
 
 <br>
 
@@ -55,7 +55,7 @@ flowchart TD
         S["서버"]
         AI["AI"]
         N["알림"]
-        I["내부 프록시"]
+        G["입구(traefik)"]
         X["404 응답"]
         subgraph DN["내부 전용 네트워크"]
             D["PostgreSQL"]
@@ -66,12 +66,11 @@ flowchart TD
         T["ts-egress"]
     end
     U["클라이언트"] -->|HTTPS| P
-    P -->|api.manyak.app| S
-    P -->|/internal| X
-    S -->|ai.internal| I
-    N -->|server.internal| I
-    I --> AI
-    I --> S
+    P -->|api.manyak.app| G
+    G --> S
+    G -->|/internal| X
+    S -->|Service ai| AI
+    N -->|Service server| S
     S --> D
     S --> R
     N --> R
@@ -87,7 +86,7 @@ flowchart TD
     H --> E["외부 서비스"]
 ```
 
-서버, AI, 알림은 같은 호스트의 컨테이너이며 서비스마다 따로 배포한다. PostgreSQL, Redis, Kafka는 내부 전용 네트워크 `manyak-data`에만 붙고, 앱 컨테이너만 두 네트워크에 붙는다. 컨테이너에서 인스턴스 메타데이터(링크 로컬)로 가는 접근은 `host-guard.sh`가 모두 막는다. 서비스마다 메모리 상한을 두고 스왑을 쓰지 않는다. 이미지 업로드는 서버가 발급한 presigned PUT URL로 클라이언트와 AI가 R2에 직접 올린다.
+서버, AI, 알림은 같은 호스트의 k3s에서 namespace `manyak`의 파드로 돌며 서비스마다 따로 배포한다. PostgreSQL, Redis, Kafka는 docker 컨테이너로 남고, 파드는 docker 네트워크 `manyak-k3s`의 고정 주소로 닿는다. 그 길은 `manyak` 파드 주소와 정해진 포트에만 열려 있어 다른 namespace의 파드는 닿지 못한다. 컨테이너와 파드에서 인스턴스 메타데이터(링크 로컬)로 가는 접근은 `host-guard.sh`가 모두 막는다. 서비스마다 메모리 상한을 두고 스왑을 쓰지 않는다. 이미지 업로드는 서버가 발급한 presigned PUT URL로 클라이언트와 AI가 R2에 직접 올린다.
 
 호스트는 OCI VCN의 퍼블릭 서브넷에 있고 예약 공인 IP로 외부와 통신하며 NAT는 두지 않는다. 보안 목록은 80, 443과 ICMP만 연다. 호스트가 한 대이고 DB도 같은 호스트에 있으므로 호스트가 멈추면 서비스가 멈춘다.
 
@@ -97,9 +96,9 @@ flowchart TD
 
 | 항목 | 운영 선언 |
 | --- | --- |
-| 배포 단위 | 운영 호스트의 notification 컨테이너. 다른 서비스와 같은 updater가 GHCR `:prod`를 따라 배포 |
-| 내부 호출 | 내부 프록시로 `http://server.internal` 호출 |
-| 공개 경로 차단 | 공개 프록시의 `/internal` 경로는 404. 내부 API는 내부 프록시와 공유 시크릿 사용 |
+| 배포 단위 | 운영 호스트 k3s의 notification 파드. 다른 서비스와 같은 updater가 GHCR `:prod`를 따라 배포 |
+| 내부 호출 | Service로 `http://server` 호출 |
+| 공개 경로 차단 | 공개 입구는 `/internal` 경로를 server로 넘기지 않아 404. 내부 API는 Service와 공유 시크릿 사용 |
 | 큐 | Kafka 토픽 `push.requested`, 재시도 토픽, DLQ 토픽. 서버가 아웃박스에서 발행하고 알림이 소비한다(`MANYAK_PUSH_BROKER=kafka`) |
 
 자격 조회가 실패하면 소비자는 `ELIGIBILITY_UNAVAILABLE`을 `RETRY`로 처리한다. 알림은 메시지를 재시도 토픽으로 보내 60초 간격으로 5회까지 다시 처리하고, 한도를 넘으면 DLQ 토픽에 남긴다. 토픽 보존은 브로커 기본값 7일(168시간)이다. DLQ 경보 규칙은 지금 없다. 본 큐 적체 경보는 임계값 근거가 부족해 보류한 결정을 유지한다. ([KNK-1381](https://kimandkang.atlassian.net/browse/KNK-1381))
@@ -113,11 +112,12 @@ flowchart TD
 | 항목 | 현재 선언 | 근거 |
 | --- | --- | --- |
 | 운영 호스트 | OCI 오사카 VM 한 대(Arm A1, 2 OCPU, 12 GB) | `terraform/envs/prod/oci.tf` |
-| 서비스 메모리 상한 | server 1536 MiB, notification 640 MiB, ai 512 MiB, postgres 3072 MiB, kafka 1024 MiB, redis 320 MiB. 컨테이너는 스왑을 쓰지 않음 | `oci/prod/services/*.conf`, `compose.yaml` |
-| 프록시 드레인 | 240초. 전환 뒤 옛 컨테이너의 진행 중 요청을 기다리는 시간 | `oci/prod/host.conf` |
-| AI 정지 대기 | 130초. 모든 진행 중 요청의 완료를 보장하는 값은 아님 | `oci/prod/services/ai.conf` |
+| 서비스 메모리 상한 | server 1536 MiB, notification 640 MiB, ai 512 MiB(파드, 요청과 상한이 같음), postgres 3072 MiB, kafka 1024 MiB, redis 320 MiB(docker). 스왑을 쓰지 않음 | `oci/prod/services/*.conf`, `compose.yaml` |
+| 파드 전체 메모리 | 7,061 MiB. kubelet 예약(시스템 3,840 MiB, k3s 1,024 MiB)을 뺀 값 | `oci/prod/k3s/config.yaml` |
+| 종료 대기 | server는 종료 유예 240초(입구에서 빠지는 10초와 진행 중 요청 대기 200초), ai는 유예 200초, notification 40초. 새 파드가 준비된 뒤 옛 파드가 진행 중 요청을 마치는 시간이며 모든 요청의 완료를 보장하는 값은 아님 | `oci/prod/k8s/*.yaml` |
 | 운영 DB | PostgreSQL 16 컨테이너(`max_connections=60`, `shared_buffers=768MB`) | `oci/prod/compose.yaml` |
 | DB 백업 | 매일 03:30 KST `pg_dump`를 R2 백업 버킷 `pg/`로, 7일 보관(버킷 수명 주기) | `oci/prod/scripts/backup.sh`, `systemd/manyak-backup.timer` |
+| k3s 저장소 백업 | 같은 시각에 k3s 저장소(SQLite)를 R2 백업 버킷 `k3s/`로. 복원은 `restore-k3s.sh` | `oci/prod/scripts/backup.sh`, `scripts/restore-k3s.sh` |
 | 볼륨 백업 | OCI 정책. 데이터 볼륨 매일 04:00 KST(약 3.5일 보관), 부트 볼륨 매월 1일(27일 보관) | `terraform/envs/prod/oci.tf` |
 | 운영 Redis | 호스트 컨테이너, `maxmemory` 256mb, `noeviction`, AOF everysec | `oci/prod/compose.yaml` |
 | 데이터 볼륨 | `/data` 블록 볼륨(PostgreSQL, Redis AOF, Kafka, 프록시 인증서, 배포 기록) | `oci/prod/README.md` |
@@ -158,7 +158,7 @@ server, ai, notification은 트레이스와 메트릭을 OTLP로 같은 호스�
 | 단계 | 동작 |
 | --- | --- |
 | 배포 대상 | 배포 잡은 이 실행의 커밋이 아니라 현재 main HEAD의 이미지를 `:prod`로 옮긴다. 그 이미지가 GHCR에 아직 없으면 옮기지 않고 끝낸다(그 커밋의 실행이 옮긴다) |
-| 호스트 배포 | updater가 새 다이제스트를 받아 새 컨테이너를 띄우고, Docker 헬스를 기다린 뒤 프록시를 넘기고, 옛 컨테이너를 드레인한 다음 정지한다. notification은 프록시를 거치지 않아 헬스가 통과하면 옛 컨테이너를 내린다. 새 컨테이너가 실패하면 그것만 지우고 그 다이제스트를 `/data/state/<서비스>.failed`에 기록해 다시 시도하지 않으며, 옛 컨테이너가 계속 서비스한다 |
+| 호스트 배포 | updater가 새 다이제스트를 받아 그 서비스 Deployment의 이미지를 바꾼다. 새 파드가 헬스를 통과해 준비되면 요청이 새 파드로 가고 옛 파드는 종료 대기 뒤 내려간다(새 파드를 먼저 띄우고 옛 파드를 내림). 새 파드가 재시작하거나 이미지를 받지 못하면 바로, 그 밖에는 420초 뒤 실패로 보고 직전 이미지로 되돌리며, 그 다이제스트를 `/data/state/<서비스>.failed`에 기록해 다시 시도하지 않는다. 그동안 옛 파드가 계속 서비스한다 |
 | 배포 확인 | server는 공개 `/actuator/info`의 `build.commit`이 그 커밋으로 바뀔 때까지 최대 20분 기다린다. ai, notification은 updater가 교체할 시간을 기다린다 |
 | 스모크 | 세 서비스 모두 `https://api.manyak.app/actuator/health`가 `UP`인지 확인하고, 실패하면 `:prod`를 직전 다이제스트로 되돌린다. 결과는 Slack으로 알린다 |
 
@@ -166,7 +166,7 @@ server, ai, notification은 트레이스와 메트릭을 OTLP로 같은 호스�
 
 dev push는 GHCR `:<sha7>`를 올리고, `deploy-dev` 잡이 최신 dev SHA 게이트 뒤 `:dev`로 옮긴다. dev 환경이 그 이미지를 자동으로 받아 교체한다.
 
-비밀 아닌 운영 설정은 manyak-terraform `oci/prod/services/<서비스>.env`가 정본이다. 호스트는 레포의 읽기 전용 clone을 갖고 있으며 머지 뒤 `deploy.sh sync`를 손으로 실행해야 반영된다(자동으로 따라가지 않음). 설정만 바꿨으면 `deploy.sh <서비스> current`로 다시 배포한다. Terraform CI는 자격 없는 검사(check, checkov, gitleaks)만 하고, `terraform/envs/prod` 변경은 사람이 `scripts/tf-apply.sh`로 적용한다. state는 Cloudflare R2에 둔다.
+비밀 아닌 운영 설정은 manyak-terraform `oci/prod/services/<서비스>.env`가 정본이다. 호스트는 레포의 읽기 전용 clone을 갖고 있으며 머지 뒤 `deploy.sh sync`를 손으로 실행해야 반영된다(자동으로 따라가지 않음). `deploy.sh`가 배포마다 그 파일과 호스트 비밀값 파일로 ConfigMap과 Secret을 다시 만든다. 설정만 바꿨으면 `deploy.sh <서비스> current`로 다시 배포한다. Terraform CI는 자격 없는 검사(check, checkov, gitleaks)만 하고, `terraform/envs/prod` 변경은 사람이 `scripts/tf-apply.sh`로 적용한다. state는 Cloudflare R2에 둔다.
 
 <br>
 
@@ -230,8 +230,8 @@ Release Archive는 릴리스 담당자가 `main` 병합 커밋에서 Xcode로 Ar
 | OTLP | server, ai, notification에 같은 호스트의 otel-agent 주소(`http://otel-agent:4318`)와 활성 토글을 공급. 관측 서버 인증(`OTLP_PASSWORD`)은 otel-agent만 가짐. 운영은 메트릭과 트레이스 전송을 켬 |
 | 신고, 피드백 webhook | server에 목적별 참조. 값이 없을 때 저장과 알림의 실패 경계는 백엔드 계약을 따름 |
 | FCM | notification에 `MANYAK_FCM_SERVICE_ACCOUNT_JSON`. server 비밀값 파일에도 같은 키가 남아 있음 |
-| 내부 API 인증 | server, notification에 같은 `MANYAK_INTERNAL_SHARED_SECRET`을 주입. 공개 프록시는 `/internal` 차단 |
-| 알림의 서버 주소 | `MANYAK_SERVER_INTERNAL_BASE_URL`: `http://server.internal`(내부 프록시) |
+| 내부 API 인증 | server, notification에 같은 `MANYAK_INTERNAL_SHARED_SECRET`을 주입. 공개 입구는 `/internal` 차단 |
+| 알림의 서버 주소 | `MANYAK_SERVER_INTERNAL_BASE_URL`: `http://server`(Service, `k8s/notification.yaml`이 정함) |
 | Groble, Google Play | server에 HMAC, 서비스 계정 JSON, 패키지명. 비어 있으면 구매는 503, 대사는 실행하지 않음 |
 
 비밀값 파일을 고칠 때는 값이 비지 않았는지 길이로 확인하며 값 자체는 로그나 문서에 출력하지 않는다. 운영 푸시는 알림 서비스가 보내고(`MANYAK_PUSH_BROKER=kafka`), server 비밀값의 FCM 키는 롤백 창 때 남긴 것이다. 제거 결정과 적용 순서는 BE-051 및 KNK-1367에서 확인한다. ([BE-051](../reference/decisions/BACKEND.md#be-051), [KNK-1367](https://kimandkang.atlassian.net/browse/KNK-1367))
@@ -265,7 +265,7 @@ flowchart TD
 
 릴리스 PR과 릴리스 티켓에는 포함한 PR 목록과 별도로 코드 외 할 일 칸을 둔다. 설정 켜기, `deploy.sh sync`, Terraform 적용처럼 이미지 배포만으로 끝나지 않는 작업과 다음 릴리스에 묶기로 한 설정 변경을 적고, 없으면 "없음"이라고 적는다. ([DPL-D07](DECISIONS.md#dpl-d07))
 
-DB 변경은 expand/contract로 진행한다. 신규 컬럼, 테이블을 먼저 추가하고 구버전 컨테이너가 더 이상 해당 컬럼을 읽지 않는 릴리스 이후에 제거한다. 새 server 컨테이너의 Flyway 실행 중에도 이전 컨테이너가 요청을 받을 수 있다. 이미지 롤백은 파괴적 DB 변경을 자동 복구하지 않는다.
+DB 변경은 expand/contract로 진행한다. 신규 컬럼, 테이블을 먼저 추가하고 구버전 컨테이너가 더 이상 해당 컬럼을 읽지 않는 릴리스 이후에 제거한다. 새 server 파드의 Flyway 실행 중에도 이전 파드가 요청을 받을 수 있다. 이미지 롤백은 파괴적 DB 변경을 자동 복구하지 않는다.
 
 <br>
 
@@ -376,8 +376,8 @@ flowchart TD
     V --> R["복구 결과 기록"]
 ```
 
-- 서버와 AI 컨테이너의 상태, 실제 AI 기능을 각각 확인한다.
-- 관측 서버의 로그(`logs.manyak.app`)와 호스트의 `docker logs`, OTLP 수집을 각각 확인한다. 로그 수집 성공으로 메트릭 export를 판정하지 않는다.
+- 서버와 AI 파드의 상태, 실제 AI 기능을 각각 확인한다.
+- 관측 서버의 로그(`logs.manyak.app`)와 호스트의 `k3s kubectl -n manyak logs`, OTLP 수집을 각각 확인한다. 로그 수집 성공으로 메트릭 export를 판정하지 않는다.
 - DB 비밀번호는 자동으로 회전하지 않는다. 바꿀 때는 DB 사용자 비밀번호, server와 postgres 비밀값 파일을 함께 바꾸고 server를 다시 배포한 뒤 DB 연결을 확인한다.
 - 이미지 장애는 `Prod Rollback (GHCR :prod)` 워크플로로 `:prod`를 직전 릴리스로 옮기거나 호스트에서 `deploy.sh <서비스> rollback`(호스트가 기록한 직전 이미지)을 실행한 뒤 같은 검수를 반복한다. 배포 잡의 스모크가 실패하면 `:prod`를 자동으로 되돌리지만 복구 완료는 따로 확인한다.
 - 모델 설정 장애는 `ai.env`의 이전 값과 호환 이미지의 조합으로 복원한다.

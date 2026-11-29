@@ -43,7 +43,7 @@ flowchart LR
     end
 ```
 
-2026-11-21 운영 컴퓨트를 ECS에서 EC2 앱 호스트 한 대로 옮겼고(DPL-D09), 2026-11-24 OCI 오사카 VM 한 대로 다시 옮기며 AWS 자원을 모두 지웠다(DPL-D10). 위 그림과 DPL-D01 ~ D06, DEP 기록의 AWS 구성은 모두 당시 기록이며 현재 운영 절차가 아니다.
+2026-11-21 운영 컴퓨트를 ECS에서 EC2 앱 호스트 한 대로 옮겼고(DPL-D09), 2026-11-24 OCI 오사카 VM 한 대로 다시 옮기며 AWS 자원을 모두 지웠다(DPL-D10). 2026-11-30 그 VM의 앱 셋을 k3s 파드로 옮겼다(DPL-D11). 위 그림과 DPL-D01 ~ D06, DEP 기록의 AWS 구성은 모두 당시 기록이며 현재 운영 절차가 아니다.
 
 <a id="전환-단계-기록"></a>
 
@@ -175,7 +175,7 @@ DPL 기록은 DEP 결정을 전환 단계별로 묶은 당시 구현 방법이�
 | 영향 | 설정 켜기와 Terraform 적용이 릴리스 기록에 남는다. 요약이 꺼진 상태는 CHAT 지표와 알림으로도 감지한다. |
 | 근거 | [KNK-1955](https://kimandkang.atlassian.net/browse/KNK-1955), [KNK-1958](https://kimandkang.atlassian.net/browse/KNK-1958), [KNK-1961](https://kimandkang.atlassian.net/browse/KNK-1961), [Terraform PR #119](https://github.com/KIM-N-KANG/manyak-terraform/pull/119). |
 | 연결 결정 | CHAT 결정 26. |
-| 보완 | 2026-11-24부터 설정 대조는 실행 중 컨테이너의 환경(`docker inspect`)과 호스트 `services/<서비스>.env`로 한다(DPL-D10). |
+| 보완 | 2026-11-24부터 설정 대조는 실행 중 컨테이너의 환경(`docker inspect`)과 호스트 `services/<서비스>.env`로 한다(DPL-D10). 2026-11-30부터 실행 중 환경은 파드에서 본다(`k3s kubectl -n manyak exec`, DPL-D11). |
 
 
 <br>
@@ -225,6 +225,22 @@ DPL 기록은 DEP 결정을 전환 단계별로 묶은 당시 구현 방법이�
 | 대안 | 다른 클라우드의 유료 VM은 월 수만 원이 들어 목표와 맞지 않았다. OCI 관리형 PostgreSQL은 유료라 컨테이너로 두었다. OCI 도쿄는 무료 자원이 홈 리전에만 있어 쓰지 않았다. `api.manyak.app`을 Cloudflare 프록시 뒤에 두는 안은 KT 사용자 지연이 오히려 늘어 채택하지 않았다(2026-11-24 실측). |
 | 영향 | 호스트 한 대에 DB까지 있어 호스트 장애가 곧 서비스 장애이고 DB 복구는 덤프와 볼륨 백업에 기댄다. 한국에서 요청당 지연이 늘었고 SK브로드밴드 회선은 오사카 경로가 해외로 돌아 더 크다. DLQ 경보와 R2 접두어별 권한은 없다. |
 | 근거 | [KNK-2126](https://kimandkang.atlassian.net/browse/KNK-2126), [KNK-2135](https://kimandkang.atlassian.net/browse/KNK-2135), [KNK-2139](https://kimandkang.atlassian.net/browse/KNK-2139) |
+<br>
+
+<a id="dpl-d11"></a>
+<a id="dpl-d11-운영-앱의-k3s-전환"></a>
+
+**DPL-D11. 운영 앱의 k3s 전환**
+
+| 항목 | 내용 |
+|---|---|
+| 날짜 | 2026-11-30 |
+| 상태 | 채택 |
+| 배경 | 운영 VM을 여러 워크로드를 올리는 공용 기반으로 쓰기로 했고, 앱의 실행과 교체를 호스트 스크립트 대신 쿠버네티스 방식으로 맞추려 했다. |
+| 채택 | VM에 단일 노드 k3s를 두고 server, ai, notification을 namespace `manyak`의 Deployment(레플리카 1)로 옮겼다. PostgreSQL, Redis, Kafka와 수집기, tailnet 출구는 docker 컨테이너로 남겼다. 공개 입구는 kamal-proxy(TLS)가 받아 k3s의 traefik으로 넘긴다. 앱끼리는 Service(`http://ai`, `http://server`)로 부르고 NetworkPolicy로 받는 쪽을 제한한다. 이미지 계약(GHCR `:prod`, 호스트 updater, `/data/state` 기록과 되돌리기)과 설정 정본(`services/*.env`, 호스트 비밀값 파일)은 그대로다. k3s 저장소는 매일 R2로 백업한다. 호스트 수준 이름은 `nageunelab`으로 통일했다. 전환은 03:02 KST에 요청 실패 없이 끝났다. |
+| 대안 | DB와 큐까지 k3s로 옮기는 안은 데이터가 걸린 변경이 커지고 얻는 것이 없어 택하지 않았다. 입구를 traefik으로 바로 바꾸는 안은 인증서 재발급과 끊김 검증이 필요해 뒤로 미뤘다. |
+| 영향 | 내부 프록시 주소(`ai.internal`, `server.internal`)와 프록시 드레인은 Service와 파드 종료 대기로 바뀌었다(DPL-D09, DPL-D10의 해당 내용 대체). k3s가 멈춘 채 다시 뜨지 못하면 파드의 표준 출력을 받는 쪽이 없어지므로, 세 앱의 로그 출력을 막히지 않는 비동기 출력으로 바꿨다. 호스트가 한 대인 한계는 그대로다. |
+| 근거 | [KNK-2169](https://kimandkang.atlassian.net/browse/KNK-2169), [KNK-2222](https://kimandkang.atlassian.net/browse/KNK-2222), [KNK-2238](https://kimandkang.atlassian.net/browse/KNK-2238), [KNK-2239](https://kimandkang.atlassian.net/browse/KNK-2239), [KNK-2241](https://kimandkang.atlassian.net/browse/KNK-2241) |
 <br>
 
 <a id="dep-001"></a>

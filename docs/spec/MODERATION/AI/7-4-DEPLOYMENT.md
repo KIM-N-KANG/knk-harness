@@ -12,7 +12,7 @@
 | 포함 | `src/`, `prompt/`, 운영 의존성 |
 | 제외 | 테스트, 개발 의존성, `.env` |
 | 개발 배포 | `dev` push → GHCR `dev` → dev 환경 자동 교체 |
-| 운영 배포 | `main` push → GHCR → 배포 작업이 `:prod` 승격 → 운영 호스트 updater가 ai 컨테이너 교체<br>배포 시점의 `main` HEAD 이미지 사용 |
+| 운영 배포 | `main` push → GHCR → 배포 작업이 `:prod` 승격 → 운영 호스트 updater가 ai 파드 교체<br>배포 시점의 `main` HEAD 이미지 사용 |
 | 자동 검사 | 전체 테스트와 커버리지 90% 이상<br>컨테이너 health와 Langfuse 초기화 검사 |
 
 <br>

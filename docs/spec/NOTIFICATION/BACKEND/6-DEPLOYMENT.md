@@ -18,7 +18,7 @@
 | Redis | 서버와 알림 서비스가 같은 인스턴스 | 회차 선점, 쿨다운, 멱등 기록 |
 | 메시지 브로커 | 운영과 dev는 Kafka 토픽 `push.requested`, 재시도 토픽, DLQ 토픽(같은 호스트의 Kafka) | 발송 요청 전달 |
 | FCM | 서비스 계정 인증 | 발송 |
-| 서버 내부 API | 운영은 내부 프록시 주소 `http://server.internal` | 자격 조회, 무효 토큰 삭제, 결과 보고 |
+| 서버 내부 API | 운영은 Service 주소 `http://server` | 자격 조회, 무효 토큰 삭제, 결과 보고 |
 | 호스트 비밀값 파일 | 운영 `/opt/manyak/secrets/`, dev 홈서버 비밀값 파일 | 공유 시크릿, FCM 자격 증명 |
 | 공개 프록시 | 운영 | 내부 경로 차단 |
 | 관측 서버 | 트레이스 수신 | 두 단위의 트레이스 전송 |
@@ -102,7 +102,7 @@
 | `SPRING_CLOUD_AWS_SQS_ENABLED` | `true` | 운영 `false` | Kafka 소비일 때 SQS 자동 구성을 끔 |
 | `SERVER_PORT` | `8080` | 주입 없음 | |
 | `MANYAK_INTERNAL_SHARED_SECRET` | 빈 값 | dev 비밀값과 운영 호스트 비밀값 파일 | 서버와 같은 값 |
-| `MANYAK_SERVER_INTERNAL_BASE_URL` | 빈 값 | 운영 `services/notification.env`, 내부 프록시 주소 `http://server.internal` | |
+| `MANYAK_SERVER_INTERNAL_BASE_URL` | 빈 값 | 운영 `k8s/notification.yaml`, Service 주소 `http://server` | |
 | `MANYAK_FCM_SERVICE_ACCOUNT_JSON` | 빈 값 | dev 비밀값과 운영 호스트 비밀값 파일 | 서버와 같은 Firebase 프로젝트 |
 | `MANYAK_PUSH_QUEUE_URL` | 빈 값 | 주입 없음 | 브로커가 `sqs`일 때만 필수 |
 | `MANYAK_PUSH_CONSUMER_RETRY_DELAY_MS` | `60000` | 운영 `services/notification.env` | Kafka 재시도 토픽의 재처리 간격 |
@@ -227,7 +227,7 @@
 | 실패 상황 | 확인할 자료와 위치 | 원인별 조치 |
 |---|---|---|
 | 기동 중 설정 검증 실패 | 시작 로그의 예외 메시지 | 서버: 원격 모드의 큐 주소, 아웃박스 설정, 문구 기본값, FCM 자격 증명 해석, 추적 주소 누락 중 해당 값 수정 후 서비스 재배포<br>알림 서비스: 큐 주소, 소비자 시간 설정, FCM 자격 증명 해석 중 해당 값 수정 후 서비스 재배포 |
-| 자격 조회가 전부 실패 | 알림 서비스의 조회 실패 WARN, 서버 내부 경로 요청 로그 | 없는 경로 응답이면 시크릿 미설정<br>인증 실패 응답이면 시크릿 불일치<br>연결 실패면 내부 프록시의 `server.internal` 라우트 확인 |
+| 자격 조회가 전부 실패 | 알림 서비스의 조회 실패 WARN, 서버 내부 경로 요청 로그 | 없는 경로 응답이면 시크릿 미설정<br>인증 실패 응답이면 시크릿 불일치<br>연결 실패면 Service `server`와 NetworkPolicy 확인 |
 | 소비자 그룹 지연이 늘고 소비가 없음 | 알림 서비스 컨테이너 상태, Kafka 부트스트랩 주소 | 컨테이너 실행 여부와 주소 확인 |
 | 발송이 전부 실패 | 발송 지표, 발송 실패 WARN의 오류 코드 | 인증 오류면 자격 증명과 Firebase 프로젝트 확인 |
 | iOS 발송만 실패 | `fcm.send` 스팬의 `platform` `ios` 실패, 발송 실패 WARN의 오류 코드 | 인증 오류면 Firebase 프로젝트의 APNs 인증 키 확인 |
