@@ -895,3 +895,24 @@
 | 이유 | Intent 처리는 도착 순서대로 하나씩 끝나고 앞 Intent가 보낸 Event는 이미 통로에 있으므로, 그 뒤에 넣은 표시가 풀리면 앞 Intent의 결과가 모두 반영된 state를 본다. 화면이 보인 체크와 잠금이 보낼 값과 같아진다. |
 | 영향 | 동의 시트의 연속 조작 재현 테스트 세 개(끄고 제출, 필수 항목 끄고 제출, 제출하고 로그아웃)가 수정 뒤 200회씩 통과했다. 이 경쟁은 확률적이라 Store 테스트는 반복으로만 재현하고, 기다림 자체는 같은 처리 안에서 보낸 Event를 기다리지 않으면 반드시 반영 전 값을 보는 `MviStoreContractTests`가 결정적으로 검증한다. 같은 형태로 Intent 처리에서 state를 보고 요청 내용을 정하는 다른 Store는 이 방식으로 고친다. Store가 해제되면 기다림이 풀리지 않을 수 있지만 Intent 처리 중에는 Store가 해제되지 않는다. `xcodebuild test`의 `-test-iterations`는 Swift Testing 테스트도 반복한다(`started (repetition N)` 줄). XCTest 요약 `Executed 0 tests`와 Swift Testing 요약의 테스트 수는 반복을 세지 않아, KNK-2234의 "반복되지 않는다"는 보고는 이 요약을 본 오해였다. |
 | 근거 | [KNK-2236](https://kimandkang.atlassian.net/browse/KNK-2236), manyak-ios KNK-2236 PR의 `ConsentStoreTests`, `MviStoreContractTests` |
+
+<br>
+
+<a id="i-187"></a>
+<a id="i-187-오픈소스-고지-목록은-앱-타깃-빌드-단계-스크립트가-packageresolved로-만듦"></a>
+
+**I-187. 오픈소스 고지 목록은 앱 타깃 빌드 단계 스크립트가 Package.resolved로 만듦**
+
+| 항목 | 내용 |
+|---|---|
+| 날짜 | 2026-11-30 |
+| 상태 | Accepted |
+| 관계 | [I-027](#i-027)이 구현에 맡긴 생성 도구를 정한다. [I-183](#i-183)으로 외부 SDK가 앱 타깃의 의존이 된 구조를 따른다 |
+| 승인 근거 | 2026-11-30 iOS 야간 실행에서 사용자가 하네스 문서 결정을 위임했고 KNK-2202 구현에서 정했다 |
+| 배경 | 고지 대상인 외부 의존성은 대부분 앱 타깃(`App/Manyak.xcodeproj`)의 원격 패키지이고 패키지 `ManyakKit`의 의존은 Nuke 하나다. Swift 패키지 플러그인이나 외부 라이선스 수집 도구는 새 빌드 의존을 더한다. 의존성마다 라이선스 파일 이름은 `LICENSE`, `LICENSE.txt`처럼 조금씩 다르다. |
+| 채택 | 앱 타깃의 빌드 단계 "오픈소스 고지 목록 생성"이 `scripts/generate-licenses.py`(Python 표준 라이브러리만 사용)를 부른다. 스크립트는 앱의 `Package.resolved`에 있는 의존성마다 받은 소스 폴더(DerivedData의 `SourcePackages` 또는 저장소 `build/SourcePackages`)에서 라이선스 파일을 읽고, 저장소에 둔 글꼴 두 종의 OFL 원문을 더해 앱 번들의 `OpenSourceLicenses.json`으로 쓴다. 라이선스 종류는 원문으로 가린다. 라이선스 파일을 찾지 못한 의존성이 있으면 Release는 빌드를 실패시키고 그 밖의 구성은 경고만 낸다. 마이의 오픈소스 라이선스 화면은 그 JSON을 라이선스 종류별로 묶어 보인다. |
+| 대안 | Swift 패키지 빌드 도구 플러그인: 앱 타깃의 원격 패키지는 패키지 플러그인의 입력이 아니다<br>외부 수집 도구(LicensePlist 등): 빌드 의존과 설치 단계가 늘어난다<br>손으로 관리하는 목록: 의존성을 바꿀 때 누락을 리뷰로만 막는다 |
+| 이유 | 의존 목록의 정본인 `Package.resolved`를 그대로 읽어 의존성이 바뀌면 목록도 따라가고, 새 도구를 설치하지 않는다. 출시 빌드에서 원문이 빠지면 빌드가 멈춰 고지가 빠진 채 나가지 않는다. |
+| 영향 | 빌드 머신에 `python3`가 있어야 한다(Xcode 명령행 도구에 포함). 의존성의 원문 파일 이름이 위 규칙(`LICENSE`, `LICENCE`, `COPYING`과 `.txt`, `.md`)과 다르면 Release 빌드가 실패하므로 그때 규칙을 넓힌다. 라이선스 종류를 가리지 못하면 빈 값으로 쓰고 화면이 String Catalog의 "기타 라이선스"로 묶는다. 패키지 단위 테스트는 생성된 JSON의 해석과 묶기만 검사한다. |
+| 근거 | [KNK-2202](https://kimandkang.atlassian.net/browse/KNK-2202), manyak-ios KNK-2202 PR의 `scripts/generate-licenses.py` |
+
