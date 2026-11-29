@@ -4,7 +4,7 @@
 
 ### 1 목적과 범위
 
-운영 구성은 2026-11-25에 확인하고 2026-11-30 k3s 전환(DPL-D11)을 반영한 manyak-terraform [`oci/prod`와 `terraform/envs/prod`](https://github.com/KIM-N-KANG/manyak-terraform/tree/cbc91ff/oci/prod)를 기준으로 한다. 서비스 배포는 같은 날 확인한 [server](https://github.com/KIM-N-KANG/manyak-server/blob/8f92ce7b/.github/workflows/docker-image.yml), [ai](https://github.com/KIM-N-KANG/manyak-ai/blob/071dcd4/.github/workflows/docker-image.yml), [notification](https://github.com/KIM-N-KANG/manyak-notification/blob/c1f531c/.github/workflows/docker-image.yml) 워크플로를 기준으로 한다. 이 문서의 선언값은 실측값이나 배포 완료 증거가 아니다. 실제 실행 이미지는 배포 기록과 호스트의 배포 기록으로 확인한다. 2026-11-24에 운영을 AWS에서 OCI 오사카로 옮겼고 AWS 자원은 모두 지웠다. ([KNK-2126](https://kimandkang.atlassian.net/browse/KNK-2126), [DPL-D10](DECISIONS.md#dpl-d10))
+운영 구성은 2026-11-25에 확인하고 2026-11-30 k3s 전환(DPL-D11)을 반영한 manyak-terraform [`oci/prod`와 `terraform/envs/prod`](https://github.com/KIM-N-KANG/manyak-terraform/tree/3f25a59/oci/prod)를 기준으로 한다. 서비스 배포는 같은 날 확인한 [server](https://github.com/KIM-N-KANG/manyak-server/blob/8f92ce7b/.github/workflows/docker-image.yml), [ai](https://github.com/KIM-N-KANG/manyak-ai/blob/071dcd4/.github/workflows/docker-image.yml), [notification](https://github.com/KIM-N-KANG/manyak-notification/blob/c1f531c/.github/workflows/docker-image.yml) 워크플로를 기준으로 한다. 이 문서의 선언값은 실측값이나 배포 완료 증거가 아니다. 실제 실행 이미지는 배포 기록과 호스트의 배포 기록으로 확인한다. 2026-11-24에 운영을 AWS에서 OCI 오사카로 옮겼고 AWS 자원은 모두 지웠다. ([KNK-2126](https://kimandkang.atlassian.net/browse/KNK-2126), [DPL-D10](DECISIONS.md#dpl-d10))
 
 <br>
 
@@ -90,7 +90,7 @@ flowchart TD
 
 호스트는 OCI VCN의 퍼블릭 서브넷에 있고 예약 공인 IP로 외부와 통신하며 NAT는 두지 않는다. 보안 목록은 80, 443과 ICMP만 연다. 호스트가 한 대이고 DB도 같은 호스트에 있으므로 호스트가 멈추면 서비스가 멈춘다.
 
-공개 프록시는 80, 443을 받아 Let's Encrypt 인증서로 TLS를 처리하고 서버 8080으로 전달한다. `api.manyak.app`은 호스트 레코드(Cloudflare DNS only, 프록시 없음)를 가리키고, 그 레코드가 예약 공인 IP를 가리킨다. 서버 상태 검사 경로는 `/actuator/health`다. 공개 호스트의 `/internal` 경로는 서버 대신 404만 돌려주는 작은 컨테이너로 보낸다. 관리 접속은 마냑 tailnet으로만 하며 22번 포트는 열지 않는다.
+공개 프록시(kamal-proxy)는 80, 443을 받아 Let's Encrypt 인증서로 TLS를 처리하고 k3s의 입구(traefik)로 넘긴다. traefik은 `api.manyak.app`의 요청을 server Service로 보낸다. `api.manyak.app`은 호스트 레코드(Cloudflare DNS only, 프록시 없음)를 가리키고, 그 레코드가 예약 공인 IP를 가리킨다. 서버 상태 검사 경로는 `/actuator/health`다. 공개 호스트의 `/internal` 경로는 traefik 경로 규칙에서 빠져 있어 server에 닿지 않고 404가 된다. 관리 접속은 마냑 tailnet으로만 하며 22번 포트는 열지 않는다.
 
 알림은 들어오는 요청이 없어 공개 프록시를 거치지 않는다. 분리 배포의 결정 근거는 BE-051에 있다. ([BE-051](../reference/decisions/BACKEND.md#be-051))
 
@@ -137,7 +137,7 @@ PostgreSQL이 업무 데이터의 기준이며 OpenSearch 인덱스는 파생 �
 
 ### 4-4 로그와 검색
 
-앱 컨테이너와 기반 서비스 로그는 Docker 로그 드라이버로 호스트의 로그 라우터(fluent-bit)에 모이고, 로그 라우터가 otel-agent로 넘긴다. otel-agent는 마냑 tailnet(ts-egress)으로 관측 서버에 보낸다. 별도 사본은 없으므로 관측 서버나 연결이 otel-agent의 재시도 한도(최대 10분)보다 오래 멈추면 그 구간 로그는 버려진다. 관측 서버의 로그 보존은 14일이다.
+앱 파드의 표준 출력은 k3s의 로그 수집기(fluent-bit DaemonSet)가 읽어 otel-agent로 넘긴다. PostgreSQL, Redis, Kafka 같은 docker 컨테이너의 로그는 호스트에만 남는다. otel-agent는 마냑 tailnet(ts-egress)으로 관측 서버에 보낸다. 별도 사본은 없으므로 관측 서버나 연결이 otel-agent의 재시도 한도(최대 10분)보다 오래 멈추면 그 구간 로그는 버려진다. 관측 서버의 로그 보존은 14일이다.
 
 스토리 검색 인덱스 `stories-dev`, `stories-prod`는 관측 서버의 OpenSearch에 관측 데이터와 같은 클러스터로 둔다. 한국어 분석용 `analysis-nori` 플러그인은 그 OpenSearch 이미지에 엔진 버전과 맞는 것으로 설치한다. 서버는 마냑 tailnet으로 관측 서버 기기에 `https://<기기 이름>:443`(Tailscale 인증서)으로 연결하고 환경별 검색 전용 계정으로 인증한다. 기기 이름은 호스트 비밀값에 둔다. 계정의 역할은 그 환경의 인덱스 `stories-{env}*`로 제한한다. 검색 인덱스는 파생 데이터라 백업하지 않고 재색인으로 복구한다. `MANYAK_OPENSEARCH_REINDEX_ON_STARTUP`은 초기 적재, 복구 때 일시적으로 켠 뒤 되돌린다. 서버의 재색인 대상과 검색 가시성은 백엔드 Spec을 따른다. ([KNK-2139](https://kimandkang.atlassian.net/browse/KNK-2139))
 
@@ -145,7 +145,7 @@ PostgreSQL이 업무 데이터의 기준이며 OpenSearch 인덱스는 파생 �
 
 ### 4-5 관측 수집 경로
 
-server, ai, notification은 트레이스와 메트릭을 OTLP로 같은 호스트의 otel-agent에 보낸다(인증 없음). otel-agent는 컨테이너, PostgreSQL, Redis 지표도 직접 모으고, 노드 메모리와 디스크 지표는 별도 fluent-bit 컨테이너(host_metrics)가 otel-agent로 보낸다. otel-agent만 관측 서버 OTLP 계정을 갖고 큐와 재시도(최대 10분)를 두어 마냑 tailnet으로 관측 서버 입구에 보낸다. 메트릭은 관측 서버의 Prometheus에, 로그와 트레이스는 OpenSearch에 쌓인다. 재시도 한도를 넘게 끊기면 메트릭은 빈 구간이 생기고 트레이스는 버려진다. 수집 흐름과 지표 조회 기준은 [백엔드 운영 관측](../platform/BACKEND/2-OBSERVABILITY.md#2-1-메트릭과-운영-연동)을 따른다.
+server, ai, notification은 트레이스와 메트릭을 OTLP로 같은 호스트의 otel-agent에 보낸다(인증 없음). otel-agent는 docker 컨테이너, PostgreSQL, Redis 지표도 직접 모으고, 노드 메모리와 디스크 지표는 별도 fluent-bit 컨테이너(host_metrics)가, 앱 파드의 CPU, 메모리, 재시작 수는 pod-metrics가 otel-agent로 보낸다. otel-agent만 관측 서버 OTLP 계정을 갖고 큐와 재시도(최대 10분)를 두어 마냑 tailnet으로 관측 서버 입구에 보낸다. 메트릭은 관측 서버의 Prometheus에, 로그와 트레이스는 OpenSearch에 쌓인다. 재시도 한도를 넘게 끊기면 메트릭은 빈 구간이 생기고 트레이스는 버려진다. 수집 흐름과 지표 조회 기준은 [백엔드 운영 관측](../platform/BACKEND/2-OBSERVABILITY.md#2-1-메트릭과-운영-연동)을 따른다.
 
 <br>
 
@@ -260,7 +260,7 @@ flowchart TD
 1. 작업 코드, 현재 명세, 결정 기록과 대상 환경을 확인한다. 새 설정은 호스트 비밀값 파일의 키 존재, 공급자 모델 호환성을 먼저 점검한다.
 2. 비밀 아닌 설정은 `oci/prod/services/<서비스>.env`를 머지한 뒤 호스트에서 `deploy.sh sync`로 반영한다. DNS나 OCI 자원을 바꾸는 Terraform 변경은 저장소의 `scripts/tf-apply.sh`가 요구하는 최신 dev, 작업트리, plan 검사를 통과한 뒤 적용한다. 오래된 브랜치의 plan을 현재 운영 변경으로 사용하지 않는다. plan의 replace, destroy 범위를 개별 리소스로 검토한다.
 3. 설정이 준비된 환경에 호환되는 서비스 이미지를 배포한다(main 릴리스로 `:prod` 승격). 설정만 바꿨으면 `deploy.sh <서비스> current`로 다시 배포한다.
-4. 운영 `/actuator/info`의 커밋, 호스트의 `/data/state/<서비스>.image`, 컨테이너와 API 상태를 확인한다. 기능 설정을 켜거나 끄는 배포는 실행 중인 컨테이너의 해당 환경 변수가 의도한 값인지 `docker inspect`나 호스트의 `services/<서비스>.env`로 확인한다. AI 변경은 실제 생성, 채팅 검수 결과를 따로 남긴다.
+4. 운영 `/actuator/info`의 커밋, 호스트의 `/data/state/<서비스>.image`, 파드와 API 상태를 확인한다. 기능 설정을 켜거나 끄는 배포는 실행 중인 파드의 해당 환경 변수가 의도한 값인지 `k3s kubectl -n manyak exec deploy/<서비스> -- env`와 호스트의 `services/<서비스>.env`로 확인한다(값은 출력하지 않고 키와 비밀 아닌 값만 본다). AI 변경은 실제 생성, 채팅 검수 결과를 따로 남긴다.
 5. 실행 시각(KST), 코드 SHA, 이미지 digest, 설정 변경 범위, 검수, 복구 결과를 배포 기록에 남긴다. 합의된 현재 구성은 이 문서에 반영한다.
 
 릴리스 PR과 릴리스 티켓에는 포함한 PR 목록과 별도로 코드 외 할 일 칸을 둔다. 설정 켜기, `deploy.sh sync`, Terraform 적용처럼 이미지 배포만으로 끝나지 않는 작업과 다음 릴리스에 묶기로 한 설정 변경을 적고, 없으면 "없음"이라고 적는다. ([DPL-D07](DECISIONS.md#dpl-d07))
@@ -393,7 +393,7 @@ flowchart TD
 - 웹은 Pixel 5 전체 E2E와 iPhone 13 스모크가 통과한다. UI 변경이면 PR에 남긴 UI 검사 결과를 함께 검토한다.
 - server, ai, notification 배포는 GHCR `:prod`가 그 커밋의 이미지이고, 호스트 기록(`/data/state/<서비스>.image`)이 그 이미지다. server는 운영 `/actuator/info`의 커밋이 main HEAD다.
 - server는 외부 `https://api.manyak.app/actuator/health`가 200과 `status=UP`을 반환한다.
-- 기능 설정을 켜거나 끄는 배포는 실행 중인 컨테이너의 해당 환경 변수가 의도한 값이다. 헬스 성공만으로 판정하지 않는다.
+- 기능 설정을 켜거나 끄는 배포는 실행 중인 파드의 해당 환경 변수가 의도한 값이다. 헬스 성공만으로 판정하지 않는다.
 - 릴리스 PR과 릴리스 티켓의 코드 외 할 일이 모두 끝난다.
 - ai는 컨테이너 health가 정상이고 실제 생성, 채팅 1건이 성공한다. 서버 헬스 성공만으로 판정하지 않는다.
 - 운영 AI 모델 변경은 `ai.env`의 직전 값을 기록하고, `deploy.sh ai current`로 다시 배포한 ai가 새 값을 읽었으며, 바꾼 기능의 운영 API 1건이 성공한다. 모델명과 provider는 확인하되 키 값은 출력하지 않는다.
