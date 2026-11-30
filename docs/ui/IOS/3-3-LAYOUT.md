@@ -28,20 +28,21 @@
 | 항목 | 표현 |
 |---|---|
 | 터치 영역 | 44pt 이상. 보이는 크기가 더 작은 조작(controlSmall 32pt, controlTiny 28pt, 입력과 칩 40pt)은 보이는 크기를 유지하고 터치 영역만 넓힘. 인접 조작의 터치 영역은 겹치지 않음 ([I-048](DECISIONS.md#i-048)) |
-| 눌림 | 사용자 정의 버튼 스타일이 눌린 동안 overlayPressed를 요소 모양과 터치 영역 전체에 덮음. 카드, 행, 메뉴 항목, 글자 버튼과 아이콘 버튼 |
-| 채움 버튼 눌림 | 덮개 대신 배경만 교체. 주 버튼 backgroundBrandBold, 파괴 버튼 backgroundDangerBoldPressed, 중립 버튼 backgroundNeutralPressed |
+| 눌림 | 시스템 버튼 스타일의 눌림. 채움 버튼과 글자 버튼은 각 시스템 스타일, 카드, 행, 메뉴 항목과 아이콘 버튼은 시스템 `.plain`. 앱이 덮개를 그리지 않음 ([I-201](DECISIONS.md#i-201)) |
 | 눌림 표시 없음 | 라디오, 체크박스, 행 전체 토글, 밑줄 탭, 이미지 뷰어 닫기 영역. 선택 표시가 반응을 맡음. 탭 바는 시스템 반응 |
-| 금지 | 색 변화 외의 눌림 애니메이션(축소, 튕김) |
+| 금지 | 앱이 직접 그리는 눌림 덮개와 애니메이션(축소, 튕김) |
 | 길게 누르기 | 옵션 시트를 여는 카드와 행. 인식 순간 햅틱 한 번, 더보기와 같은 옵션 시트 표시 |
 
 | 컴포넌트 | 값 |
 |---|---|
-| 주 버튼 | 배경 brand, 글자 textInverse와 labelLarge, control 모서리, 세로 compact 8pt와 가로 component 12pt 여백. 흰 글자 대비 3.15로 AA 미달이지만 웹과 같은 값 유지 |
-| 파괴 버튼 | 주 버튼 모양에 배경 backgroundDangerBold |
-| 중립 버튼 | 배경 backgroundNeutral, 글자 text, border 1pt 경계. 실패 자리의 다시 시도와 보조 동작 |
-| 글자 버튼 | 배경 없음, labelLarge, control 모서리. 닫기는 textSubtle, 진입과 재시도는 textBrand. 처리 중 textDisabled |
-| 아이콘 버튼 | 배경 없음. 콘텐츠 안 32pt 이하 버튼은 menuItem 모서리, 옆 버튼과 짝인 큰 버튼은 control 모서리 |
-| 비활성 | 배경 backgroundDisabled, 글자 textDisabled. 색만으로 전하지 않고 상태 문구를 함께 둠 |
+| 주 버튼 | 시스템 `.borderedProminent`에 tint brand, 글자 textInverse와 labelLarge. 모양(캡슐), 높이와 여백은 시스템 크기 단계(기본 large). 흰 글자 대비 3.15로 AA 미달이지만 웹과 같은 값 유지 ([I-201](DECISIONS.md#i-201)) |
+| 파괴 버튼 | 주 버튼 모양에 시스템 파괴 역할과 tint backgroundDangerBold |
+| 중립 버튼 | 시스템 `.bordered`에 tint text(옅은 회색 바탕), 글자 text. 실패 자리의 다시 시도와 보조 동작 |
+| 작은 버튼 | 카드 안 보조 버튼은 시스템 regular, 작은 다시 시도는 small 크기와 labelSmall |
+| 처리 중 | 바탕을 유지하고 문구 자리에 스피너, 누르기 막음. 크기와 VoiceOver 이름 유지 |
+| 글자 버튼 | 시스템 `.borderless`, labelLarge, 최소 높이 control 48pt. 닫기는 textSubtle, 진입과 재시도는 textBrand |
+| 아이콘 버튼 | 배경 없음, menuItem 모양의 누르는 영역. 스토리 상세의 좋아요처럼 큰 버튼과 짝인 아이콘 버튼은 시스템 `.bordered` 원 |
+| 비활성 | 채움 버튼은 시스템 비활성 바탕에 글자 textDisabled, 그 밖은 글자 textDisabled. 색만으로 전하지 않고 상태 문구를 함께 둠 |
 | 텍스트 필드 | 배경 surfaceRaised, border 1pt, bodyMedium, control 모서리, 세로 controlVertical 10pt와 가로 controlHorizontal 14pt, 최소 높이 input 40pt. 포커스는 경계만 borderInput, 오류는 borderDanger와 아래 textDanger 및 bodySmall 문구 |
 | 카드 | 배경 surface, border 1pt, card 모서리, 안쪽 component 12pt. 제목 titleMedium, 본문 bodyMedium, 메타 bodySmall과 textSubtle |
 | 배지 | 배경 backgroundBrandSubtle, 글자 textBrand와 bodySmall, pill 모서리, 세로 hairline 2pt와 가로 compact 8pt |
@@ -49,7 +50,7 @@
 | 체크박스 | 20pt 정사각, checkbox 모서리. 기본 surface 채움과 border 2pt, 선택은 brand 채움과 textInverse 16pt 체크. 줄 전체가 토글과 이름을 맡음 |
 | 밑줄 탭 | 선택 라벨 text, 비선택 textSubtle, 탭 폭의 text 1.5pt 표시선. 브랜드 색 없음 |
 
-backgroundBrandBold는 눌림에만 쓰고 성공 상태에 새 초록을 만들지 않는다. 그림자로 층을 만들지 않고 표면 색과 경계선으로 구분한다. 떠 있는 판이 같은 밝기의 바탕과 겹치는 셀렉트 메뉴, 툴팁과 비용 안내 판만 selectMenuElevation 4pt 그림자를 쓴다.
+성공 상태에 새 초록을 만들지 않는다. 그림자로 층을 만들지 않고 표면 색과 경계선으로 구분한다. 떠 있는 판이 같은 밝기의 바탕과 겹치는 셀렉트 메뉴, 툴팁과 비용 안내 판만 selectMenuElevation 4pt 그림자를 쓴다.
 
 <br>
 
@@ -78,7 +79,7 @@ backgroundBrandBold는 눌림에만 쓰고 성공 상태에 새 초록을 만들
 | 최초 로드 실패 | 화면 안 실패 자리. 도메인의 실패 문구와 중립 버튼 “다시 시도”를 남은 영역 가운데에 둠 |
 | 일시 실패 | 기존 내용 유지와 토스트 |
 | 빈 상태 | 정상 조회가 성공하고 결과가 없을 때만. 문구와 배치는 도메인 |
-| 요청 버튼 | 처리 중 비활성, 문구 자리 가운데 스피너. 버튼 크기와 접근 가능한 이름 유지 |
+| 요청 버튼 | 처리 중 누르기 막음, 바탕은 그대로 두고 문구 자리 가운데 스피너. 버튼 크기와 접근 가능한 이름 유지 ([I-201](DECISIONS.md#i-201)) |
 | 진행 표시 | 시스템 진행 표시에 progressIndicator 색. 300ms 안에 끝나면 띄우지 않음 |
 | 당겨서 새로고침 | 시스템 당김 표시자. 목록이 그려진 상태에만 두고 골격, 실패와 빈 상태에는 없음. 응답이 빨라도 표시자를 최소 300ms 유지하고 기존 내용은 응답까지 유지 |
 
@@ -125,7 +126,7 @@ VoiceOver(iOS 화면 낭독기)와 Accessibility Inspector로 아래 규칙을 �
 | 탭 바 | 시스템이 이름, 위치와 선택을 읽음. 앱이 이름이나 상태를 덧붙이지 않음 |
 | 헤더 | 탭 루트와 하위 화면 제목은 머리글. 홈 로고는 머리글 “홈” |
 | 선택 행 | 행 전체가 한 요소이고 라벨과 상태를 한 번 읽음 |
-| 요청 버튼 | 처리 중에도 이름 유지, 비활성 상태 전달 |
+| 요청 버튼 | 처리 중에도 이름 유지, VoiceOver에는 비활성 상태 전달(보이는 바탕은 유지) |
 | 로딩 골격과 장식 | 골격 조각, 마스코트와 장식 이미지는 탐색 대상에서 제외 |
 | 토스트 | 나타날 때 문구를 한 번 알림. 포커스를 옮기지 않음 |
 | 시트와 알림창 | 열리면 안쪽으로 포커스, 닫히면 연 요소로 복귀. 열린 동안 아래 화면은 탐색 대상 아님 |
