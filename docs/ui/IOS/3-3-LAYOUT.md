@@ -39,6 +39,8 @@
 | 파괴 버튼 | 주 버튼 모양에 시스템 파괴 역할과 tint backgroundDangerBold |
 | 중립 버튼 | 시스템 `.bordered`에 tint text(옅은 회색 바탕), 글자 text. 실패 자리의 다시 시도와 보조 동작 |
 | 작은 버튼 | 카드 안 보조 버튼은 시스템 regular, 작은 다시 시도는 small 크기와 labelSmall |
+| 입력창 옆 버튼 | 입력 상자 오른쪽 compact 8pt에 붙고 입력 상자와 같은 높이로 함께 자람. control 모서리, 시스템 regular 크기. 나란한 두 버튼은 높이를 맞춤 ([I-203](DECISIONS.md#i-203)) |
+| 큰 글자 여백 | 채움 버튼은 글자가 늘어난 비율만큼 위아래 여백을 더함. 기본 크기와 좌우는 그대로 ([I-203](DECISIONS.md#i-203)) |
 | 처리 중 | 바탕을 유지하고 문구 자리에 스피너, 누르기 막음. 크기와 VoiceOver 이름 유지 |
 | 글자 버튼 | 시스템 `.borderless`, labelLarge, 최소 높이 control 48pt. 닫기는 textSubtle, 진입과 재시도는 textBrand |
 | 아이콘 버튼 | 배경 없음, menuItem 모양의 누르는 영역. 스토리 상세의 좋아요처럼 큰 버튼과 짝인 아이콘 버튼은 시스템 `.bordered` 원 |
