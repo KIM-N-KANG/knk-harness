@@ -45,7 +45,7 @@
 | 글자 버튼 | 시스템 `.borderless`, labelLarge, 최소 높이 control 48pt. 보조 동작(로그아웃, 펼치기)은 textSubtle, 진입과 재시도는 textBrand. 시트 닫기는 글자 버튼이 아니라 위쪽 막대의 시스템 닫기 버튼 |
 | 아이콘 버튼 | 배경 없음, menuItem 모양의 누르는 영역. 스토리 상세의 좋아요처럼 큰 버튼과 짝인 아이콘 버튼은 시스템 `.bordered` 원 |
 | 비활성 | 채움 버튼은 시스템 비활성 바탕에 글자 textDisabled, 그 밖은 글자 textDisabled. 색만으로 전하지 않고 상태 문구를 함께 둠 |
-| 텍스트 필드 | 시스템 `TextField`. 한 줄은 pill(캡슐), 여러 줄은 textArea 20pt 둥근 사각형. 유리 재질 없이 연한 단색 backgroundInput 바탕, 입력 글자와 자리 표시 문구는 bodyMedium, 세로 controlVertical 10pt와 가로 controlHorizontal 14pt, 최소 높이 input 40pt. 경계는 평소와 포커스 때 모두 1pt borderInputSubtle(옅은 선)이고 포커스는 커서로 드러남. 오류는 borderDanger와 아래 textDanger 및 bodySmall 문구. 이름표는 상자 위, 글자 수는 한 줄이면 상자 안 오른쪽, 여러 줄이면 오른쪽 아래. 자리 표시 문구는 textSubtle이고 입력 글자와 같은 줄에 놓임 ([I-209](DECISIONS.md#i-209), [I-213](DECISIONS.md#i-213)) |
+| 텍스트 필드 | 시스템 `TextField`. 한 줄은 pill(캡슐), 여러 줄은 textArea 22pt 둥근 사각형. 유리 재질 없이 연한 단색 backgroundInput 바탕, 입력 글자와 자리 표시 문구는 bodyMedium, 세로 controlVertical 10pt와 가로 controlHorizontal 14pt, 최소 높이 input 40pt. 경계는 평소와 포커스 때 모두 1pt borderInputSubtle(옅은 선)이고 포커스는 커서로 드러남. 오류는 borderDanger와 아래 textDanger 및 bodySmall 문구. 이름표는 상자 위, 글자 수는 한 줄이면 상자 안 오른쪽, 여러 줄이면 오른쪽 아래. 자리 표시 문구는 textSubtle이고 입력 글자와 같은 줄에 놓임 ([I-209](DECISIONS.md#i-209), [I-213](DECISIONS.md#i-213)) |
 | 폼과 키보드 | 입력창을 누르거나 키보드가 올라오면 이름표부터 안내 문구까지 칸 전체와 위아래 inputReveal 16pt 여백이 키보드, 하단 막대, 내비게이션 바 안쪽으로 보이게 스크롤. 칸이 키보드에 딱 붙지 않음. 여러 줄 칸은 줄이 늘 때도 따라감. 칸이 보이는 영역보다 크면 누를 때는 위쪽, 입력 중에는 아래쪽을 맞춤. 키보드는 화면을 끌어 내리기(내용이 짧아도 언제나 끌 수 있음)와 한 줄 입력의 완료 키로만 닫음. 키보드를 내리는 별도 버튼(키보드 위 막대, 헤더)과 빈 곳 누르기를 두지 않음. 폼 화면의 헤더 오른쪽에는 아무것도 두지 않음(제출과 저장은 하단 버튼) ([I-209](DECISIONS.md#i-209), [I-210](DECISIONS.md#i-210), [I-212](DECISIONS.md#i-212), [I-213](DECISIONS.md#i-213)) |
 | 카드 | 배경 surface, border 1pt, card 모서리, 안쪽 component 12pt. 제목 titleMedium, 본문 bodyMedium, 메타 bodySmall과 textSubtle |
 | 배지 | 배경 backgroundBrandSubtle, 글자 textBrand와 bodySmall, pill 모서리, 세로 hairline 2pt와 가로 compact 8pt |
@@ -94,7 +94,7 @@
 |---|---|
 | 위치 | 화면 아래 가운데, 좌우 gutter 16pt 안쪽. 탭 바나 키보드가 있으면 그 위, 없으면 하단 안전 영역 위 16pt |
 | 모양 | 시스템 Liquid Glass(`glassEffect`의 regular) 캡슐. 글자 text와 bodyMedium, 세로 component 12pt와 가로 passage 20pt 여백. 직접 만든 흐림, 반투명 색과 그림자 없음 |
-| 줄 수 | 기본 글자 크기 이하에서는 두 줄까지 접고 넘치면 끝을 줄임. 그보다 큰 글자에서는 줄을 자르지 않음. 접근성 크기에서는 모서리를 overlay 20pt 둥근 사각형으로 바꿈 |
+| 줄 수 | 기본 글자 크기 이하에서는 두 줄까지 접고 넘치면 끝을 줄임. 그보다 큰 글자에서는 줄을 자르지 않음. 접근성 크기에서는 모서리를 overlay 26pt 둥근 사각형으로 바꿈 |
 | 표시 시간 | 짧은 표시 2초, 긴 표시 3.5초. 어느 쪽인지는 문구를 정한 도메인이 정함 |
 | 겹침 | 한 번에 하나. 새 토스트가 지금 토스트를 바로 대체 |
 | 범위 | 앱 전체의 맨 위 층. 시트와 전체 화면 덮개 위에도 보이고 화면 이동과 루트 교체 뒤에도 표시 시간 동안 남음 |
