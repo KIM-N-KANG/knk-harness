@@ -37,7 +37,7 @@ iOS 저장소 `manyak-ios`에는 타깃 선언만 있고 이 세트의 구현은
 | `ManyakCreate` | 방식 선택, 간편 제작, 일반 제작, 수정과 재제출, 초안 저장, 제작 데이터베이스(GRDB), 완성 요청 실행, 제작 이미지 업로드, 제작 안내 기록 저장, `CreationProgressAccess` 구현 | `feature/create` |
 | `ManyakOnboarding` | 신규 가입 온보딩과 온보딩 표시 저장 | `feature/onboarding` |
 | `ManyakCommon` | 초안 접근, 채팅 시작과 인기 오리지널 조회 계약, 제작 안내 단계와 진행 기록 계약 및 절차, `StorySummary` | `core/common` |
-| `ManyakDesignSystem` | 스토리 카드, 표지 뱃지와 장르 뱃지 줄, 옵션 시트, 이미지 뷰어, 선택 테두리, 마스코트와 순환 문구, 제작 안내 대화창 | `core/designsystem` |
+| `ManyakDesignSystem` | 스토리 카드, 표지 뱃지와 장르 뱃지 줄, 이미지 뷰어, 선택 테두리, 마스코트와 순환 문구, 제작 안내 대화창 | `core/designsystem` |
 | `ManyakNavigation` | 상세, 제작 단계, 일반 제작, 수정과 재제출 라우트 값 | `core/navigation` |
 | 앱 타깃 `Manyak` | 탐색 탭 진입 판정, 제작 흐름의 스택 교체와 탭 복귀, 온보딩과 메인 셸 전환, 가입 시 호출 목록 등록 | `app` |
 
