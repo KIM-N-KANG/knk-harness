@@ -75,7 +75,7 @@
 
 | 요소 | 표현 |
 |---|---|
-| 헤더 | 시스템 내비게이션 바에 뒤로 버튼 없이 가운데 제목 bodyLargeStrong, 오른쪽 임시 저장과 닫기. 수정은 닫기만 |
+| 헤더 | 시스템 내비게이션 바에 뒤로 버튼 없이 가운데 제목 bodyLargeStrong, 오른쪽 임시 저장과 닫기. 수정은 닫기만. 임시 저장은 시스템 툴바 글자 버튼이고 요청 중에는 같은 폭에 진행 표시를 겹친다 ([I-133](DECISIONS.md#i-133)) |
 | 단계 표시 | 헤더 아래 높이 3pt 막대 분절, 양끝 알약, 분절 사이 12pt, 좌우 gutter 16pt. 완료 textDisabled, 현재 stepIndicatorActive, 미도달 border이며 brand를 쓰지 않는다. 보이는 단계 이름 없이 막대 묶음을 한 VoiceOver 요소로 두고 현재 단계 이름과 순서를 읽힌다 |
 | 하단 버튼 | 주 버튼(다음, 스토리라인 만들기)과 보조 버튼(이전, 다시 만들기)이 같은 폭으로 하단을 나눈다. 홈 표시기 위에 두고 키보드가 열린 동안 숨긴다 |
 | 키워드 칩 | 제공 태그와 직접 입력 태그는 surfaceRaised 바탕과 border, 선택은 backgroundBrandSubtle, borderBrand, textBrand. 최소 높이 40pt, control 모서리, 선택 변화가 반응이라 눌림 덮개 없음. 상한에 도달하면 미선택 칩과 추가 버튼을 textDisabled로 내린다 |
