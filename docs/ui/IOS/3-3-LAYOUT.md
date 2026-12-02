@@ -50,9 +50,11 @@
 | 카드 | 배경 surface, border 1pt, card 모서리, 안쪽 component 12pt. 제목 titleMedium, 본문 bodyMedium, 메타 bodySmall과 textSubtle |
 | 배지 | 배경 backgroundBrandSubtle, 글자 textBrand와 bodySmall, pill 모서리, 세로 hairline 2pt와 가로 compact 8pt |
 | 메뉴 행 | 왼쪽 아이콘 20pt, 아이콘과 라벨 사이 12pt, 오른쪽 이동 아이콘 16pt. 메뉴를 여는 행은 값 글자 뒤 위아래 꺾쇠. 시스템 목록 안에서는 높이, 여백, 행 눌림과 구분선(라벨 시작부터)을 시스템이 주고, 목록 밖(이프 충전의 친구 초대 행)에서는 최소 높이 48pt와 gutter 여백 ([I-219](DECISIONS.md#i-219)) |
-| 설정 목록 | 마이 루트와 오픈소스 고지는 시스템 묶음 목록(`List` insetGrouped). 목록 바탕 surface, 묶음 행 바탕 surfaceRaised, 섹션 머리글 labelLarge와 textSubtle(대문자 변환 없음). 마이의 프로필 머리와 사업자 정보 푸터는 묶음 없이 목록 바탕 위. 오픈소스 원문은 시스템 펼침 행(한 번에 하나), 원문 없는 항목은 앱 밖 링크 행 ([I-219](DECISIONS.md#i-219)) |
+| 설정 목록 | 마이 루트, 오픈소스 고지와 알림 설정은 시스템 묶음 목록(`List` insetGrouped). 목록 바탕 surface, 묶음 행 바탕 surfaceRaised, 섹션 머리글 labelLarge와 textSubtle(대문자 변환 없음). 마이의 프로필 머리와 사업자 정보 푸터는 묶음 없이 목록 바탕 위. 오픈소스 원문은 시스템 펼침 행(한 번에 하나), 원문 없는 항목은 앱 밖 링크 행 ([I-219](DECISIONS.md#i-219)) |
 | 원형 체크 | 여러 항목을 각각 켜고 끄는 동의와 탈퇴 확인. icon 20pt(옆 글자와 함께 커짐), 꺼짐은 textSubtlest 빈 원, 켜짐은 brand 원 안 textInverse 체크(시스템 기호). 줄 전체가 토글과 이름을 맡고 VoiceOver는 시스템 토글로 읽음 ([I-219](DECISIONS.md#i-219)) |
-| 밑줄 탭 | 선택 라벨 text, 비선택 textSubtle, 탭 폭의 text 1.5pt 표시선. 브랜드 색 없음 |
+| 피드 목록 | 공지 목록, 알림함, 이프 내역처럼 시간순으로 쌓이는 목록은 묶음 없는 시스템 목록(`List` plain). 목록과 행 바탕 surface, 행 좌우 gutter와 위아래 component, 구분선과 행 눌림은 시스템. 다음 페이지 진행 표시와 다시 시도는 구분선 없는 행 ([I-220](DECISIONS.md#i-220)) |
+| 세그먼트 컨트롤 | 화면 안 상단 탭(알림함, 이프 충전)은 시스템 세그먼트 컨트롤. 좌우 gutter로 목록 위에 고정하고 목록이 그 아래로 지나가지 않음. 선택 상태의 VoiceOver는 시스템 ([I-220](DECISIONS.md#i-220)) |
+| 밑줄 탭 | 제작 키워드의 카테고리 탭. 선택 라벨 text, 비선택 textSubtle, 탭 폭의 text 1.5pt 표시선. 브랜드 색 없음 |
 
 성공 상태에 새 초록을 만들지 않는다. 그림자로 층을 만들지 않고 표면 색과 경계선으로 구분한다. 떠 있는 판이 같은 밝기의 바탕과 겹치는 셀렉트 메뉴, 툴팁과 비용 안내 판만 selectMenuElevation 4pt 그림자를 쓴다.
 
