@@ -916,3 +916,43 @@
 | 영향 | 빌드 머신에 `python3`가 있어야 한다(Xcode 명령행 도구에 포함). 의존성의 원문 파일 이름이 위 규칙(`LICENSE`, `LICENCE`, `COPYING`과 `.txt`, `.md`)과 다르면 Release 빌드가 실패하므로 그때 규칙을 넓힌다. 라이선스 종류를 가리지 못하면 빈 값으로 쓰고 화면이 String Catalog의 "기타 라이선스"로 묶는다. 패키지 단위 테스트는 생성된 JSON의 해석과 묶기만 검사한다. |
 | 근거 | [KNK-2202](https://kimandkang.atlassian.net/browse/KNK-2202), manyak-ios KNK-2202 PR의 `scripts/generate-licenses.py` |
 
+<br>
+
+<a id="i-188"></a>
+<a id="i-188-release-기기-빌드는-firebase-설정-파일과-dsym-업로드를-요구"></a>
+
+**I-188. Release 기기 빌드는 Firebase 설정 파일과 dSYM 업로드를 요구**
+
+| 항목 | 내용 |
+|---|---|
+| 날짜 | 2026-12-03 |
+| 상태 | Accepted |
+| 관계 | [I-176](#i-176)의 "설정 파일 유무와 관계없이 빌드된다"를 Debug와 시뮬레이터 빌드로 좁힌다. Release 기기 빌드(Archive)는 [I-021](#i-021)의 설정 파일이 있어야 한다. 앱 실행 중 초기화 판단은 [I-176](#i-176) 그대로다 |
+| 승인 근거 | 2026-12-03 KNK-2167 무인 실행에서 사용자가 하네스 배포 문서 보완과 하네스 PR 머지를 위임했고 KNK-2313 구현에서 정했다 |
+| 배경 | 5-1은 Release에서 Archive마다 dSYM을 올린다고 정했지만 앱 타깃에 업로드 단계가 없었다. 저장소에 `GoogleService-Info.plist`가 아직 없어 그대로 Archive하면 Release에서도 Firebase를 초기화하지 않아 크래시 수집과 푸시가 없는 빌드가 나간다. Firebase의 업로드 스크립트도 설정 파일의 앱 ID가 있어야 동작한다. |
+| 채택 | 앱 타깃의 빌드 단계 "Crashlytics dSYM 업로드"가 `scripts/upload-crashlytics-symbols.sh`를 부른다. Release이면서 기기 빌드일 때만 동작하고, 앱 번들에 설정 파일이 없으면 빌드를 실패시키며, 있으면 받은 패키지(DerivedData의 `SourcePackages` 또는 저장소 `build/SourcePackages`)의 firebase-ios-sdk `Crashlytics/run`을 실행한다. Debug와 시뮬레이터 빌드에서는 아무것도 하지 않는다. |
+| 대안 | 설정 파일이 없으면 경고만 내고 통과: 크래시를 모으지 못하는 출시 빌드를 막지 못한다<br>Archive 뒤 Organizer의 dSYM을 사람이 콘솔에 올림: 빠뜨리기 쉽고 빌드와 dSYM의 짝을 사람이 맞춰야 한다 |
+| 이유 | 출시 빌드가 크래시 수집 없이 나가거나 기호화할 수 없는 상태로 나가는 것을 빌드 시점에 멈춘다. `scripts/verify.sh`와 개발 중 실행은 설정 파일 없이 그대로 된다. |
+| 영향 | 설정 파일을 커밋하기 전에는 Archive를 만들 수 없다. 업로드 단계가 받은 패키지를 읽고 네트워크로 보내므로 스크립트 샌드박스(`ENABLE_USER_SCRIPT_SANDBOXING`)를 켜려면 이 단계를 먼저 바꿔야 한다. DerivedData 위치를 바꾼 Mac에서는 스크립트를 찾지 못해 Archive가 실패하므로 기본 위치를 쓴다. 실제 업로드와 기호화는 첫 Archive 뒤 Crashlytics 콘솔에서 확인한다. |
+| 근거 | [KNK-2313](https://kimandkang.atlassian.net/browse/KNK-2313), manyak-ios #113의 `scripts/upload-crashlytics-symbols.sh` |
+
+<br>
+
+<a id="i-189"></a>
+<a id="i-189-수출-규정은-infoplist-키로-면제-신고"></a>
+
+**I-189. 수출 규정은 Info.plist 키로 면제 신고**
+
+| 항목 | 내용 |
+|---|---|
+| 날짜 | 2026-12-03 |
+| 상태 | Accepted |
+| 관계 | 없음 |
+| 승인 근거 | 2026-12-03 KNK-2167 무인 실행에서 사용자가 하네스 배포 문서 보완과 하네스 PR 머지를 위임했고 KNK-2313 구현에서 정했다 |
+| 배경 | App Store Connect는 빌드를 올릴 때마다 암호화 사용 여부를 묻는다. 앱은 HTTPS와 Keychain처럼 운영체제가 제공하는 암호화만 쓰고 CryptoKit, CommonCrypto나 직접 구현한 암호화가 없다. |
+| 채택 | 앱 `Info.plist`에 `ITSAppUsesNonExemptEncryption = false`를 둔다. |
+| 대안 | 업로드마다 App Store Connect에서 답함: 같은 답을 매번 사람이 넣어야 하고 빠지면 TestFlight 배포가 멈춘다 |
+| 이유 | 운영체제 암호화만 쓰는 앱은 면제 대상이고, 키로 두면 업로드가 질문 없이 처리된다. |
+| 영향 | 앱이나 연결한 SDK가 운영체제 밖의 암호화를 쓰게 되면 이 값과 수출 규정 답을 다시 판단한다. 첫 업로드에서 질문이 생략되는지 확인한다. |
+| 근거 | [KNK-2313](https://kimandkang.atlassian.net/browse/KNK-2313), manyak-ios #113의 `Config/Info.plist` |
+
