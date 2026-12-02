@@ -17,7 +17,7 @@
 | 채팅 응답과 채팅 설정 시트 | 채팅방 Store의 열린 시트 하나. 이프 부족 시트와 외부 진입 전에 닫음 ([I-105](DECISIONS.md#i-105)) |
 | 헤더 숨김 | 화면 상태. 같은 방에서 유지 |
 | 메뉴의 이프 내역 | 채팅방 Store. 시트가 닫혀 있으면 없음. 시트 닫기와 외부 진입에서 비움 |
-| 뷰어 URL | 채팅방 Store. 라우트와 저장 상태에 넣지 않음. 상세에서 이미지가 사라지면 닫기 |
+| 뷰어 URL | 채팅방 Store. 라우트와 저장 상태에 넣지 않음. 확정 본문과 진행 조각의 이미지를 열고, 상세가 바뀌거나 생성이 끝났을 때 그 이미지가 본문에 없으면 닫기. 다시 연결로 진행 조각을 처음부터 받는 동안은 유지 ([I-106](DECISIONS.md#i-106)) |
 | 이미지, 추천과 입력 모드 | UserDefaults 기기 suite의 `chat_realtime_image_enabled`(기본 false), `chat_choices_enabled`(기본 true), `chat_input_mode`(기본 블럭). `UserScopedStore` 비참여 |
 | 설정 읽기 | 진입 시 한 번 읽고 화면 상태가 기준. 저장 결과가 방금 선택을 되돌리지 않음 |
 | 투어와 추천 힌트 기록 | 기기 suite `chat_tour_seen`, `chat_choices_hint_seen`. 로그아웃과 계정 전환에 유지 |
