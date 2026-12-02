@@ -196,7 +196,7 @@ erDiagram
 
 **`credit_orders`**
 
-결제 1건당 한 행이다. 생성 시점의 가격과 총량을 고정한다.
+결제 1건당 한 행이다. 생성 시점의 가격과 총량을 고정한다. 그로블 주문은 주문 생성 요청으로, Google Play와 App Store 주문은 구매 검증을 마친 적립 트랜잭션에서 만든다.
 
 | 컬럼 | 타입 | 제약 | 의미 |
 |---|---|---|---|
@@ -204,13 +204,13 @@ erDiagram
 | `public_id` | uuid | NOT NULL, UNIQUE | 외부 노출 식별자 |
 | `user_id` | bigint | NOT NULL, FK `users.id` | |
 | `product_id` | varchar(32) | NOT NULL | 상품 ID |
-| `provider` | varchar(20) | NOT NULL, CHECK `GROBLE` | |
+| `provider` | varchar(20) | NOT NULL, CHECK `GROBLE` `GOOGLE_PLAY` `APP_STORE` | 결제 제공자 |
 | `status` | varchar(20) | NOT NULL, CHECK `PENDING` `COMPLETED` `REFUNDED` | |
-| `price_krw` | bigint | NOT NULL | 생성 시점의 가격 |
+| `price_krw` | bigint | NOT NULL | 생성 시점의 가격<br>그로블은 웹 가격, Google Play와 App Store는 앱 가격 |
 | `credit_amount` | bigint | NOT NULL | 생성 시점의 총량 |
-| `provider_ref` | varchar(255) | UNIQUE | 그로블 거래 식별자<br>완료 때 채움 |
+| `provider_ref` | varchar(255) | UNIQUE | 제공자 참조<br>그로블은 거래 식별자이며 완료 때 채움<br>Google Play는 구매 토큰의 SHA-256 16진수 64자<br>App Store는 거래 ID |
 | `credit_transaction_id` | bigint | FK `credit_transactions.id` | 구매 적립 행<br>적립 없이 환불 상태가 된 주문은 NULL |
-| `completed_at` | timestamptz | | |
+| `completed_at` | timestamptz | | Google Play와 App Store 주문은 생성 시각과 같음 |
 | `refunded_at` | timestamptz | | |
 | `reversal_shortfall` | bigint | | 회수 때 이미 소진돼 돌려받지 못한 수량<br>NULL은 회수 전, 0은 전량 회수 |
 

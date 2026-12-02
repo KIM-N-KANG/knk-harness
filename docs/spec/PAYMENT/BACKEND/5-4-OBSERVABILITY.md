@@ -52,7 +52,7 @@ Fluent Bit`"]
 |---|---|---|
 | `request_id` | 로그 MDC, Sentry 태그 | 한 요청의 로그 |
 | 회원 내부 ID | 대사 로그 `user_id`, 체험 Redis 장애 WARN | 회원 |
-| 주문 내부 ID | 웹훅 경고 | 주문 |
+| 주문 내부 ID | 웹훅 경고, 앱 결제 환불 회수 로그 | 주문 |
 | 적립 행 ID | 회수 부족분 WARN | 구매 적립 |
 | 차감 그룹 | 대사 로그 `ref_type`, `ref_id` | 소모 행 묶음 |
 | 웹훅 멱등 키 | 수신 DEBUG | 그로블 전송 1건<br>검증에는 쓰지 않음 |
@@ -84,6 +84,11 @@ Fluent Bit`"]
 | 체험 Redis 장애 | 회원 예약, 복원, 스냅샷<br>평문 WARN | 회원 내부 ID, 카운터, 예외 |
 | 분석 이벤트 전송 실패 | 비동기 전송 실패<br>평문 WARN | 이벤트 이름, 예외 |
 | 주문 소유자 식별 실패 | 웹훅 이벤트 발행 전<br>평문 WARN | 주문 내부 ID |
+| 앱 구매 거절 | Google Play와 App Store 구매 판정 실패<br>평문 WARN | 결제 제공자, 거절 사유 분류<br>구매 토큰, 서명된 거래, 계정 식별값은 기록하지 않음 |
+| App Store 서버 알림 무시 | 종류, 번들, 환경, 주문 불일치<br>평문 DEBUG | 알림 종류, 무시 사유 |
+| 무효 구매 대사 회수 | 회수한 실행<br>`google_play_voided_reconciled` | `voided_scanned`, `orders_reversed` |
+| 무효 구매 대사 실패 | 조회 또는 실행 전체 예외<br>`google_play_voided_reconciliation_failed` | `error`<br>예외 클래스 이름만 기록 |
+| 무효 구매 주문 실패 | 주문 하나의 회수 예외<br>`google_play_voided_order_failed` | 주문 내부 ID, `error` |
 
 <details>
 <summary><b>예시: 대사 보정 로그 1줄</b></summary>
@@ -106,6 +111,10 @@ Fluent Bit`"]
 |---|---|
 | 그로블 결제 | 지표 `manyak.payment.groble.webhook`의 `result` 분포<br>웹훅 무시 WARN의 사유 |
 | 결제 환불 | 웹훅 지표의 `refunded`<br>회수 부족분 WARN |
+| Google Play 결제 | 지표 `manyak.payment.googleplay.purchase`의 `result` 분포<br>앱 구매 거절 WARN의 사유 분류 |
+| Google Play 환불 | 지표 `manyak.payment.googleplay.voided`<br>무효 구매 대사 실패 로그 |
+| App Store 결제 | 지표 `manyak.payment.appstore.purchase`의 `result` 분포<br>앱 구매 거절 WARN의 사유 분류 |
+| App Store 환불 | 지표 `manyak.payment.appstore.notification`의 `result` 분포 |
 | 선차감과 환불 | 대사 로그 `credit_reconciliation_refunded`가 반복되면 호출 도메인의 환불 경로 점검<br>간편 제작의 혼합 단가 WARN<br>채팅 턴은 `credit_reconciliation_charge_failed` |
 | 정책값 | 기동 로그 `credit_policy_effective`, 변경 로그, 오버라이드 제외 WARN<br>누가 바꿨는지는 관리자 도메인의 감사 로그 |
 | 관리자 지급과 회수 | 감사 로그 조회<br>요청 로그의 `/api/v1/admin/credits/adjustments` 상태 분포 |
@@ -119,6 +128,10 @@ Fluent Bit`"]
 | 지표 | 종류와 태그 | 의미 |
 |---|---|---|
 | `manyak.payment.groble.webhook` | Counter<br>`result` = `completed`, `refunded`, `marked`, `ignored`, `invalid` | 웹훅 처리 결과<br>`refunded`는 환불 회수와 선도착 환불을 소비한 완료, `marked`는 주문 없는 환불의 표식 보관, `invalid`는 검증 실패 |
+| `manyak.payment.googleplay.purchase` | Counter<br>`result` = `completed`, `duplicate`, `rejected`, `error` | Google Play 구매 적립 결과<br>`duplicate`는 같은 토큰의 재요청, `rejected`는 4xx 거절, `error`는 조회 실패와 미설정 |
+| `manyak.payment.googleplay.voided` | Counter<br>`result` = `reversed`, `skipped` | 무효 구매 대사가 읽은 무효 구매의 처리 결과<br>`skipped`는 주문이 없거나 완료 상태가 아님 |
+| `manyak.payment.appstore.purchase` | Counter<br>`result` = `completed`, `duplicate`, `rejected`, `error` | App Store 구매 적립 결과<br>값의 의미는 Google Play와 같고 `error`는 미설정 |
+| `manyak.payment.appstore.notification` | Counter<br>`result` = `refunded`, `ignored`, `invalid` | 서버 알림 처리 결과<br>`invalid`는 검증 실패 |
 | `http.server.requests` | Timer<br>`uri`, `method`, `status`, `outcome` | 이프 경로의 요청률, 오류율, 응답 시간 |
 
 | 항목 | 기준과 제한 |
@@ -144,7 +157,7 @@ Fluent Bit`"]
 | 항목 | 기준 |
 |---|---|
 | 정기 보고 | 매일 오전 10시(KST), 지난 24시간 동안 발생한 운영 Sentry 오류 요약 |
-| PAYMENT에서 수집하는 오류 | 500 예상하지 못한 예외, 게스트 체험 Redis 장애로 인한 500<br>4xx 거절, 웹훅 무시, 대사 보정, 정책 제외는 Sentry에 없어 보고에 포함되지 않음 |
+| PAYMENT에서 수집하는 오류 | 500 예상하지 못한 예외, 게스트 체험 Redis 장애로 인한 500, Google Play 조회 실패의 502<br>4xx 거절, 웹훅 무시, 대사 보정, 정책 제외는 Sentry에 없어 보고에 포함되지 않음 |
 | 지표 기반 알림 | PAYMENT 전용 규칙 없음 |
 
 <br>
@@ -158,6 +171,8 @@ Fluent Bit`"]
 | 웹훅 시크릿 | 로그, Sentry, 지표에 기록하지 않음 |
 | 웹훅 본문 | 기록하지 않음<br>이벤트 종류와 무시 사유만 기록 |
 | 그로블 거래 식별자, 이벤트 ID | 로그에 기록하지 않음 |
+| Google Play 서비스 계정 키 | 로그, Sentry, 지표에 기록하지 않음 |
+| 구매 토큰과 토큰 해시, 서명된 거래와 서버 알림, 거래 ID | 로그, Sentry, 분석 이벤트에 기록하지 않음<br>Google Play 호출의 주소와 응답도 기록하지 않음 |
 | 디바이스 ID | 해시만 기록<br>원문은 분석 이벤트의 `device_id`로만 Amplitude에 전달<br>분석 이벤트 경로에서는 원문을 저장하지 않음 |
 | 금액 | 대사 로그의 단가와 회수 부족분은 기록 |
 | Sentry 요청 필드 | 기본 수집 |
@@ -189,24 +204,25 @@ Amplitude HTTP API로 비동기 발행한다. 분석 전송을 켜고 API 키가
 |---|---|---|
 | `server_credit_attendance_processed_succeeded` | 출석 보상 요청 처리 | `rewarded`, `amount` |
 | `server_payment_order_processed_succeeded` | 웹 충전 주문 생성 커밋 | `product_id` |
-| `server_payment_purchase_processed_succeeded` | 완료 통지로 구매 적립 커밋 | `product_id`, `price_krw`, `credit_amount` |
-| `server_payment_refund_processed_succeeded` | 환불 통지로 회수 커밋 또는 선도착 환불을 소비한 완료 처리 커밋 | `product_id`, `reversal_shortfall` |
+| `server_payment_purchase_processed_succeeded` | 그로블 완료 통지, Google Play 구매 적립, App Store 구매 적립의 커밋 | `provider`, `product_id`, `price_krw`, `credit_amount` |
+| `server_payment_refund_processed_succeeded` | 그로블 환불 통지, App Store 환불 알림, Google Play 무효 구매 대사의 회수 커밋<br>선도착 환불을 소비한 그로블 완료 처리 커밋 | `provider`, `product_id`, `reversal_shortfall` |
 
 | 공통 프로퍼티 | 값 |
 |---|---|
-| `user_id` | 회원 공개 식별자<br>웹훅은 주문 소유자의 공개 식별자 |
-| `device_id` | 요청 헤더 `X-Manyak-Device-Id` 원본<br>헤더가 없으면 생략<br>웹훅은 생략 |
-| `session_id` | 정수 문자열일 때만 포함<br>웹훅은 생략 |
-| `request_id`, `is_logged_in` | 요청 문맥<br>웹훅은 주문 소유자에게 붙이는 회원 이벤트이므로 `is_logged_in`은 `true` |
-| `platform`, `app_version` | ACCOUNT와 같음 ([ACCOUNT 5-4-9 분석 이벤트](../../ACCOUNT/BACKEND/5-4-OBSERVABILITY.md#5-4-9-분석-이벤트))<br>웹훅은 헤더가 없어 생략 |
+| `user_id` | 회원 공개 식별자<br>웹훅, 서버 알림, 무효 구매 대사는 주문 소유자의 공개 식별자 |
+| `device_id` | 요청 헤더 `X-Manyak-Device-Id` 원본<br>헤더가 없으면 생략<br>웹훅, 서버 알림, 무효 구매 대사는 생략 |
+| `session_id` | 정수 문자열일 때만 포함<br>웹훅, 서버 알림, 무효 구매 대사는 생략 |
+| `request_id`, `is_logged_in` | 요청 문맥<br>웹훅과 서버 알림은 주문 소유자에게 붙이는 회원 이벤트이므로 `is_logged_in`은 `true`<br>무효 구매 대사는 요청이 없어 `request_id`를 생략하고 `insert_id`는 `voided:{주문 공개 식별자}:{eventType}` |
+| `platform`, `app_version` | ACCOUNT와 같음 ([ACCOUNT 5-4-9 분석 이벤트](../../ACCOUNT/BACKEND/5-4-OBSERVABILITY.md#5-4-9-분석-이벤트))<br>웹훅, 서버 알림, 무효 구매 대사는 헤더가 없어 생략 |
 | `insert_id` | `{request_id}:{eventType}`<br>재시도 중복 제거 |
 | `rewarded` | 이번 요청으로 출석 보상을 적립했으면 `true` |
 | `amount` | 이번 요청으로 적립한 이프 |
+| `provider` | 주문의 결제 제공자<br>`GROBLE`, `GOOGLE_PLAY`, `APP_STORE` |
 | `product_id` | 상품 ID |
-| `price_krw` | 결제 금액 |
+| `price_krw` | 주문 가격<br>그로블은 결제 금액, Google Play와 App Store는 설정의 앱 가격 |
 | `credit_amount` | 적립 총량 |
 | `reversal_shortfall` | 회수 때 이미 소진돼 돌려받지 못한 수량<br>회수 없이 환불 상태가 된 주문은 생략 |
 
 - 출석 이벤트는 적립 여부와 무관하게 요청당 1회 발행한다. 거절된 요청에는 발행하지 않는다.
-- 구매와 환불 이벤트는 처리 트랜잭션 커밋 뒤 발행한다. 무시한 통지와 재전송에는 이벤트를 발행하지 않는다. 적립 없이 환불 상태가 된 주문은 환불 이벤트만 발행한다.
+- 구매와 환불 이벤트는 처리 트랜잭션 커밋 뒤 발행한다. 무시한 통지와 재전송, 앱 구매 적립의 재요청에는 이벤트를 발행하지 않는다. 주문 이벤트는 웹 충전 주문 생성에만 발행한다. 적립 없이 환불 상태가 된 주문은 환불 이벤트만 발행한다.
 - 가입과 초대의 보상 적립 이벤트는 계정 도메인이 발행한다. 소모와 환불은 스토리와 채팅 도메인의 이벤트로 확인한다.
