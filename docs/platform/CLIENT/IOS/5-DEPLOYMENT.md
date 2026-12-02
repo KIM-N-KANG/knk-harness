@@ -14,7 +14,7 @@
 | 웹 주소 | `https://manyak.app`. 커밋하지 않는 xcconfig로 덮어쓰기 가능 | `https://manyak.app` |
 | 평문 통신 | 로컬 주소에만 App Transport Security 예외 | 예외 없음 |
 | 제공자와 분석 키 | Debug용 Google iOS 클라이언트 ID와 서버 클라이언트 ID, Kakao 네이티브 앱 키, Amplitude 키 | Release용 같은 네 값 |
-| Crashlytics | 수집 끔 | 수집 켬. Archive마다 dSYM 업로드 |
+| Crashlytics | 수집 끔 | 수집 켬. 기기 빌드(Archive 포함)마다 빌드 단계가 dSYM 업로드. Firebase 설정 파일이 없으면 기기 빌드 실패 ([I-188](DECISIONS.md#i-188)) |
 | 포맷과 린트 | 빌드에서 swift-format 검사와 SwiftLint 실행. 위반 시 빌드 실패 | 같음 |
 
 | 값 | 저장과 주입 |
@@ -22,10 +22,11 @@
 | 공용 빌드 설정과 버전 | 커밋하는 공용 xcconfig |
 | 제공자와 분석 키 | 커밋하지 않는 비밀값 xcconfig. 예시 파일만 커밋. 값이 없어도 빌드는 성공하고 해당 기능만 실행 시 실패 |
 | Google과 Kakao URL 스킴 | 비밀값 xcconfig의 값을 빌드 설정으로 `Info.plist`에 주입 |
-| Firebase 설정 | `GoogleService-Info.plist`를 커밋. 환경 구분 없는 Firebase 프로젝트 하나 ([I-021](DECISIONS.md#i-021)) |
+| Firebase 설정 | `GoogleService-Info.plist`를 커밋. 환경 구분 없는 Firebase 프로젝트 하나. Debug와 시뮬레이터 빌드는 없어도 되고 Release 기기 빌드에는 필수 ([I-021](DECISIONS.md#i-021), [I-188](DECISIONS.md#i-188)) |
 | APNs 인증 키 | Firebase 콘솔에 등록. 저장소와 문서에 두지 않음 |
+| 수출 규정 | 앱 `Info.plist`의 `ITSAppUsesNonExemptEncryption = false`로 면제 신고. 출시 담당자 확인 전 제안 상태 ([I-189](DECISIONS.md#i-189)) |
 
-키 값과 실제 경로는 문서와 저장소에 적지 않는다. 오픈소스 고지 목록은 빌드 단계에서 Swift Package Manager 의존성의 라이선스를 모아 만들고 번들 글꼴 두 종의 OFL은 저장소에 둔 원문을 더한다. 앱 타깃의 빌드 단계 스크립트가 앱의 `Package.resolved`에 있는 의존성마다 받은 소스의 라이선스 파일을 읽어 앱 번들의 JSON 하나로 쓰고, 찾지 못한 의존성이 있으면 Release 빌드를 실패시킨다. ([I-027](DECISIONS.md#i-027), [I-187](DECISIONS.md#i-187)) 앱 개인정보 라벨과 개인정보 매니페스트(`PrivacyInfo.xcprivacy`)는 첫 제출 전에 작성하는 점검 항목이며 내용을 이 문서에 미리 적지 않는다. 대상은 Amplitude와 Crashlytics가 보내는 데이터, UserDefaults처럼 사용 이유 신고가 필요한 API이고 연결한 SDK 버전의 공식 문서를 기준으로 쓴 뒤 개인정보 처리방침과 대조한다. ([I-028](DECISIONS.md#i-028))
+키 값과 실제 경로는 문서와 저장소에 적지 않는다. 오픈소스 고지 목록은 빌드 단계에서 Swift Package Manager 의존성의 라이선스를 모아 만들고 번들 글꼴 두 종의 OFL은 저장소에 둔 원문을 더한다. 앱 타깃의 빌드 단계 스크립트가 앱의 `Package.resolved`에 있는 의존성마다 받은 소스의 라이선스 파일을 읽어 앱 번들의 JSON 하나로 쓰고, 찾지 못한 의존성이 있으면 Release 빌드를 실패시킨다. ([I-027](DECISIONS.md#i-027), [I-187](DECISIONS.md#i-187)) 앱 개인정보 라벨과 개인정보 매니페스트(`PrivacyInfo.xcprivacy`)는 첫 제출 전에 점검하는 항목이며 내용을 이 문서에 미리 적지 않는다. 앱 매니페스트는 앱 타깃 폴더에 두고 SDK는 각자 번들의 매니페스트를 쓴다. 라벨은 둘을 합친 Xcode 개인정보 보고서를 기준으로 답한다. 대상은 Amplitude와 Crashlytics가 보내는 데이터, UserDefaults처럼 사용 이유 신고가 필요한 API이고 연결한 SDK 버전의 공식 문서를 기준으로 쓴 뒤 개인정보 처리방침과 대조한다. ([I-028](DECISIONS.md#i-028))
 
 <br>
 
@@ -80,8 +81,8 @@ flowchart TD
 
 1. `release/v{버전}` 브랜치를 `origin/dev`에서 만들고 공용 xcconfig의 마케팅 버전과 빌드 번호만 커밋한다.
 2. 같은 브랜치로 `main` 릴리스 PR과 `dev` 버전 동기화 PR을 낸다.
-3. `main` 병합 뒤 그 커밋에서 Release로 Archive한다. Archive 전에 비밀값 xcconfig의 Release 값 네 개가 채워졌는지 확인한다.
-4. App Store Connect에 올리고 같은 빌드의 dSYM이 Crashlytics에 올라갔는지 확인한다.
+3. `main` 병합 뒤 그 커밋에서 Release로 Archive한다. Archive 전에 비밀값 xcconfig의 Release 값 네 개가 채워졌는지, Firebase 설정 파일과 앱 아이콘 원본(1024px 불투명)이 커밋됐는지 확인한다. 설정 파일이 없거나 받은 패키지에서 Crashlytics 업로드 스크립트를 찾지 못하면 dSYM 업로드 단계가 Archive를 멈춘다.
+4. App Store Connect에 올리고 같은 빌드의 dSYM이 Crashlytics에 올라갔는지 확인한다. Archive 로그의 dSYM 업로드 단계가 성공했는데 콘솔에 없으면 Organizer의 dSYM을 콘솔에 직접 올린다.
 5. TestFlight 내부 테스터로 실기기에서 로그인과 핵심 흐름을 완주한다.
 6. 통과하면 같은 빌드를 외부 테스터에 배포하면서 같은 빌드로 App Store 심사에 제출한다. 관문은 내부 테스터 검수뿐이며 외부 테스터 배포는 제출을 기다리게 하지 않는다. 외부 테스트에서 문제가 나오면 출시 전에 제출을 철회하고 수정한다. 단계마다 다시 빌드하지 않는다. 버전 업데이트는 제출 전에 버전 페이지에서 단계적 출시를 선택한다. 첫 제출 전에는 앱 개인정보 라벨, 개인정보 매니페스트와 심사 전용 계정의 로그인 확인을 마친다.
 7. 승인 뒤 출시하고 [중단 기준](../../../operations/DEPLOYMENT.md#9-4-ios-단계적-출시와-중단-기준)을 iOS 앱 버전별로 관찰한다. 기준을 충족하면 단계적 출시를 멈추고 수정판을 준비한다.
