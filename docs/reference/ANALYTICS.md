@@ -300,6 +300,9 @@ P0 이벤트는 출시 전에 반드시 수집한다. P1 이벤트는 P0가 안�
 | P1 `구현` | client | `client_invite_viewed`                                   |
 | P1 `구현` | client | `client_invite_copyButton_clicked`                       |
 | P1 `구현` | client | `client_invite_kakaoShareButton_clicked`                 |
+| P0 `구현` | client | `client_invite_codeInput_succeeded`                      |
+| P0 `구현` | client | `client_creditCharge_attendanceButton_clicked`           |
+| P0 `구현` | client | `client_withdrawal_completed`                            |
 | P1                  | server | `server_feedback_submission_processed_succeeded`         |
 | P1                  | server | `server_feedback_submission_processed_failed`            |
 | P2                  | client | `client_storyCreate_addTag_submitted`                    |
@@ -526,7 +529,7 @@ server 이벤트의 `error_type`은 `network`, `validation`, `server` 중 하나
 | `client_login_viewed` `구현`                          | P1       | 로그인 화면 진입                                 | 없음                                                                                                                         |
 | `client_login_googleButton_clicked` `구현`            | P1       | Google 로그인 버튼 클릭                          | 없음                                                                                                                         |
 | `client_login_kakaoButton_clicked` `구현`             | P1       | 카카오 로그인 버튼 클릭(KNK-721)                 | 없음                                                                                                                         |
-| `client_login_oauthError_shown` `구현`                | P0       | OAuth 콜백 실패로 `/login` 복귀 시 NextAuth `error` 쿼리 감지(KNK-721) | `error_code` (string, 필수, NextAuth error 값), `provider` (string, 시작 provider를 알 수 없으면 null)                     |
+| `client_login_oauthError_shown` `구현`                | P0       | OAuth 콜백 실패로 `/login` 복귀 시 NextAuth `error` 쿼리 감지(KNK-721) | `error_code` (string, 필수, 웹은 NextAuth error 값, 앱은 `DomainError` 종류 이름), `provider` (string, 시작 provider를 알 수 없으면 null)                     |
 | `client_account_viewed` `구현`                        | P1       | 마이 페이지 진입                                 | 없음                                                                                                                         |
 | `client_account_loginButton_clicked` `구현`           | P1       | 마이 페이지 프로필 헤더 로그인 버튼 클릭(게스트) | 없음                                                                                                                         |
 | `client_account_logoutButton_clicked` `구현`          | P1       | 마이 페이지 로그아웃 클릭                        | 없음                                                                                                                         |
@@ -564,7 +567,7 @@ server 이벤트의 `error_type`은 `network`, `validation`, `server` 중 하나
 | `client_invite_kakaoShareButton_clicked`         | P1       | 친구 초대 페이지 카카오톡 공유 클릭                                              | 없음                                                                                                           |
 | `client_invite_codeInput_submitted`              | P1       | 초대 코드 제출(`POST /users/me/invite/redeem` 호출, KNK-567)                     | `source` (string, 필수: `invite_page` / `onboarding`)                                                          |
 | `client_invite_codeInput_succeeded`              | P0       | 초대 코드 제출 성공, 양측 적립(KNK-567, 초대 전환의 종점)                       | `source` (동일)                                                                                                |
-| `client_invite_codeInput_failed`                 | P1       | 초대 코드 제출 실패(KNK-567)                                                     | `source` (동일), `error_type` (string, 필수: `not_found` / `self_code` / `already_redeemed` / `network`)       |
+| `client_invite_codeInput_failed`                 | P1       | 초대 코드 제출 실패(KNK-567)                                                     | `source` (동일), `error_type` (string, 필수: `not_found` / `self_code` / `already_redeemed` / `network` / `server`)       |
 | `client_inviteOnboarding_shown`                  | P1       | 신규 가입 온보딩의 초대 코드 모달 바텀 시트 노출(KNK-567, 1045)                   | 없음                                                                                                           |
 | `client_inviteOnboarding_skipped`                | P1       | 초대 코드 스텝 건너뛰기, "닫기" 버튼, 배경 탭, ESC 공통(KNK-567, 1045)           | 없음                                                                                                           |
 | `server_credit_earn_processed_succeeded`         | P1       | 적립 처리 성공. `amount`와 한도는 서버 정책을 기준으로 하며 이벤트 명세에 수치를 고정하지 않음                   | `reason` (string, 필수: `signup` / `invite` / `attendance`), `amount` (number, 필수), `balance` (number, 필수) |
@@ -577,7 +580,7 @@ server 이벤트의 `error_type`은 `network`, `validation`, `server` 중 하나
 - 게스트 동의 후 체험을 복원한 현재 경로에서도 위 한도 이벤트 3개는 재도입하지 않는다. 체험 소진 시 로그인 필요 시트를 표시하며 게스트 동의 완료는 서버 기록으로 확인한다.
 - 회원 이프 부족은 KNK-1045부터 토스트만 표시하다가 KNK-1844부터 화면에 머문 경우 바텀 시트로 안내한다. `client_creditShortageDialog_*` 이름은 시계열을 끊지 않기 위해 유지하고 `trigger`는 실제 유료 동작인 `story_create`, `chat_turn`만 허용한다. KNK-1045 전 다이얼로그의 출석 버튼 이벤트 이름(`attendanceButton_clicked`)은 다시 쓰고, 친구 초대 버튼(`earnButton_clicked`)과 닫기(`dismissed`)는 재도입하지 않는다.
 - 초대 이벤트는 원래 마이 페이지 복사 버튼 기준으로 `client_account_inviteLinkButton_clicked` 하나였으나, 친구 초대가 전용 페이지(`/my/invite`)로 분리되며 화면 관례에 맞춰 `client_invite_*` 3개로 대체했다. 초대 방식 개편(KNK-567, 링크 어트리뷰션 → 코드 입력, [이프 처리 흐름](../spec/PAYMENT/BACKEND/4-1-PIPELINES.md) 결정 기록)으로 코드 입력 3종(`codeInput_*`)과 온보딩 2종(`inviteOnboarding_*`)을 추가하고, 복사 버튼의 복사 대상을 링크에서 코드로 재정의했다.
-- `client_invite_codeInput_failed`의 `error_type`은 redeem 오류 계약의 사유(404 `not_found`, 409 `INVITE_SELF_CODE` → `self_code`, 409 `INVITE_ALREADY_REDEEMED` → `already_redeemed`)와 네트워크 실패를 구분한다, 링크 방식과 달리 코드 입력은 타이핑 실패가 전환 손실의 주 요인이라 실패 사유 분포가 개편 효과 판정의 핵심 지표이다.
+- `client_invite_codeInput_failed`의 `error_type`은 redeem 오류 계약의 사유(404 `not_found`, 409 `INVITE_SELF_CODE` → `self_code`, 409 `INVITE_ALREADY_REDEEMED` → `already_redeemed`)와 네트워크 실패를 구분하고, 앱은 그 밖의 서버 실패를 `server`로 보낸다, 링크 방식과 달리 코드 입력은 타이핑 실패가 전환 손실의 주 요인이라 실패 사유 분포가 개편 효과 판정의 핵심 지표이다.
 - 적립 이벤트는 계정 화면이 아니라 서버 기능 도메인 기준이라 `server_credit_earn_*`으로 두고(가입은 로그인, 출석은 마이 페이지, 초대는 코드 입력(redeem)에서 발생, KNK-567 전에는 로그인에서 발생) 사유를 `reason`으로 구분한다.
 - 적립 실패는 별도 이벤트 없이 서버 오류 관측(운영 로그, Sentry)으로 추적한다(멱등 재요청은 실패가 아니라 `rewarded: false` 성공).
 
@@ -673,12 +676,12 @@ server 이벤트의 `error_type`은 `network`, `validation`, `server` 중 하나
 | 이벤트                                      | 우선순위 | 발생 시점                                          | 고유 프로퍼티                                            |
 | ------------------------------------------- | -------- | -------------------------------------------------- | -------------------------------------------------------- |
 | `client_storyList_storyOptions_opened`      | P2       | 스튜디오 카드 길게 누르기, 더보기로 옵션 시트 열기   | `story_id` (string, 필수)                                |
-| `client_storyList_story_deleted`            | P1       | 삭제 확인 다이얼로그에서 삭제 확정                  | `story_id` (string, 필수)                                |
+| `client_storyList_story_deleted`            | P1       | 삭제 확인 뒤 삭제 요청 성공                         | `story_id` (string, 필수)                                |
 | `client_storyList_loadError_shown`          | P1       | 홈, 스튜디오 목록 조회 실패 화면 노출                | `section` (string, 필수: `original` / `created`)         |
 | `client_storyDetail_startSetting_selected`  | P1       | 시작 설정(프롤로그 분기) 선택                       | `story_id` (string, 필수), `start_setting_id` (string, 필수) |
-| `client_storyDetail_story_deleted`          | P1       | 헤더 메뉴 → 삭제 확정                               | `story_id` (string, 필수)                                |
-| `client_chatList_chatOptions_opened`        | P2       | 채팅 카드 길게 누르기로 옵션 시트 열기              | `chat_id` (string, 필수)                                 |
-| `client_chatList_chat_deleted`              | P1       | 삭제 확인 다이얼로그에서 삭제 확정                  | `chat_id` (string, 필수)                                 |
+| `client_storyDetail_story_deleted`          | P1       | 헤더 메뉴 → 삭제 확인 뒤 삭제 요청 성공             | `story_id` (string, 필수)                                |
+| `client_chatList_chatOptions_opened`        | P2       | 채팅 카드 옵션 시트 열기. Android는 길게 누르기, iOS는 더보기(길게 누르기는 시스템 컨텍스트 메뉴라 보내지 않음) | `chat_id` (string, 필수)                                 |
+| `client_chatList_chat_deleted`              | P1       | 삭제 확인 뒤 삭제 요청 성공                         | `chat_id` (string, 필수)                                 |
 | `client_chatList_loadError_shown`           | P1       | 채팅 목록 조회 실패 화면 노출                       | 없음                                                     |
 | `client_account_creditChargeButton_clicked` | P1       | 마이 이프 카드에서 충전 화면 진입                   | 없음                                                     |
 | `client_invite_shareButton_clicked`         | P1       | 시스템 공유 시트 열기(웹 `kakaoShareButton`의 앱 대응) | 없음                                                  |
