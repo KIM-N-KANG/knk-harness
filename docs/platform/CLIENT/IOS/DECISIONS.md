@@ -727,7 +727,7 @@
 |---|---|
 | 날짜 | 2026-11-29 |
 | 상태 | Accepted |
-| 관계 | [I-021](#i-021)의 설정 파일 커밋 전 단계와 설정 파일이 빠진 빌드에 적용한다. Debug 수집 끔은 [3-5](3-EXECUTION.md#3-5-관측)를 따른다 |
+| 관계 | [I-021](#i-021)의 설정 파일 커밋 전 단계와 설정 파일이 빠진 빌드에 적용한다. Debug 수집 끔은 [3-5](3-EXECUTION.md#3-5-관측)를 따른다. 설정 파일이 없어도 빌드된다는 이유는 Release 기기 빌드에 한해 [I-188](#i-188)이 대체한다(2026-12-03). 앱 실행 중 초기화 판단은 그대로다 |
 | 승인 근거 | 2026-11-29 KNK-2153 자율 실행에서 사용자가 하네스 문서 결정을 위임했고 KNK-2183 구현에서 정했다 |
 | 배경 | Firebase SDK는 KNK-2183에서 들어오고 `GoogleService-Info.plist`는 KNK-2166에서 들어온다. 파일 없이 `FirebaseApp.configure()`를 부르면 앱이 예외로 끝난다. Crashlytics의 수집 설정은 기기에 남아 다음 실행에도 적용된다. |
 | 채택 | 앱 타깃은 시작 때 번들에서 설정 파일을 찾아 읽을 수 있을 때만 Firebase를 초기화하고, 초기화했다는 값이 있을 때만 Crashlytics 어댑터를 만든다. 수집 설정은 실행마다 Release는 켬, Debug는 끔으로 다시 정하고 Debug에서는 앞선 실행이 남긴 보내지 않은 보고를 지운다. |
@@ -927,13 +927,13 @@
 |---|---|
 | 날짜 | 2026-12-03 |
 | 상태 | Accepted |
-| 관계 | [I-176](#i-176)의 "설정 파일 유무와 관계없이 빌드된다"를 Debug와 시뮬레이터 빌드로 좁힌다. Release 기기 빌드(Archive)는 [I-021](#i-021)의 설정 파일이 있어야 한다. 앱 실행 중 초기화 판단은 [I-176](#i-176) 그대로다 |
+| 관계 | [I-176](#i-176)의 이유 "설정 파일 유무와 관계없이 빌드된다"를 대체한다. 적용 범위는 Release 기기 빌드(Archive 포함)이고, 이 빌드는 [I-021](#i-021)의 설정 파일이 있어야 한다. Debug와 시뮬레이터 빌드, 앱 실행 중 초기화 판단은 [I-176](#i-176) 그대로다 |
 | 승인 근거 | 2026-12-03 KNK-2167 무인 실행에서 사용자가 하네스 배포 문서 보완과 하네스 PR 머지를 위임했고 KNK-2313 구현에서 정했다 |
 | 배경 | 5-1은 Release에서 Archive마다 dSYM을 올린다고 정했지만 앱 타깃에 업로드 단계가 없었다. 저장소에 `GoogleService-Info.plist`가 아직 없어 그대로 Archive하면 Release에서도 Firebase를 초기화하지 않아 크래시 수집과 푸시가 없는 빌드가 나간다. Firebase의 업로드 스크립트도 설정 파일의 앱 ID가 있어야 동작한다. |
 | 채택 | 앱 타깃의 빌드 단계 "Crashlytics dSYM 업로드"가 `scripts/upload-crashlytics-symbols.sh`를 부른다. Release이면서 기기 빌드일 때만 동작하고, 앱 번들에 설정 파일이 없으면 빌드를 실패시키며, 있으면 받은 패키지(DerivedData의 `SourcePackages` 또는 저장소 `build/SourcePackages`)의 firebase-ios-sdk `Crashlytics/run`을 실행한다. Debug와 시뮬레이터 빌드에서는 아무것도 하지 않는다. |
 | 대안 | 설정 파일이 없으면 경고만 내고 통과: 크래시를 모으지 못하는 출시 빌드를 막지 못한다<br>Archive 뒤 Organizer의 dSYM을 사람이 콘솔에 올림: 빠뜨리기 쉽고 빌드와 dSYM의 짝을 사람이 맞춰야 한다 |
 | 이유 | 출시 빌드가 크래시 수집 없이 나가거나 기호화할 수 없는 상태로 나가는 것을 빌드 시점에 멈춘다. `scripts/verify.sh`와 개발 중 실행은 설정 파일 없이 그대로 된다. |
-| 영향 | 설정 파일을 커밋하기 전에는 Archive를 만들 수 없다. 업로드 단계가 받은 패키지를 읽고 네트워크로 보내므로 스크립트 샌드박스(`ENABLE_USER_SCRIPT_SANDBOXING`)를 켜려면 이 단계를 먼저 바꿔야 한다. DerivedData 위치를 바꾼 Mac에서는 스크립트를 찾지 못해 Archive가 실패하므로 기본 위치를 쓴다. 실제 업로드와 기호화는 첫 Archive 뒤 Crashlytics 콘솔에서 확인한다. |
+| 영향 | 설정 파일을 커밋하기 전에는 Archive를 만들 수 없다. 업로드 단계가 받은 패키지를 읽고 네트워크로 보내므로 스크립트 샌드박스(`ENABLE_USER_SCRIPT_SANDBOXING`)를 켜려면 이 단계를 먼저 바꿔야 한다. Xcode의 빌드 위치를 사용자 지정으로 두거나 패키지 받는 위치를 따로 지정하면 두 위치 어디에서도 `Crashlytics/run`을 찾지 못해 빌드가 실패할 수 있다. 실제 업로드와 기호화는 첫 Archive 뒤 Crashlytics 콘솔에서 확인한다. |
 | 근거 | [KNK-2313](https://kimandkang.atlassian.net/browse/KNK-2313), manyak-ios #113의 `scripts/upload-crashlytics-symbols.sh` |
 
 <br>
@@ -946,13 +946,13 @@
 | 항목 | 내용 |
 |---|---|
 | 날짜 | 2026-12-03 |
-| 상태 | Accepted |
+| 상태 | Proposed |
 | 관계 | 없음 |
-| 승인 근거 | 2026-12-03 KNK-2167 무인 실행에서 사용자가 하네스 배포 문서 보완과 하네스 PR 머지를 위임했고 KNK-2313 구현에서 정했다 |
-| 배경 | App Store Connect는 빌드를 올릴 때마다 암호화 사용 여부를 묻는다. 앱은 HTTPS와 Keychain처럼 운영체제가 제공하는 암호화만 쓰고 CryptoKit, CommonCrypto나 직접 구현한 암호화가 없다. |
+| 승인 근거 | 2026-12-03 KNK-2167 무인 실행의 KNK-2313 구현에서 제안했다. 수출 규정 신고는 법적 신고라 출시 담당자가 첫 업로드 전에 확인한다 |
+| 배경 | App Store Connect는 빌드를 올릴 때마다 암호화 사용 여부를 묻는다. 앱 코드는 HTTPS와 Keychain처럼 운영체제가 제공하는 암호화만 쓰고 CryptoKit, CommonCrypto나 직접 구현한 암호화를 부르지 않는다. 연결한 SDK(Firebase, Kakao, Nuke, AppAuth, GTMSessionFetcher)는 운영체제의 CommonCrypto와 CryptoKit를 해시, 인증과 통신 보호에 쓴다. 이 용도가 면제 범위인지는 확인할 일로 남는다. |
 | 채택 | 앱 `Info.plist`에 `ITSAppUsesNonExemptEncryption = false`를 둔다. |
 | 대안 | 업로드마다 App Store Connect에서 답함: 같은 답을 매번 사람이 넣어야 하고 빠지면 TestFlight 배포가 멈춘다 |
 | 이유 | 운영체제 암호화만 쓰는 앱은 면제 대상이고, 키로 두면 업로드가 질문 없이 처리된다. |
-| 영향 | 앱이나 연결한 SDK가 운영체제 밖의 암호화를 쓰게 되면 이 값과 수출 규정 답을 다시 판단한다. 첫 업로드에서 질문이 생략되는지 확인한다. |
+| 영향 | 독자 알고리즘, 번들한 암호 라이브러리(OpenSSL 등), HTTPS와 인증을 넘는 데이터 암호화를 앱이나 SDK가 쓰게 되면 이 값과 수출 규정 답을 다시 판단한다. 첫 업로드에서 질문이 생략되는지 확인한다. |
 | 근거 | [KNK-2313](https://kimandkang.atlassian.net/browse/KNK-2313), manyak-ios #113의 `Config/Info.plist` |
 
