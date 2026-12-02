@@ -675,7 +675,7 @@ server 이벤트의 `error_type`은 `network`, `validation`, `server` 중 하나
 
 | 이벤트                                      | 우선순위 | 발생 시점                                          | 고유 프로퍼티                                            |
 | ------------------------------------------- | -------- | -------------------------------------------------- | -------------------------------------------------------- |
-| `client_storyList_storyOptions_opened`      | P2       | 스튜디오 카드 길게 누르기, 더보기로 옵션 시트 열기   | `story_id` (string, 필수)                                |
+| `client_storyList_storyOptions_opened`      | P2       | 스튜디오 카드 길게 누르기, 더보기로 옵션 시트 열기. iOS는 내 스토리 더보기만(길게 누르기는 시스템 컨텍스트 메뉴라 보내지 않음) | `story_id` (string, 필수)                                |
 | `client_storyList_story_deleted`            | P1       | 삭제 확인 뒤 삭제 요청 성공                         | `story_id` (string, 필수)                                |
 | `client_storyList_loadError_shown`          | P1       | 홈, 스튜디오 목록 조회 실패 화면 노출                | `section` (string, 필수: `original` / `created`)         |
 | `client_storyDetail_startSetting_selected`  | P1       | 시작 설정(프롤로그 분기) 선택                       | `story_id` (string, 필수), `start_setting_id` (string, 필수) |
