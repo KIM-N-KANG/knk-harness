@@ -675,12 +675,12 @@ server 이벤트의 `error_type`은 `network`, `validation`, `server` 중 하나
 
 | 이벤트                                      | 우선순위 | 발생 시점                                          | 고유 프로퍼티                                            |
 | ------------------------------------------- | -------- | -------------------------------------------------- | -------------------------------------------------------- |
-| `client_storyList_storyOptions_opened`      | P2       | 스튜디오 카드 길게 누르기, 더보기로 옵션 시트 열기. iOS는 내 스토리 더보기만(길게 누르기는 시스템 컨텍스트 메뉴라 보내지 않음) | `story_id` (string, 필수)                                |
+| `client_storyList_storyOptions_opened`      | P2       | 스튜디오 카드 길게 누르기, 더보기로 옵션 시트 열기. iOS는 내 스토리 카드만 | `story_id` (string, 필수)                                |
 | `client_storyList_story_deleted`            | P1       | 삭제 확인 뒤 삭제 요청 성공                         | `story_id` (string, 필수)                                |
 | `client_storyList_loadError_shown`          | P1       | 홈, 스튜디오 목록 조회 실패 화면 노출                | `section` (string, 필수: `original` / `created`)         |
 | `client_storyDetail_startSetting_selected`  | P1       | 시작 설정(프롤로그 분기) 선택                       | `story_id` (string, 필수), `start_setting_id` (string, 필수) |
 | `client_storyDetail_story_deleted`          | P1       | 헤더 메뉴 → 삭제 확인 뒤 삭제 요청 성공             | `story_id` (string, 필수)                                |
-| `client_chatList_chatOptions_opened`        | P2       | 채팅 카드 옵션 시트 열기. Android는 길게 누르기, iOS는 더보기(길게 누르기는 시스템 컨텍스트 메뉴라 보내지 않음) | `chat_id` (string, 필수)                                 |
+| `client_chatList_chatOptions_opened`        | P2       | 채팅 카드 옵션 시트 열기. Android는 길게 누르기, iOS는 더보기와 길게 누르기 | `chat_id` (string, 필수)                                 |
 | `client_chatList_chat_deleted`              | P1       | 삭제 확인 뒤 삭제 요청 성공                         | `chat_id` (string, 필수)                                 |
 | `client_chatList_loadError_shown`           | P1       | 채팅 목록 조회 실패 화면 노출                       | 없음                                                     |
 | `client_account_creditChargeButton_clicked` | P1       | 마이 이프 카드에서 충전 화면 진입                   | 없음                                                     |
