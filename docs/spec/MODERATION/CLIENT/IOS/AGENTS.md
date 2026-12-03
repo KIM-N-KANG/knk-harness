@@ -22,7 +22,7 @@ iOS 저장소 `manyak-ios`에는 타깃 선언만 있고 이 세트의 구현은
 | 계획 모듈 | 맡는 범위 |
 |---|---|
 | `ManyakReport` | 신고 상태, `StoryReportController`, 신고 시트, 신고 요청과 문구 |
-| `ManyakStory`, `ManyakStudio`, `ManyakChat` | 스토리 상세, 제작 목록, 채팅 목록과 채팅방의 신고 진입과 신고 상태 |
+| `ManyakStory`, `ManyakChat` | 스토리 상세, 채팅 목록과 채팅방의 신고 진입과 신고 상태 |
 | 앱 타깃 `Manyak` | 신고 요청 구현의 조립 |
 
 모듈 의존과 공용 포트는 [IOS 기반](../../../../platform/CLIENT/IOS/AGENTS.md)을 따른다. STORY의 입력 거절과 검수 상태는 [STORY 공통 클라이언트](../../../STORY/CLIENT/AGENTS.md)에서 확인한다.
