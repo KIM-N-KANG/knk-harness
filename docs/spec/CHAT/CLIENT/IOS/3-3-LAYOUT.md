@@ -12,7 +12,7 @@
 | 메시지 | 사용자 입력은 전체 폭 밴드(backgroundNeutral), AI 응답과 프롤로그는 배경 없는 본문. 좌우 gutter, 위아래 passage 간격 |
 | 본문 글자 | 사용자 입력, AI 응답, 프롤로그와 응답 대기 문구는 bodyReading(MaruBuri)과 text 색. AI 생성 안내는 bodySmall, textSubtle, 가운데 정렬. 입력칸과 편집기는 bodyMedium |
 | 입력 영역 | 바탕 없이 입력 상자 하나(surfaceRaised, textArea 모서리, 초점이 있으면 borderInput, 없으면 borderInputSubtle 테두리, 좌우 16pt와 위아래 8pt 바깥 여백). 상자 안 위는 블럭 목록(칸 사이와 목록 아래 border 구분선) 또는 일반 입력칸, 아래는 도구 줄. 도구 줄은 8pt 안쪽 여백(아래는 테두리 두께를 더함)과 8pt 간격으로 작성 칩(상황 추가, 블럭 입력일 때 대사 추가. labelSmall, 보이는 높이 controlSmall, backgroundNeutralRaised 캡슐)과 같은 바탕의 원형 설정 버튼, 비용 버튼, controlSmall 원형 전송(보낼 수 있으면 brand, 아니면 backgroundDisabled) 순이고 터치 영역은 모두 44pt. 대화는 입력 영역 뒤로 지나가고 아래 가장자리는 헤더와 같은 시스템 soft 가장자리 효과 ([I-108](DECISIONS.md#i-108), [I-241](DECISIONS.md#i-241)) |
-| 맨 아래로 이동 | 입력 상자 위 가운데. 보이는 원 controlSmall 유리, 아이콘 iconSmall과 text, 터치 영역 44pt, 보이는 원과 입력 상자 사이 gutter ([I-241](DECISIONS.md#i-241)) |
+| 맨 아래로 이동 | 입력 상자 위 가운데. 보이는 원 controlSmall 유리, 아이콘 iconSmall과 text, 터치 영역 44pt, 보이는 원과 입력 영역 위 끝 사이 gutter(입력 상자와는 gutter와 compact) ([I-241](DECISIONS.md#i-241)) |
 | 큰 글자 | 본문은 Dynamic Type 전 단계로 커지고 줄 높이는 토큰 비율을 유지. 헤더 제목과 모델 이름은 시스템 막대 글자로 한 줄. 엔딩 배지, 블럭 라벨과 비용 숫자는 줄을 바꾸거나 자리를 넓힘. 블럭 목록과 일반 입력칸은 내용만큼 자라고 키보드 위 남은 채팅방 높이의 30%를 넘으면 그 안에서 스크롤 ([I-108](DECISIONS.md#i-108)). 작성 칩, 설정과 전송은 칩 글자(labelSmall) 비율로 같은 높이로 커지고, 작성 칩 줄은 넘치면 가로 스크롤하며 밀 수 있는 쪽 끝을 edgeFadeWidth로 흐림. 접근성 크기에서는 비용과 전송을 칩 아래 오른쪽 줄로 내림 |
 | 아이콘 버튼 | 턴 아래 버튼과 입력 수정 버튼은 보이는 크기 32pt의 고스트 아이콘 버튼과 터치 영역 44pt. 작은 조작의 터치 영역끼리 겹치지 않음. 아이콘은 Asset Catalog의 원본 SVG(입력 수정 `pen-outline`, 포크 `split-stroke-rounded`) |
 | 투어 | 채팅방 전체 위 덮개. 딤 tourScrim은 대상 버튼을 6pt 넓힌 control 모양으로 뚫고, 스텝이 바뀌면 구멍이 200ms로 다음 대상에 옮겨 감. 헤더와 상태 바 영역도 덮음 |
