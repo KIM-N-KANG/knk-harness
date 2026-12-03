@@ -85,7 +85,7 @@ Fluent Bit`"]
 | 분석 이벤트 전송 실패 | 비동기 전송 실패<br>평문 WARN | 이벤트 이름, 예외 |
 | 주문 소유자 식별 실패 | 웹훅 이벤트 발행 전<br>평문 WARN | 주문 내부 ID |
 | 앱 구매 거절 | Google Play와 App Store 구매 판정 실패<br>평문 WARN | 결제 제공자, 거절 사유 분류<br>구매 토큰, 서명된 거래, 계정 식별값은 기록하지 않음 |
-| App Store 서버 알림 무시 | 종류, 번들, 환경, 주문 불일치<br>평문 DEBUG | 알림 종류, 무시 사유 |
+| App Store 서버 알림 무시 | 종류, 번들, 환경, 주문 불일치, 오래된 서명 시각, 회원을 정할 수 없는 거래<br>평문 DEBUG | 알림 종류, 무시 사유 |
 | Google Play 소비 실패 | 소비 호출 실패<br>평문 WARN | 주문 내부 ID, 예외 클래스 이름 |
 | 무효 구매 대사 회수 | 회수한 실행<br>`google_play_voided_reconciled` | `voided_scanned`, `orders_reversed` |
 | 무효 구매 대사 실패 | 조회 또는 실행 전체 예외<br>`google_play_voided_reconciliation_failed` | `error`<br>예외 클래스 이름만 기록 |
@@ -114,7 +114,7 @@ Fluent Bit`"]
 | 결제 환불 | 웹훅 지표의 `refunded`<br>회수 부족분 WARN |
 | Google Play 결제 | 지표 `manyak.payment.googleplay.purchase`의 `result` 분포<br>앱 구매 거절 WARN의 사유 분류 |
 | Google Play 환불 | 지표 `manyak.payment.googleplay.voided`<br>무효 구매 대사 실패 로그 |
-| App Store 결제 | 지표 `manyak.payment.appstore.purchase`의 `result` 분포<br>앱 구매 거절 WARN의 사유 분류 |
+| App Store 결제 | 지표 `manyak.payment.appstore.purchase`의 `result` 분포<br>지표 `manyak.payment.appstore.notification`의 `completed`와 `duplicate`<br>앱 구매 거절 WARN의 사유 분류 |
 | App Store 환불 | 지표 `manyak.payment.appstore.notification`의 `result` 분포 |
 | 선차감과 환불 | 대사 로그 `credit_reconciliation_refunded`가 반복되면 호출 도메인의 환불 경로 점검<br>간편 제작의 혼합 단가 WARN<br>채팅 턴은 `credit_reconciliation_charge_failed` |
 | 정책값 | 기동 로그 `credit_policy_effective`, 변경 로그, 오버라이드 제외 WARN<br>누가 바꿨는지는 관리자 도메인의 감사 로그 |
@@ -132,8 +132,8 @@ Fluent Bit`"]
 | `manyak.payment.googleplay.purchase` | Counter<br>`result` = `completed`, `duplicate`, `rejected`, `error` | Google Play 구매 적립 결과<br>`duplicate`는 같은 토큰의 재요청, `rejected`는 4xx 거절, `error`는 조회 실패와 미설정 |
 | `manyak.payment.googleplay.voided` | Counter<br>`result` = `reversed`, `skipped` | 무효 구매 대사가 읽은 무효 구매의 처리 결과<br>`skipped`는 주문이 없거나 완료 상태가 아님 |
 | `manyak.payment.appstore.purchase` | Counter<br>`result` = `completed`, `duplicate`, `rejected`, `error` | App Store 구매 적립 결과<br>값의 의미는 Google Play와 같고 `error`는 미설정 |
-| `manyak.payment.appstore.notification` | Counter<br>`result` = `refunded`, `reinstated`, `ignored`, `invalid` | 서버 알림 처리 결과<br>`reinstated`는 환불 번복의 재적립, `invalid`는 검증 실패 |
-| `manyak.payment.googleplay.consume` | Counter<br>`result` = `consumed`, `failed` | 구매 소비 요청 결과 |
+| `manyak.payment.appstore.notification` | Counter<br>`result` = `completed`, `duplicate`, `refunded`, `marked`, `reinstated`, `ignored`, `invalid` | 서버 알림 처리 결과<br>`completed`는 구매 알림의 적립, `duplicate`는 이미 주문이 있는 구매 알림, `marked`는 주문 없는 환불의 환불 주문 생성, `reinstated`는 환불 번복의 재적립, `invalid`는 검증 실패 |
+| `manyak.payment.googleplay.consume` | Counter<br>`result` = `consumed`, `cleared`, `failed` | 구매 소비 요청 결과<br>`cleared`는 소비 재시도가 이미 소비됐거나 결제 완료가 아닌 구매의 토큰만 지움 |
 | `http.server.requests` | Timer<br>`uri`, `method`, `status`, `outcome` | 이프 경로의 요청률, 오류율, 응답 시간 |
 
 | 항목 | 기준과 제한 |
@@ -206,7 +206,7 @@ Amplitude HTTP API로 비동기 발행한다. 분석 전송을 켜고 API 키가
 |---|---|---|
 | `server_credit_attendance_processed_succeeded` | 출석 보상 요청 처리 | `rewarded`, `amount` |
 | `server_payment_order_processed_succeeded` | 웹 충전 주문 생성 커밋 | `product_id` |
-| `server_payment_purchase_processed_succeeded` | 그로블 완료 통지, Google Play 구매 적립, App Store 구매 적립의 커밋 | `provider`, `product_id`, `price_krw`, `credit_amount` |
+| `server_payment_purchase_processed_succeeded` | 그로블 완료 통지, Google Play 구매 적립, App Store 구매 적립, App Store 구매 알림 적립의 커밋 | `provider`, `product_id`, `price_krw`, `credit_amount` |
 | `server_payment_refund_processed_succeeded` | 그로블 환불 통지, App Store 환불 알림, Google Play 무효 구매 대사의 회수 커밋<br>선도착 환불을 소비한 그로블 완료 처리 커밋 | `provider`, `product_id`, `reversal_shortfall` |
 
 | 공통 프로퍼티 | 값 |

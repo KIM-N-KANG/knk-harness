@@ -818,6 +818,7 @@ Content-Type: application/json
 
 - 앱은 결제를 시작할 때 거래의 `appAccountToken`에 회원 공개 식별자를 넣는다. 서버는 이 값이 요청 회원과 다르거나 없는 거래를 거절한다.
 - 앱은 200을 받은 뒤 거래를 종료한다. 종료하지 않은 거래는 앱 시작과 복귀 때 다시 받아 같은 요청을 보낸다. 같은 거래의 본인 재요청은 적립 없이 같은 `orderId`로 200이다.
+- App Store의 구매 알림이 먼저 적립한 거래와 환불된 거래의 주문도 본인의 것이면 같은 `orderId`로 200이다. 앱은 구분하지 않고 거래를 종료한다.
 - 400을 받은 거래는 종료하지 않는다. 5xx와 응답 유실은 같은 본문으로 다시 보낸다.
 - 화면의 가격은 App Store가 돌려준 상품 가격을 표시한다. 이프 수량은 상품 목록 조회의 같은 `productId`에서 읽는다.
 
@@ -889,10 +890,11 @@ App Store Server Notifications V2 형식이다. 서버가 읽는 필드만 적�
 
 | 서명된 알림의 필드 | 의미 |
 |---|---|
-| `notificationType` | `REFUND`는 회수, `REFUND_REVERSED`는 회수분 재적립<br>그 외는 무시 |
+| `notificationType` | `ONE_TIME_CHARGE`는 구매 적립, `REFUND`는 회수, `REFUND_REVERSED`는 회수분 재적립<br>그 외는 무시 |
+| `signedDate` | 알림의 서명 시각<br>주문에 반영한 마지막 알림의 값 이하이면 무시 |
 | `data.bundleId` | 설정한 앱의 번들 ID가 아니면 무시 |
 | `data.environment` | 운영(`production`)이 아니면 무시<br>`sandbox`는 개발 환경에서만 처리<br>대소문자를 구분하지 않고 비교 |
-| `data.signedTransactionInfo` | 서명된 거래<br>`transactionId`로 주문을 찾음 |
+| `data.signedTransactionInfo` | 서명된 거래<br>`transactionId`로 주문을 찾음<br>구매 알림과 주문 없는 환불 알림은 `appAccountToken`으로 회원을 정함 |
 
 <br>
 

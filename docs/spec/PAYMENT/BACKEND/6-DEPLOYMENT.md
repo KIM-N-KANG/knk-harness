@@ -18,7 +18,7 @@
 | Redis | 운영 호스트의 Redis 컨테이너 | 체험 카운터 |
 | 그로블 | 결제창과 웹훅 | 웹 결제 완료와 환불 통지 수신 |
 | Google Play | Google Play Developer API<br>Play Console에 등록한 인앱 상품 6종과 권한을 준 서비스 계정 | 구매 조회, 구매 소비, 무효 구매 목록 조회 |
-| App Store | App Store Connect에 등록한 소모성 인앱 상품 6종과 서버 알림 URL<br>서버 이미지에 내장한 Apple 루트 인증서 | 서명된 거래 검증, 환불 알림 수신 |
+| App Store | App Store Connect에 등록한 소모성 인앱 상품 6종과 서버 알림 URL<br>서버 이미지에 내장한 Apple 루트 인증서 | 서명된 거래 검증, 구매와 환불 알림 수신 |
 | 호스트 비밀값 파일 | 운영 `/opt/manyak/secrets/`, dev 홈서버 비밀값 파일 | 웹훅 시크릿, Google Play 서비스 계정 키 |
 | 관측 서버의 Prometheus | 지표 수신 | 결제 결과 카운터 |
 | Amplitude | 서버 분석 이벤트 수신 | 출석, 주문, 구매, 환불 이벤트 |
@@ -136,10 +136,10 @@
 | 상품 변경 | 수량과 가격 변경은 클라이언트 표시와 함께 검토<br>결제창 주소는 그로블 콘솔의 상품과 대조 | 수동 검토<br>서버는 주소가 어느 상품의 결제창인지 확인할 수 없음 |
 | 정책 기본값 변경 | 설정 파일 변경은 오버라이드로 할 수 없는 상시 변경만 | 수동 검토 |
 | 와이어 계약 변경 | 응답 형식이 바뀌면 서버와 클라이언트를 함께 배포 | 수동 검토 |
-| 결제 제공자 추가 | 주문의 제공자 CHECK 제약을 넓히고 앱 주문의 제공자 참조 NOT NULL CHECK를 더하는 마이그레이션을 구매 적립 코드와 같은 릴리스에 포함<br>구매 적립 엔드포인트가 운영에 나간 뒤 인앱 결제가 든 앱을 출시 | 수동 검토<br>제약은 실제 PostgreSQL에서 DB 문서 생성 스크립트로 검증 |
+| 결제 제공자 추가 | 주문의 제공자 CHECK 제약을 넓히고 앱 주문의 제공자 참조 NOT NULL CHECK와 주문의 소비 대기 토큰, 알림 서명 시각 컬럼을 더하는 마이그레이션을 구매 적립 코드와 같은 릴리스에 포함<br>구매 적립 엔드포인트가 운영에 나간 뒤 인앱 결제가 든 앱을 출시 | 수동 검토<br>제약은 실제 PostgreSQL에서 DB 문서 생성 스크립트로 검증 |
 | 스토어 상품 | Play Console과 App Store Connect의 상품 ID 6종이 설정의 상품 ID와 같고 소모성이며 가격이 설정의 앱 가격과 같음<br>Play Console은 한 번에 여러 개 구매를 허용하지 않음 | 수동 검토<br>서버는 스토어의 가격을 확인하지 않음 |
 | Google Play 서비스 계정 | Play Console 개발자 계정의 사용자로 초대돼 있고 Google 문서가 결제 API에 요구하는 두 권한(View financial data, orders, and cancellation survey responses와 Manage orders and subscriptions)이 있음 | 수동 검토<br>배포 뒤 dev에서 라이선스 테스트 구매 1건으로 확인 |
-| App Store 서버 알림 | App Store Connect에 운영과 Sandbox URL을 각각 버전 2로 등록<br>수신 주소는 TLS 1.2 이상 | 수동 검토<br>배포 뒤 서버 알림 지표의 `invalid`가 늘지 않는지 확인 |
+| App Store 서버 알림 | App Store Connect에 운영과 Sandbox URL을 각각 버전 2로 등록<br>수신 주소는 TLS 1.2 이상 | 수동 검토<br>배포 뒤 서버 알림 지표의 `invalid`가 늘지 않는지 확인<br>Sandbox 구매에서 구매 알림 지표의 `completed`나 `duplicate`가 느는지 확인 |
 | 약관과 처리방침 | 구매 채널, 앱 구매분의 환불 절차, 결제 플랫폼 관련 항목을 개정하고 공지 기간을 지난 뒤 인앱 결제 출시 | 수동 검토 |
 | 채팅 턴 대사의 행 단위 전환 | CHAT의 차감 연결 컬럼 마이그레이션과 행 단위 대사 코드를 같은 릴리스에 포함<br>새 코드의 채팅 턴 차감은 참조 종류 `CHAT_TURN`으로 기록하고 참조 종류 `CHAT`인 차감(배포 전, 혼재 배포 중 구버전, 롤백 이미지)은 그룹 규칙으로 계속 처리하므로 시각 설정이나 전환 장치 없음 | 수동 검토<br>`ref_type`은 제약 없는 문자열 컬럼이라 구버전 이미지가 새 값을 읽어도 오류 없음 |
 | 원장 부분 인덱스 생성 | `credit_transactions`의 행 수를 확인하고 마이그레이션 트랜잭션 안의 일반 `CREATE INDEX`로 적용<br>현재 운영 규모에서는 잠금 시간이 짧음 | 수동 검토<br>행 수가 수백만을 넘으면 `lock_timeout`을 두고 배포 시간대 조정 |

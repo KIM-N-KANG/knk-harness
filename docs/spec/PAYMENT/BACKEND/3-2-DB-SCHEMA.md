@@ -210,9 +210,11 @@ erDiagram
 | `credit_amount` | bigint | NOT NULL | 생성 시점의 총량 |
 | `provider_ref` | varchar(255) | UNIQUE<br>CHECK `GOOGLE_PLAY`와 `APP_STORE`이면 NOT NULL | 제공자 참조<br>그로블은 거래 식별자이며 완료 때 채움<br>Google Play는 구매 토큰의 SHA-256 16진수 64자<br>App Store는 거래 ID |
 | `credit_transaction_id` | bigint | FK `credit_transactions.id` | 구매 적립 행<br>적립 없이 환불 상태가 된 주문은 NULL |
-| `completed_at` | timestamptz | | Google Play와 App Store 주문은 생성 시각과 같음 |
+| `completed_at` | timestamptz | | Google Play와 App Store 주문은 생성 시각과 같음<br>적립 없는 환불 상태로 만든 App Store 주문은 NULL |
 | `refunded_at` | timestamptz | | |
-| `reversal_shortfall` | bigint | | 회수 때 이미 소진돼 돌려받지 못한 수량<br>NULL은 회수 전, 0은 전량 회수 |
+| `reversal_shortfall` | bigint | | 회수 때 이미 소진돼 돌려받지 못한 수량<br>NULL은 회수 전, 0은 전량 회수<br>적립 없는 환불 상태로 만든 App Store 주문은 0 |
+| `consume_token` | varchar(4096) | | Google Play 구매 토큰 원문<br>소비가 끝나거나 주문이 환불 상태가 되면 NULL<br>그 외 제공자는 NULL |
+| `provider_notified_at` | timestamptz | | 주문에 마지막으로 반영한 App Store 서버 알림의 서명 시각<br>그 외 제공자와 알림을 반영한 적 없는 주문은 NULL |
 
 | 인덱스 | 컬럼 |
 |---|---|
