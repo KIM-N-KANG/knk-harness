@@ -24,7 +24,7 @@
 | Google과 Kakao URL 스킴 | 비밀값 xcconfig의 값을 빌드 설정으로 `Info.plist`에 주입 |
 | Firebase 설정 | `GoogleService-Info.plist`를 커밋. 환경 구분 없는 Firebase 프로젝트 하나. Debug와 시뮬레이터 빌드는 없어도 되고 Release 기기 빌드에는 필수 ([I-021](DECISIONS.md#i-021), [I-188](DECISIONS.md#i-188)) |
 | APNs 인증 키 | Firebase 콘솔에 등록. 저장소와 문서에 두지 않음 |
-| 수출 규정 | 앱 `Info.plist`의 `ITSAppUsesNonExemptEncryption = false`로 면제 신고. 출시 담당자 확인 전 제안 상태 ([I-189](DECISIONS.md#i-189)) |
+| 수출 규정 | 앱 `Info.plist`의 `ITSAppUsesNonExemptEncryption = false`로 면제 신고. 첫 업로드에서 질문이 생략되는지 출시 담당자가 확인 ([I-189](DECISIONS.md#i-189)) |
 
 키 값과 실제 경로는 문서와 저장소에 적지 않는다. 오픈소스 고지 목록은 빌드 단계에서 Swift Package Manager 의존성의 라이선스를 모아 만들고 번들 글꼴 두 종의 OFL은 저장소에 둔 원문을 더한다. 앱 타깃의 빌드 단계 스크립트가 앱의 `Package.resolved`에 있는 의존성마다 받은 소스의 라이선스 파일을 읽어 앱 번들의 JSON 하나로 쓰고, 찾지 못한 의존성이 있으면 Release 빌드를 실패시킨다. ([I-027](DECISIONS.md#i-027), [I-187](DECISIONS.md#i-187)) 앱 개인정보 라벨과 개인정보 매니페스트(`PrivacyInfo.xcprivacy`)는 첫 제출 전에 점검하는 항목이며 내용을 이 문서에 미리 적지 않는다. 앱 매니페스트는 앱 타깃 폴더에 두고 SDK는 각자 번들의 매니페스트를 쓴다. 라벨은 둘을 합친 Xcode 개인정보 보고서를 기준으로 답한다. 대상은 Amplitude와 Crashlytics가 보내는 데이터, UserDefaults처럼 사용 이유 신고가 필요한 API이고 연결한 SDK 버전의 공식 문서를 기준으로 쓴 뒤 개인정보 처리방침과 대조한다. ([I-028](DECISIONS.md#i-028))
 

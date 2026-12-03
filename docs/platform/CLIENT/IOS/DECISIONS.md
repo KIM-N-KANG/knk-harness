@@ -946,9 +946,9 @@
 | 항목 | 내용 |
 |---|---|
 | 날짜 | 2026-12-03 |
-| 상태 | Proposed |
+| 상태 | Accepted |
 | 관계 | 없음 |
-| 승인 근거 | 2026-12-03 KNK-2167 무인 실행의 KNK-2313 구현에서 제안했다. 수출 규정 신고는 법적 신고라 출시 담당자가 첫 업로드 전에 확인한다 |
+| 승인 근거 | 2026-12-03 KNK-2167 무인 실행의 KNK-2313 구현에서 제안했다. 수출 규정 신고는 법적 신고라 출시 담당자가 첫 업로드 전에 확인한다. 2026-12-03 사용자가 Proposed 결정을 일괄 승인했다(KNK-2327) |
 | 배경 | App Store Connect는 빌드를 올릴 때마다 암호화 사용 여부를 묻는다. 앱 코드는 HTTPS와 Keychain처럼 운영체제가 제공하는 암호화만 쓰고 CryptoKit, CommonCrypto나 직접 구현한 암호화를 부르지 않는다. 연결한 SDK(Firebase, Kakao, Nuke, AppAuth, GTMSessionFetcher)는 운영체제의 CommonCrypto와 CryptoKit를 해시, 인증과 통신 보호에 쓴다. 이 용도가 면제 범위인지는 확인할 일로 남는다. |
 | 채택 | 앱 `Info.plist`에 `ITSAppUsesNonExemptEncryption = false`를 둔다. |
 | 대안 | 업로드마다 App Store Connect에서 답함: 같은 답을 매번 사람이 넣어야 하고 빠지면 TestFlight 배포가 멈춘다 |
