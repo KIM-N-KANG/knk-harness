@@ -7,8 +7,9 @@
 | 요소 | iOS 표현 |
 |---|---|
 | 채팅방 셸 | 탭 바 없음. 대화가 화면 끝까지 그려지고 시스템 내비게이션 바가 위에, 입력 영역(하단 막대)이 아래에 붙어 대화가 둘 뒤로 지나감. 입력 영역은 홈 표시기 위, 키보드가 열리면 키보드 바로 위 |
-| 헤더 | 시스템 내비게이션 바. 시스템 뒤로 버튼, 그 바로 오른쪽의 inline 스토리 제목([공통 UI IOS I-226](../../../../ui/IOS/DECISIONS.md#i-226)), 오른쪽에 모델 버튼(지금 모델 이름과 아래 꺾쇠, 시스템 막대 글자), 고정 간격, 더보기 순. 200ms 페이드로 숨김과 표시. 위 가장자리는 시스템 스크롤 가장자리 효과 ([공통 UI IOS I-221](../../../../ui/IOS/DECISIONS.md#i-221)) |
-| 헤더와 안전 영역 | 막대 바탕과 안전 영역은 시스템이 맡음. 숨긴 막대는 VoiceOver 탐색과 터치에서 제외 |
+| 헤더 | 시스템 내비게이션 바. 시스템 뒤로 버튼, 그 바로 오른쪽의 inline 스토리 제목([공통 UI IOS I-226](../../../../ui/IOS/DECISIONS.md#i-226)), 오른쪽에 모델 버튼(지금 모델 이름과 아래 꺾쇠, 시스템 막대 글자), 고정 간격, 더보기 순. 늘 표시하고 숨기지 않음. 위 가장자리는 시스템 스크롤 가장자리 효과 ([공통 UI IOS I-221](../../../../ui/IOS/DECISIONS.md#i-221), [I-242](DECISIONS.md#i-242)) |
+| 헤더와 안전 영역 | 막대 바탕과 안전 영역은 시스템이 맡음 |
+| 방 불러오기 | 내비게이션 바 아래 지연 골격. 좌우 gutter, 위 passage 여백에 skeletonLineBar 높이 줄 막대 세 문단(문단 사이 passage, 줄 사이 compact) ([I-243](DECISIONS.md#i-243)) |
 | 메시지 | 사용자 입력은 전체 폭 밴드(backgroundNeutral), AI 응답과 프롤로그는 배경 없는 본문. 좌우 gutter, 위아래 passage 간격 |
 | 본문 글자 | 사용자 입력, AI 응답, 프롤로그와 응답 대기 문구는 bodyReading(MaruBuri)과 text 색. AI 생성 안내는 bodySmall, textSubtle, 가운데 정렬. 입력칸과 편집기는 bodyMedium |
 | 입력 영역 | 바탕 없이 입력 상자 하나(surfaceRaised, textArea 모서리, 초점이 있으면 borderInput, 없으면 borderInputSubtle 테두리, 좌우 16pt와 위아래 8pt 바깥 여백). 상자 안 위는 블럭 목록(칸 사이와 목록 아래 border 구분선) 또는 일반 입력칸, 아래는 도구 줄. 도구 줄은 8pt 안쪽 여백(아래는 테두리 두께를 더함)과 8pt 간격으로 작성 칩(상황 추가, 블럭 입력일 때 대사 추가. labelSmall, 보이는 높이 controlSmall, backgroundNeutralRaised 캡슐)과 같은 바탕의 원형 설정 버튼, 비용 버튼, controlSmall 원형 전송(보낼 수 있으면 brand, 아니면 backgroundDisabled) 순이고 터치 영역은 모두 44pt. 대화는 입력 영역 뒤로 지나가고 아래 가장자리는 헤더와 같은 시스템 soft 가장자리 효과 ([I-108](DECISIONS.md#i-108), [I-241](DECISIONS.md#i-241)) |
