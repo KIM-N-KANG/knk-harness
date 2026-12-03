@@ -136,7 +136,7 @@
 | 상품 변경 | 수량과 가격 변경은 클라이언트 표시와 함께 검토<br>결제창 주소는 그로블 콘솔의 상품과 대조 | 수동 검토<br>서버는 주소가 어느 상품의 결제창인지 확인할 수 없음 |
 | 정책 기본값 변경 | 설정 파일 변경은 오버라이드로 할 수 없는 상시 변경만 | 수동 검토 |
 | 와이어 계약 변경 | 응답 형식이 바뀌면 서버와 클라이언트를 함께 배포 | 수동 검토 |
-| 결제 제공자 추가 | 주문의 제공자 CHECK 제약을 넓히는 마이그레이션을 구매 적립 코드와 같은 릴리스에 포함<br>구매 적립 엔드포인트가 운영에 나간 뒤 인앱 결제가 든 앱을 출시 | 수동 검토<br>제약은 실제 PostgreSQL에서 DB 문서 생성 스크립트로 검증 |
+| 결제 제공자 추가 | 주문의 제공자 CHECK 제약을 넓히고 앱 주문의 제공자 참조 NOT NULL CHECK를 더하는 마이그레이션을 구매 적립 코드와 같은 릴리스에 포함<br>구매 적립 엔드포인트가 운영에 나간 뒤 인앱 결제가 든 앱을 출시 | 수동 검토<br>제약은 실제 PostgreSQL에서 DB 문서 생성 스크립트로 검증 |
 | 스토어 상품 | Play Console과 App Store Connect의 상품 ID 6종이 설정의 상품 ID와 같고 소모성이며 가격이 설정의 앱 가격과 같음<br>Play Console은 한 번에 여러 개 구매를 허용하지 않음 | 수동 검토<br>서버는 스토어의 가격을 확인하지 않음 |
 | Google Play 서비스 계정 | Play Console 개발자 계정의 사용자로 초대돼 있고 Google 문서가 결제 API에 요구하는 두 권한(View financial data, orders, and cancellation survey responses와 Manage orders and subscriptions)이 있음 | 수동 검토<br>배포 뒤 dev에서 라이선스 테스트 구매 1건으로 확인 |
 | App Store 서버 알림 | App Store Connect에 운영과 Sandbox URL을 각각 버전 2로 등록<br>수신 주소는 TLS 1.2 이상 | 수동 검토<br>배포 뒤 서버 알림 지표의 `invalid`가 늘지 않는지 확인 |

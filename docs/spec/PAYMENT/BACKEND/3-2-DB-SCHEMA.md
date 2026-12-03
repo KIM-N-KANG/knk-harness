@@ -208,7 +208,7 @@ erDiagram
 | `status` | varchar(20) | NOT NULL, CHECK `PENDING` `COMPLETED` `REFUNDED` | |
 | `price_krw` | bigint | NOT NULL | 생성 시점의 가격<br>그로블은 웹 가격, Google Play와 App Store는 앱 가격 |
 | `credit_amount` | bigint | NOT NULL | 생성 시점의 총량 |
-| `provider_ref` | varchar(255) | UNIQUE | 제공자 참조<br>그로블은 거래 식별자이며 완료 때 채움<br>Google Play는 구매 토큰의 SHA-256 16진수 64자<br>App Store는 거래 ID |
+| `provider_ref` | varchar(255) | UNIQUE<br>CHECK `GOOGLE_PLAY`와 `APP_STORE`이면 NOT NULL | 제공자 참조<br>그로블은 거래 식별자이며 완료 때 채움<br>Google Play는 구매 토큰의 SHA-256 16진수 64자<br>App Store는 거래 ID |
 | `credit_transaction_id` | bigint | FK `credit_transactions.id` | 구매 적립 행<br>적립 없이 환불 상태가 된 주문은 NULL |
 | `completed_at` | timestamptz | | Google Play와 App Store 주문은 생성 시각과 같음 |
 | `refunded_at` | timestamptz | | |
@@ -301,6 +301,5 @@ erDiagram
 | 주문 | 없음 |
 | 환불 표식 | 잠금용 행은 처리 트랜잭션 끝에 삭제<br>완료보다 먼저 온 환불 금액이 있는 행은 주문과 맞는 완료 처리까지 보존 |
 | 정책 오버라이드 | 관리자 API로 삭제 |
-| 관리자 조정 | 없음 |
 | 관리자 조정 | 없음 |
 | 체험 카운터 | 없음 |
