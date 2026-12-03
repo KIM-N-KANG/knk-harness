@@ -27,7 +27,7 @@ iOS는 BFF 없이 백엔드에 직접 요청한다. Swift 6 언어 모드, Swift
 | `ManyakNetwork` | `URLSession` 요청 계층, 공통 헤더, 오류 변환과 인증 포트 |
 | `ManyakAnalytics` | Amplitude와 Crashlytics 포트, 대기열과 수집 판단. SDK 의존 없음. 자체 값과 기본 타입만 받고 기능 모델 의존 없음 |
 | `ManyakAuth` | 세션, 토큰, 제공자 로그인 포트와 결과 변환, 세션 종료 조정자. SDK 의존 없음. 종료 정리 대상은 앱 타깃의 등록 배열로 받음 ([ACCOUNT iOS I-078](../../../spec/ACCOUNT/CLIENT/IOS/DECISIONS.md#i-078)) |
-| `ManyakReport` | `ManyakChat`, `ManyakStudio`, `ManyakStory`가 함께 쓰는 신고 |
+| `ManyakReport` | `ManyakChat`, `ManyakStory`가 함께 쓰는 신고 |
 | 기능 타깃 12개 | 실제 필요한 계층 폴더만 둠. 기능 사이 직접 의존 없음 |
 | `ManyakTesting` | 테스트 타깃 전용. `URLProtocol` 대역, 조작 가능한 시계, 두 타깃 이상이 같은 동작으로 쓰는 공용 계약의 Fake. 프로덕션 의존 없음 |
 
@@ -43,12 +43,12 @@ iOS는 BFF 없이 백엔드에 직접 요청한다. Swift 6 언어 모드, Swift
 | `ManyakNetwork`, `ManyakAnalytics` | `ManyakCommon` |
 | `ManyakAuth` | `ManyakCommon`, `ManyakNetwork` |
 | `ManyakReport` | `ManyakCommon`, `ManyakNetwork`, `ManyakDesignSystem`, `ManyakAnalytics` |
-| `ManyakChat`, `ManyakStudio`, `ManyakStory` | 기반 6개, `ManyakReport` |
-| 나머지 기능 9개 | 기반 6개 |
+| `ManyakChat`, `ManyakStory` | 기반 6개, `ManyakReport` |
+| 나머지 기능 10개 | 기반 6개 |
 | 앱 타깃 `Manyak` | 기반 6개, `ManyakReport`, 기능 12개, 서드파티 소유 표에서 앱 타깃이 소유한 SDK |
 | `ManyakTesting` | `ManyakCommon`. 테스트 타깃만 의존 |
 
-기반 6개는 `ManyakCommon`, `ManyakDesignSystem`, `ManyakNavigation`, `ManyakNetwork`, `ManyakAnalytics`, `ManyakAuth`다. 나머지 기능 9개는 `ManyakHome`, `ManyakCredit`, `ManyakLogin`, `ManyakLegal`, `ManyakMy`, `ManyakCreate`, `ManyakNotification`, `ManyakNotice`, `ManyakOnboarding`이다. 테스트 타깃은 대상 타깃의 허용 의존과 `ManyakTesting` 안에서만 의존하고 다른 기능의 테스트 코드를 쓰지 않는다.
+기반 6개는 `ManyakCommon`, `ManyakDesignSystem`, `ManyakNavigation`, `ManyakNetwork`, `ManyakAnalytics`, `ManyakAuth`다. 나머지 기능 10개는 `ManyakHome`, `ManyakCredit`, `ManyakLogin`, `ManyakLegal`, `ManyakMy`, `ManyakCreate`, `ManyakNotification`, `ManyakNotice`, `ManyakOnboarding`, `ManyakStudio`이다. 테스트 타깃은 대상 타깃의 허용 의존과 `ManyakTesting` 안에서만 의존하고 다른 기능의 테스트 코드를 쓰지 않는다.
 
 | 서드파티 | 소유 타깃 | 용도 |
 |---|---|---|
