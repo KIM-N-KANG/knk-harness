@@ -11,7 +11,7 @@
 | 요소 | 표현 |
 |---|---|
 | 탭 바 | 시스템 탭 바. 홈, 채팅, 제작, 탐색, 마이 순서와 24pt 아이콘 및 라벨. 선택은 filled 아이콘과 text 색, 비선택은 outline 아이콘과 시스템 기본 색. 시스템이 그리는 선택 표시는 그대로 둠 |
-| 탭 루트 헤더 | 시스템 내비게이션 바, 큰 제목 없음. 왼쪽에 홈은 높이 24pt 로고, 나머지 탭은 제목(titleLarge 한 줄, 말줄임 없음). 둘 다 막대 안에서 자기 크기를 지킴. 오른쪽 끝은 모든 탭이 같은 자리의 알림 버튼이고, 탭 전용 버튼(탐색의 검색)은 그 왼쪽의 떨어진 바탕에 탭이 선택될 때 확장 모션으로 나타남. 탭 루트가 이 줄을 한 곳에서 붙임. 제작 탭의 “만들기”는 아직 알림 오른쪽 ([I-238](DECISIONS.md#i-238)) |
+| 탭 루트 헤더 | 시스템 내비게이션 바, 큰 제목 없음. 왼쪽에 홈은 높이 24pt 로고, 나머지 탭은 제목(titleLarge 한 줄, 말줄임 없음). 둘 다 막대 안에서 자기 크기를 지킴. 오른쪽 끝은 모든 탭이 같은 자리의 알림 버튼이고, 탭 전용 버튼(탐색의 검색)은 그 왼쪽의 떨어진 바탕에 탭이 선택될 때 확장 모션으로 나타남. 탭 루트가 이 줄을 한 곳에서 붙이고, 제작 탭은 화면이 만들기와 알림을 함께 둠([STORY iOS I-261](../../spec/STORY/CLIENT/IOS/DECISIONS.md#i-261)) ([I-238](DECISIONS.md#i-238)) |
 | 하위 화면 헤더 | 시스템 뒤로 버튼과 그 바로 오른쪽의 시스템 제목(inline). 앱 타깃이 하위 화면마다 `toolbarRole(.editor)`를 주고 뒤로 버튼에는 앞 화면 제목을 붙이지 않음([I-226](DECISIONS.md#i-226)). 오른쪽 요소는 각 도메인. 스토리 상세는 표지 위에서도 시스템 막대와 스크롤 가장자리 효과를 씀. 채팅방도 시스템 막대이고 빈 곳 탭으로 막대를 숨김([I-221](DECISIONS.md#i-221)) |
 | 막대 버튼 | 틀 없는 기본 버튼에 toolbarIcon 24pt 아이콘(text 색)이나 시스템 막대 글꼴의 글자(text 색)만. 안 읽음 점은 아이콘 오른쪽 위 모서리에 unreadDot 8pt. 바탕, 44pt 터치 영역, 눌림과 항목 사이 간격은 시스템. 같은 성격의 아이콘은 한 바탕, 성격이 다른 동작은 `ToolbarSpacer`로 나눔. 전체 화면 덮개 닫기는 시스템 닫기 역할 버튼. 콘텐츠용 아이콘 버튼과 글자 버튼은 막대에 두지 않음 ([I-59](DECISIONS.md#i-59)) |
 | 시스템 강조색 | 앱 루트 tint는 text이고 AccentColor는 라이트 gray950(#131313), 다크 gray550(#747474). 알림창의 기본 버튼 바탕과 따로 색을 주지 않은 시스템 요소에 적용. 탭 바 선택과 막대 버튼도 text. 브랜드 초록은 주 버튼처럼 쓰는 쪽이 칠한 곳과 스위치 켜짐에만 ([I-231](DECISIONS.md#i-231)) |
@@ -45,7 +45,7 @@
 | 글자 버튼 | 시스템 `.borderless`, labelLarge, 최소 높이 control 48pt. 보조 동작(로그아웃, 펼치기)은 textSubtle, 진입과 재시도는 textBrand. 시트 닫기는 글자 버튼이 아니라 위쪽 막대의 시스템 닫기 버튼 |
 | 아이콘 버튼 | 배경 없음, menuItem 모양의 누르는 영역. 스토리 상세의 좋아요처럼 큰 버튼과 짝인 아이콘 버튼은 시스템 `.bordered` 원 |
 | 비활성 | 채움 버튼은 시스템 비활성 바탕에 글자 textDisabled, 그 밖은 글자 textDisabled. 색만으로 전하지 않고 상태 문구를 함께 둠 |
-| 텍스트 필드 | 시스템 `TextField`. 한 줄은 pill(캡슐), 여러 줄은 textArea 22pt 둥근 사각형. 유리 재질 없이 연한 단색 backgroundInput 바탕, 입력 글자와 자리 표시 문구는 bodyMedium, 세로 controlVertical 10pt와 가로 controlHorizontal 14pt, 최소 높이 input 40pt. 경계는 평소와 포커스 때 모두 1pt borderInputSubtle(옅은 선)이고 포커스는 커서로 드러남. 오류는 borderDanger와 아래 textDanger 및 bodySmall 문구. 이름표는 상자 위, 글자 수는 한 줄이면 상자 안 오른쪽, 여러 줄이면 오른쪽 아래. 자리 표시 문구는 textSubtle이고 입력 글자와 같은 줄에 놓임 ([I-209](DECISIONS.md#i-209), [I-213](DECISIONS.md#i-213)) |
+| 텍스트 필드 | 시스템 `TextField`. 한 줄은 pill(캡슐), 여러 줄은 textArea 22pt 둥근 사각형. 유리 재질 없이 키워드 칩과 같은 surfaceRaised 바탕, 입력 글자와 자리 표시 문구는 bodyMedium, 세로 controlVertical 10pt와 가로 controlHorizontal 14pt, 최소 높이 input 40pt. 경계는 평소와 포커스 때 모두 1pt border(옅은 선)이고 포커스는 커서로 드러남. 옆 선택 상자도 같은 표면. 오류는 borderDanger와 아래 textDanger 및 bodySmall 문구. 이름표는 상자 위, 글자 수는 한 줄이면 상자 안 오른쪽, 여러 줄이면 오른쪽 아래. 자리 표시 문구는 textSubtle이고 입력 글자와 같은 줄에 놓임 ([I-209](DECISIONS.md#i-209), [I-213](DECISIONS.md#i-213), [I-233](DECISIONS.md#i-233)) |
 | 폼과 키보드 | 입력창을 누르거나 키보드가 올라오면 이름표부터 안내 문구까지 칸 전체와 위아래 inputReveal 16pt 여백이 키보드, 하단 막대, 내비게이션 바 안쪽으로 보이게 스크롤. 칸이 키보드에 딱 붙지 않음. 여러 줄 칸은 줄이 늘 때도 따라감. 칸이 보이는 영역보다 크면 누를 때는 위쪽, 입력 중에는 아래쪽을 맞춤. 키보드는 화면을 끌어 내리기(내용이 짧아도 언제나 끌 수 있음)와 한 줄 입력의 완료 키로만 닫음. 키보드를 내리는 별도 버튼(키보드 위 막대, 헤더)과 빈 곳 누르기를 두지 않음. 폼 화면의 헤더 오른쪽에는 아무것도 두지 않음(제출과 저장은 하단 버튼) ([I-209](DECISIONS.md#i-209), [I-210](DECISIONS.md#i-210), [I-212](DECISIONS.md#i-212), [I-213](DECISIONS.md#i-213)) |
 | 카드 | 배경 surface, border 1pt, card 모서리, 안쪽 component 12pt. 제목 titleMedium, 본문 bodyMedium, 메타 bodySmall과 textSubtle |
 | 배지 | 배경 backgroundBrandSubtle, 글자 textBrand와 bodySmall, pill 모서리, 세로 hairline 2pt와 가로 compact 8pt |
