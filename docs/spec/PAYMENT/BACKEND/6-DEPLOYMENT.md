@@ -39,6 +39,7 @@
 | Google Play 서비스 계정 키와 패키지 이름 | 하나라도 비어 있으면 기동은 정상<br>Google Play 구매 적립은 처리 불가로 응답하고 무효 구매 대사는 실행하지 않음 |
 | Google Play Developer API | 필요한 시점에 호출하므로 서버는 기동<br>호출 실패는 구매 적립을 연동 실패로 응답하고 대사는 다음 실행으로 넘김 |
 | App Store 번들 ID | 비어 있으면 기동은 정상<br>App Store 구매 적립과 서버 알림은 처리 불가로 응답 |
+| App Store 앱 Apple ID | 비어 있으면 기동은 정상<br>운영 환경의 서버 알림은 처리 불가로 응답 |
 | PostgreSQL | 연결할 수 없으면 기동 실패 |
 | Redis | 필요한 시점에 연결하므로 서버는 기동<br>게스트 체험 경로는 서버 오류, 회원 체험은 이프 차감으로 진행 |
 | 정책 저장소 | 적재 실패는 직전 스냅샷 유지<br>기동 시 실패는 기본값 |
@@ -72,6 +73,7 @@
 | `MANYAK_GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` | 빈 값 | dev 비밀값과 운영 호스트 비밀값 파일 | 서비스 계정 키 JSON 전체<br>비어 있으면 Google Play 결제 비활성 |
 | `MANYAK_GOOGLE_PLAY_PACKAGE_NAME` | 빈 값 | dev 설정과 운영 `services/server.env` | 비어 있으면 Google Play 결제 비활성 |
 | `MANYAK_APP_STORE_BUNDLE_ID` | 빈 값 | dev 설정과 운영 `services/server.env` | 비어 있으면 App Store 결제 비활성 |
+| `MANYAK_APP_STORE_APP_APPLE_ID` | 빈 값 | 운영 `services/server.env` | App Store Connect의 앱 Apple ID<br>운영 환경의 서버 알림 검증에 사용 |
 
 상품 6종의 수량, 웹 가격, 앱 가격, 결제창 주소는 설정 파일의 고정값이다. 해당 환경 변수는 없다. 테스트 구매 허용과 무효 구매 대사의 주기, 조회 구간도 설정 파일의 고정값이다. 테스트 구매는 `dev` 프로파일만 허용한다.
 
@@ -136,7 +138,7 @@
 | 상품 변경 | 수량과 가격 변경은 클라이언트 표시와 함께 검토<br>결제창 주소는 그로블 콘솔의 상품과 대조 | 수동 검토<br>서버는 주소가 어느 상품의 결제창인지 확인할 수 없음 |
 | 정책 기본값 변경 | 설정 파일 변경은 오버라이드로 할 수 없는 상시 변경만 | 수동 검토 |
 | 와이어 계약 변경 | 응답 형식이 바뀌면 서버와 클라이언트를 함께 배포 | 수동 검토 |
-| 결제 제공자 추가 | 주문의 제공자 CHECK 제약을 넓히고 앱 주문의 제공자 참조 NOT NULL CHECK와 주문의 소비 대기 토큰, 알림 서명 시각 컬럼을 더하는 마이그레이션을 구매 적립 코드와 같은 릴리스에 포함<br>구매 적립 엔드포인트가 운영에 나간 뒤 인앱 결제가 든 앱을 출시 | 수동 검토<br>제약은 실제 PostgreSQL에서 DB 문서 생성 스크립트로 검증 |
+| 결제 제공자 추가 | 주문의 제공자 CHECK 제약을 넓히고 앱 주문의 제공자 참조 NOT NULL CHECK와 주문의 소비 대기 토큰, 환불 기준 시각 컬럼을 더하는 마이그레이션을 구매 적립 코드와 같은 릴리스에 포함<br>구매 적립 엔드포인트가 운영에 나간 뒤 인앱 결제가 든 앱을 출시 | 수동 검토<br>제약은 실제 PostgreSQL에서 DB 문서 생성 스크립트로 검증 |
 | 스토어 상품 | Play Console과 App Store Connect의 상품 ID 6종이 설정의 상품 ID와 같고 소모성이며 가격이 설정의 앱 가격과 같음<br>Play Console은 한 번에 여러 개 구매를 허용하지 않음 | 수동 검토<br>서버는 스토어의 가격을 확인하지 않음 |
 | Google Play 서비스 계정 | Play Console 개발자 계정의 사용자로 초대돼 있고 Google 문서가 결제 API에 요구하는 두 권한(View financial data, orders, and cancellation survey responses와 Manage orders and subscriptions)이 있음 | 수동 검토<br>배포 뒤 dev에서 라이선스 테스트 구매 1건으로 확인 |
 | App Store 서버 알림 | App Store Connect에 운영과 Sandbox URL을 각각 버전 2로 등록<br>수신 주소는 TLS 1.2 이상 | 수동 검토<br>배포 뒤 서버 알림 지표의 `invalid`가 늘지 않는지 확인<br>Sandbox 구매에서 구매 알림 지표의 `completed`나 `duplicate`가 느는지 확인 |

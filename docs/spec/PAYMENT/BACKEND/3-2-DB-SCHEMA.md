@@ -214,7 +214,7 @@ erDiagram
 | `refunded_at` | timestamptz | | |
 | `reversal_shortfall` | bigint | | 회수 때 이미 소진돼 돌려받지 못한 수량<br>NULL은 회수 전, 0은 전량 회수<br>적립 없는 환불 상태로 만든 App Store 주문은 0 |
 | `consume_token` | varchar(4096) | | Google Play 구매 토큰 원문<br>소비가 끝나거나 주문이 환불 상태가 되면 NULL<br>그 외 제공자는 NULL |
-| `provider_notified_at` | timestamptz | | 주문에 마지막으로 반영한 App Store 서버 알림의 서명 시각<br>그 외 제공자와 알림을 반영한 적 없는 주문은 NULL |
+| `provider_event_at` | timestamptz | | 주문이 마지막으로 본 App Store 환불 또는 환불 번복의 기준 시각<br>환불 알림은 거래의 취소 시각, 환불 번복 알림은 알림의 서명 시각<br>그 외 제공자와 두 알림을 받은 적 없는 주문은 NULL |
 
 | 인덱스 | 컬럼 |
 |---|---|

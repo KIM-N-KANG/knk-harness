@@ -890,11 +890,12 @@ App Store Server Notifications V2 형식이다. 서버가 읽는 필드만 적�
 
 | 서명된 알림의 필드 | 의미 |
 |---|---|
-| `notificationType` | `ONE_TIME_CHARGE`는 구매 적립, `REFUND`는 회수, `REFUND_REVERSED`는 회수분 재적립<br>그 외는 무시 |
-| `signedDate` | 알림의 서명 시각<br>주문에 반영한 마지막 알림의 값 이하이면 무시 |
+| `notificationType` | `ONE_TIME_CHARGE`는 구매 적립, `REFUND`는 회수, `REFUND_REVERSED`는 회수분 재적립이며 주문이 없으면 구매 적립<br>그 외는 무시 |
+| `signedDate` | 알림의 서명 시각<br>환불 번복 알림의 기준 시각 |
+| `data.appAppleId` | 운영 환경의 알림에서 설정한 앱 Apple ID가 아니면 무시 |
 | `data.bundleId` | 설정한 앱의 번들 ID가 아니면 무시 |
 | `data.environment` | 운영(`production`)이 아니면 무시<br>`sandbox`는 개발 환경에서만 처리<br>대소문자를 구분하지 않고 비교 |
-| `data.signedTransactionInfo` | 서명된 거래<br>`transactionId`로 주문을 찾음<br>구매 알림과 주문 없는 환불 알림은 `appAccountToken`으로 회원을 정함 |
+| `data.signedTransactionInfo` | 서명된 거래<br>`transactionId`로 주문을 찾음<br>주문이 없는 거래는 `appAccountToken`으로 회원을 정함<br>환불 알림은 `revocationDate`가 기준 시각<br>주문이 이미 본 환불이나 환불 번복의 기준 시각 이하인 알림은 무시 |
 
 <br>
 
