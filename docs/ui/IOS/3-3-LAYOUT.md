@@ -17,9 +17,9 @@
 | 시스템 강조색 | 앱 루트 tint는 text이고 AccentColor는 라이트 gray950(#131313), 다크 gray550(#747474). 알림창의 기본 버튼 바탕과 따로 색을 주지 않은 시스템 요소에 적용. 탭 바 선택과 막대 버튼도 text. 브랜드 초록은 주 버튼처럼 쓰는 쪽이 칠한 곳과 스위치 켜짐에만 ([I-231](DECISIONS.md#i-231)) |
 | 화면 여백 | 좌우 gutter 16pt. 탭 바 위 목록의 끝은 그 목록의 행 간격, 탭 바가 없는 전체 화면의 끝은 screenBottom 32pt |
 | 안전 영역 | 배경과 전체 폭 이미지는 화면 끝까지, 글자와 조작 요소는 안전 영역 안. 하단 고정 동작은 공용 하단 막대(`manyakBottomBar`, 시스템 `safeAreaBar`)에 두어 홈 표시기 위. 막대 안 버튼은 Liquid Glass 버튼(주 동작과 파괴는 `.glassProminent`, 중립은 `.glass`)이고 비활성일 때는 다른 채움 버튼과 같은 불투명 회색 모양([I-303](DECISIONS.md#i-303)). 막대 바탕 없이 아래 가장자리 soft, 여백은 좌우 gutter와 위아래 compact ([I-234](DECISIONS.md#i-234)). 키보드가 열려도 따라 올라오지 않고 제자리에서 키보드에 가려지며(가린 동안 숨김), 내용은 그 자리까지 키보드 바로 위로 올라옴. 직접 깐 바탕을 두지 않고 스크롤 가장자리 효과는 시스템([I-209](DECISIONS.md#i-209), [I-210](DECISIONS.md#i-210)). 도메인이 키보드가 열린 동안 하단 동작을 숨기도록 정한 화면은 도메인을 따름 |
-| 실행 화면 | 시스템 모양을 따르는 surface 바탕 가운데에 brand 색 64pt 로고 심벌 하나. 글자와 로딩 표시 없음. 앱 안 시작 화면의 첫 프레임과 같은 위치와 크기라 바뀔 때 심벌이 움직이지 않음 ([I-050](DECISIONS.md#i-050)) |
+| 실행 화면과 스플래시 | 실행 화면은 라이트와 다크 모두 앱 아이콘과 같은 brand 바탕만 둠. 글자, 그림과 로딩 표시 없음. 앱이 뜨면 같은 바탕의 스플래시가 루트 화면 위를 덮고 화면 전체 가운데에 textInverse(흰색) 마스코트를 splashMascot 156pt viewport(보이는 몸 폭 116pt, 402pt 폭 화면의 29%)로 그림. 몸 선을 한 획으로 그리고(splashDraw 520ms, 끝의 splashEyes 120ms 동안 눈이 나타남) splashBlinkDelay 80ms 뒤 눈을 한 번 깜빡이며(splashBlink 160ms), 첫 화면이 준비되면 splashExit 200ms 동안 겹쳐 사라짐. 준비가 늦으면 다 그린 모습으로 기다리고, 사라지기 시작하면 누르기가 아래 화면으로 감. 첫 화면 준비는 루트가 시작 화면이 아니게 되거나 시작 화면 위에 동의 시트나 동의 조회 실패가 나올 때. 콜드 스타트에 한 번만 보이고 백그라운드 복귀와 로그아웃에는 나오지 않음. 동작 줄이기에서는 그리기와 깜빡임 없이 마스코트가 splashDraw 동안 나타났다가 겹쳐 사라짐. 상태 막대는 시스템 기본이라 라이트는 검은 글자, 다크는 흰 글자 ([I-309](DECISIONS.md#i-309)) |
 
-앱 안 시작 화면의 로딩 연출과 실패 표시는 ACCOUNT 화면 배치를 따른다. ([ACCOUNT iOS 3-3](../../spec/ACCOUNT/CLIENT/IOS/3-3-LAYOUT.md#3-3-1-공통-화면의-ios-표현))
+앱 안 시작 화면(로그아웃 정리, 스플래시가 걷힌 뒤의 동의 조회 실패)의 로딩 연출과 실패 표시는 ACCOUNT 화면 배치를 따른다. ([ACCOUNT iOS 3-3](../../spec/ACCOUNT/CLIENT/IOS/3-3-LAYOUT.md#3-3-1-공통-화면의-ios-표현))
 
 <br>
 
@@ -60,7 +60,7 @@
 | 세그먼트 컨트롤 | 화면 안 상단 탭(알림함, 이프 충전, 제작 키워드의 카테고리, 스토리라인 순번, 일반 제작 탭)은 공용 `ManyakSegmentedControl` 하나. 시스템 세그먼트 모양에 높이 segmentedControl 40pt, 칸 글자 13pt semibold(글자 크기 설정을 xxxLarge까지 따름). 칸이 같은 폭으로 들어가면 같은 폭, 넘치면 글자 폭으로 두고 칸 위에서 시작한 끌기로도 가로로 넘김. 고른 칸이 바뀌면 그 칸을 가운데로 옮김. 좌우 gutter, 위 compact 8pt로 헤더 아래 공용 상단 막대(`manyakTopBar`, 시스템 `safeAreaBar`)에 고정하고 목록은 그 뒤로 지나감. 내용이 막대 뒤에 있는 동안만 시스템 hard 가장자리 효과로 헤더와 줄을 받치고 아래 끝에 구분선을 두며, 맨 위에서는 바탕도 구분선도 없음. 트랙 밑은 화면 바탕, 고른 칸은 불투명한 segmentSelected라 뒤 내용이 비치지 않음. 막대 줄의 여백은 누름을 받음([I-301](DECISIONS.md#i-301)). 세그먼트 위에 높은 요약 상자가 있으면 상자는 목록과 함께 스크롤하고 세그먼트는 헤더에 닿을 때 막대에 붙으며, 막대 받침과 구분선은 붙은 동안만 있음([I-294](DECISIONS.md#i-294), [I-301](DECISIONS.md#i-301)). 선택 상태의 VoiceOver는 시스템 ([I-220](DECISIONS.md#i-220), [I-284](DECISIONS.md#i-284)) |
 | 밀어서 동작 | 목록 행을 밀면 나오는 버튼은 공용 `ManyakSwipeActionButton`. 칸에는 아이콘만 보이고 이름은 VoiceOver가 읽음 ([I-285](DECISIONS.md#i-285)) |
 | 카드 더보기 | 제작 탭 카드, 채팅 목록 카드와 페르소나 행의 더보기는 공용 `ManyakCardMoreIcon`(Android와 같은 가로 점 셋 moreHorizontal, icon 20pt, 색은 textSubtle). 누르는 영역 44pt ([I-286](DECISIONS.md#i-286)) |
-| 표지 없는 자리 | 표지나 그림이 없는 자리 가운데 로고 심벌은 placeholderSymbol 32pt. 실행 화면과 시작 화면의 64pt 심벌은 별개 ([I-286](DECISIONS.md#i-286)) |
+| 표지 없는 자리 | 표지나 그림이 없는 자리 가운데 로고 심벌은 placeholderSymbol 32pt. 시작 화면의 64pt 심벌과 스플래시 마스코트는 별개 ([I-286](DECISIONS.md#i-286)) |
 | 잔액 상자 | 마이 탭 내 이프 상자와 채팅 메뉴 잔액 카드는 공용 `ManyakCreditSummary`. 왼쪽 "내 이프"와 수치, 오른쪽 상자 안 캡슐 버튼(`ManyakInsetButton`), 안쪽 gutter. 접근성 글자 크기에서는 버튼을 아래 줄로. 바탕과 모서리는 쓰는 곳이 정함 ([I-287](DECISIONS.md#i-287)) |
 
 성공 상태에 새 초록을 만들지 않는다. 그림자로 층을 만들지 않고 표면 색과 경계선으로 구분한다. 하나 고르기의 판은 시스템 메뉴라 모양과 그림자를 시스템이 정한다([I-296](DECISIONS.md#i-296)).
