@@ -465,6 +465,7 @@ Redis`"]
 | 조건 | 요청 본문에 `appleAuthorizationCode`가 있고 Apple 서명 설정이 모두 있음<br>코드가 없거나 설정이 비면 호출하지 않고 WARN 로그 |
 | 클라이언트 비밀 | ES256 JWT<br>헤더 `kid`는 키 ID, 본문 `iss`는 팀 ID, `sub`는 client ID 목록의 첫 값, `aud`는 `https://appleid.apple.com`, `iat`는 현재, `exp`는 5분 뒤 |
 | 토큰 교환 | `POST https://appleid.apple.com/auth/token`<br>`grant_type=authorization_code`, `code`, `client_id`, `client_secret` |
+| 신원 대조 | 교환 응답 `id_token`의 `sub`가 탈퇴 직전 Apple 연동의 제공자 쪽 식별자와 같고 `aud`에 client ID가 있어야 함<br>다르거나 `id_token`이 없으면 철회하지 않음<br>응답은 Apple과 직접 맺은 TLS로 받으므로 서명은 다시 검증하지 않음 |
 | 철회 | `POST https://appleid.apple.com/auth/revoke`<br>교환으로 받은 갱신 토큰을 `token`, `token_type_hint=refresh_token`으로 보냄 |
 | 실패 | 교환이나 철회의 오류 응답, 시간 초과, 갱신 토큰 없는 응답은 WARN 로그만 남김<br>재시도하지 않고 탈퇴를 되돌리지 않음 |
 

@@ -1263,7 +1263,7 @@ Content-Type: application/json
 
 | 필드명 | 타입 | 필수 | 의미와 기본값 |
 |---|---|---|---|
-| `appleAuthorizationCode` | `string` | 선택 | 탈퇴 직전에 Apple 로그인으로 새로 받은 `authorizationCode`<br>Apple 연동 회원의 토큰 철회에 씀<br>철회 실패는 응답에 드러나지 않음 |
+| `appleAuthorizationCode` | `string` | 선택 | 탈퇴 직전에 Apple 로그인으로 새로 받은 `authorizationCode`<br>Apple 연동 회원의 토큰 철회에 씀<br>탈퇴하는 회원의 Apple 계정에서 받은 코드가 아니면 철회하지 않음<br>철회 실패는 응답에 드러나지 않음 |
 
 실패는 공통 실패뿐이다.
 
