@@ -160,6 +160,8 @@ country, region, city, language
 event_time, event_id
 ```
 
+iOS는 Amplitude에 IP와 위치 문맥을 보내지 않으므로 iOS 이벤트의 `country`, `region`, `city`는 비어 있다([iOS I-190](../platform/CLIENT/IOS/DECISIONS.md#i-190)).
+
 `device_id`도 커스텀 이벤트 프로퍼티로 보내지 않지만 생성 주체는 플랫폼별로 다르다. 웹은 Browser SDK 자동 값을 사용하고, Android는 앱 소유 UUID를 SDK `setDeviceId`로 **첫 이벤트 전에 주입**한다. iOS도 앱 소유 UUID를 첫 이벤트와 `setOnce` 사용자 속성 전에 SDK에 주입한다. 따라서 Android와 iOS 검수에서 “SDK 자동 생성”을 요구하면 안 된다.
 
 웹, Android 이벤트는 **SDK 자동 수집 값으로 구분한다.** `platform`, `os_name`이 플랫폼 구분 축이고(웹 Browser SDK는 `platform: Web`, Android SDK 1.30은 `platform: Android`로 각각 운영 프로젝트 적재를 확인, 2026-09-04, KNK-1178), `app_version`은 웹에서는 웹 앱 버전, Android에서는 앱 패키지 버전을 담는 것을 원칙으로 한다. iOS 이벤트도 SDK 자동 수집 값으로 구분하지만 Amplitude Swift SDK가 싣는 `platform`, `os_name`, `app_version` 값은 미확인이다([3-5 관측](../platform/CLIENT/IOS/3-EXECUTION.md#3-5-관측)). 이벤트 이름, 커스텀 프로퍼티는 플랫폼별로 새로 만들지 않고 공통 카탈로그(§4)를 재사용한다.

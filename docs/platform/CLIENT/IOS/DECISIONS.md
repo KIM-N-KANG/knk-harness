@@ -948,7 +948,7 @@
 | 날짜 | 2026-12-03 |
 | 상태 | Accepted |
 | 관계 | 없음 |
-| 승인 근거 | 2026-12-03 KNK-2167 무인 실행의 KNK-2313 구현에서 제안했다. 수출 규정 신고는 법적 신고라 출시 담당자가 첫 업로드 전에 확인한다. 2026-12-03 사용자가 Proposed 결정을 일괄 승인했다(KNK-2327) |
+| 승인 근거 | 2026-12-03 KNK-2167 무인 실행의 KNK-2313 구현에서 제안했다. 수출 규정 신고는 법적 신고라 출시 담당자가 첫 업로드 전에 확인한다. 2026-12-03 사용자가 Proposed 결정을 일괄 승인했다(KNK-2327). 2026-12-05 사용자가 출시 결정에서 면제 신고 유지를 확정했다(KNK-2350) |
 | 배경 | App Store Connect는 빌드를 올릴 때마다 암호화 사용 여부를 묻는다. 앱 코드는 HTTPS와 Keychain처럼 운영체제가 제공하는 암호화만 쓰고 CryptoKit, CommonCrypto나 직접 구현한 암호화를 부르지 않는다. 연결한 SDK(Firebase, Kakao, Nuke, AppAuth, GTMSessionFetcher)는 운영체제의 CommonCrypto와 CryptoKit를 해시, 인증과 통신 보호에 쓴다. 이 용도가 면제 범위인지는 확인할 일로 남는다. |
 | 채택 | 앱 `Info.plist`에 `ITSAppUsesNonExemptEncryption = false`를 둔다. |
 | 대안 | 업로드마다 App Store Connect에서 답함: 같은 답을 매번 사람이 넣어야 하고 빠지면 TestFlight 배포가 멈춘다 |
@@ -956,3 +956,22 @@
 | 영향 | 독자 알고리즘, 번들한 암호 라이브러리(OpenSSL 등), HTTPS와 인증을 넘는 데이터 암호화를 앱이나 SDK가 쓰게 되면 이 값과 수출 규정 답을 다시 판단한다. 첫 업로드에서 질문이 생략되는지 확인한다. |
 | 근거 | [KNK-2313](https://kimandkang.atlassian.net/browse/KNK-2313), manyak-ios #113의 `Config/Info.plist` |
 
+<br>
+
+<a id="i-190"></a>
+<a id="i-190-amplitude에-ip와-위치-문맥을-보내지-않음"></a>
+
+**I-190. Amplitude에 IP와 위치 문맥을 보내지 않음**
+
+| 항목 | 내용 |
+|---|---|
+| 날짜 | 2026-12-05 |
+| 상태 | Accepted |
+| 관계 | [I-028](#i-028)의 첫 제출 전 개인정보 라벨 점검에서 나온 답이다. [I-175](#i-175)가 정한 Amplitude 설정 값에 추적 설정을 더한다. 개인정보 매니페스트의 대략적 위치 선언(manyak-ios #114, KNK-2314)은 결정으로 기록되지 않았고 이 결정으로 뺀다 |
+| 승인 근거 | 2026-12-05 사용자가 iOS 1.0.0 출시 결정에서 "Amplitude 위치 수집을 끄고 라벨에서 뺌"으로 확정했다(KNK-2350) |
+| 배경 | Amplitude Swift SDK 1.20.1은 기본 설정에서 이벤트의 `ip`를 `$remote`로 보내고, Amplitude 서버는 업로드 요청의 IP로 도시, 국가, 지역, DMA를 추정한다. 그래서 KNK-2314는 개인정보 매니페스트에 대략적 위치(분석 목적, 사용자와 연결)를 선언했다. 제품 지표는 지역을 쓰지 않는다. |
+| 채택 | 앱 타깃이 SDK 설정의 `trackingOptions`로 IP 주소, 국가, 지역, 도시, DMA를 끈다. 끄는 항목은 `ManyakAnalytics`의 `AnalyticsConfiguration.amplitudeUntrackedContext` 한 곳에 두고 단위 테스트로 고정한다. 플랫폼, OS, 앱 버전, 언어 같은 나머지 기기 문맥은 그대로 보낸다. 앱 매니페스트에서 대략적 위치 선언을 빼고 App Store Connect 개인정보 라벨에서도 위치를 답하지 않는다. 모든 빌드 구성에 같게 적용한다. |
+| 대안 | 위치를 계속 보내고 라벨에 대략적 위치를 답함: 쓰지 않는 데이터를 수집하고 라벨 항목이 늘어난다<br>Amplitude 지원팀에 수집 뒤 IP 삭제를 요청: 위치 값은 채워져 라벨에서 뺄 수 없고 계정 작업이 필요하다 |
+| 이유 | SDK가 IP를 보내지 않으면 Amplitude 서버가 위치를 추정하지 못하고 위치 속성이 비어 있다(Amplitude 문서 "IP address, location, user agent, and device properties"). SDK는 IP를 끄면 기기 지역 설정 값을 `country`로 실으므로 국가도 함께 끈다. 지역, 도시, DMA는 1.20.1이 직접 싣지 않지만 SDK가 바뀌어도 위치가 다시 들어오지 않게 함께 끈다. |
+| 영향 | iOS 이벤트는 Amplitude의 `country`, `region`, `city`, DMA가 비어 있어 [분석 기준](../../../reference/ANALYTICS.md)의 SDK 자동 수집 위치 값으로 iOS를 나눠 볼 수 없다. 이벤트 단위로 `ip`나 위치 값을 직접 넣는 코드를 더하거나 SDK를 바꾸면 이 설정과 매니페스트, 라벨을 함께 다시 본다. Android와 웹은 이 결정의 범위가 아니다. |
+| 근거 | [KNK-2350](https://kimandkang.atlassian.net/browse/KNK-2350), Amplitude Swift SDK 1.20.1 `ContextPlugin.mergeContext`와 `TrackingOptions`, Amplitude HTTP V2 API 문서의 `ip` 설명, manyak-ios KNK-2350 PR의 `AmplitudeSDKClient`와 `AnalyticsTests` |
