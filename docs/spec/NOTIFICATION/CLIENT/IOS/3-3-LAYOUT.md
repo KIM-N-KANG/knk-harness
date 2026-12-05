@@ -9,7 +9,7 @@
 | 요소 | 표현 |
 |---|---|
 | 공지와 알림 제목 | 한 줄 말줄임. 안 읽음 점은 제목과 별도 요소로 제목 바로 뒤에 두어 말줄임에 잘리지 않음. 점만 있는 줄 없음. 접근성 글자 크기에서는 줄을 자르지 않고 제목 전체를 보이며 점은 제목 오른쪽, 첫 줄 글자 높이 가운데 ([공통 UI IOS I-039](../../../../ui/IOS/DECISIONS.md#i-039)). 공용 `ManyakUnreadTitle` |
-| 목록 안 읽음 점 | 제목 끝의 unreadDotInline 6pt backgroundDangerBold 원. 제목은 굵게 |
+| 목록 안 읽음 점 | 제목 끝의 unreadDotInline 6pt backgroundDangerBold 원. 제목 글자와 같은 비율로 커지고 기본 글자 크기에서는 6pt ([공통 UI IOS I-312](../../../../ui/IOS/DECISIONS.md#i-312)). 제목은 굵게 |
 | 헤더 종 | 홈, 채팅, 제작과 탐색 탭 루트의 내비게이션 바 오른쪽 아이콘 버튼. 탐색은 바로 왼쪽에 스토리 검색 버튼([STORY iOS 3-3-1](../../../STORY/CLIENT/IOS/3-3-LAYOUT.md#3-3-1-목록과-상세)). 안 읽음이면 아이콘 오른쪽 위에 unreadDot 8pt backgroundDangerBold 원 |
 | 알림함 헤더 | 하위 화면 헤더, 제목 알림. 오른쪽에 막대 글자 버튼 모두 읽음(안 읽은 알림이 없거나 처리 중이면 비활성)과 톱니 막대 버튼. 둘은 성격이 달라 바탕을 나눔 ([공통 UI IOS I-223](../../../../ui/IOS/DECISIONS.md#i-223)) |
 | 분류 탭 | 헤더 아래 상단 막대에 고정한 공용 세그먼트 컨트롤이고 목록은 그 뒤로 지나감. 목록이 막대 뒤에 있는 동안만 헤더와 탭을 시스템 hard 가장자리 효과로 받치고 아래 끝에 구분선을 두며, 분류마다 자기 목록의 스크롤 위치를 따름([공통 UI IOS I-284](../../../../ui/IOS/DECISIONS.md#i-284), [I-294](../../../../ui/IOS/DECISIONS.md#i-294), [I-301](../../../../ui/IOS/DECISIONS.md#i-301)). 안 읽음이 있는 분류는 칸 오른쪽 끝에 unreadDotInline 점, VoiceOver는 분류 이름 뒤에 "안 읽은 알림 있음" |
