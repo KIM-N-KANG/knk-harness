@@ -29,7 +29,7 @@
 |---|---|---|---|
 | `불필요` | 익명으로 처리 | 회원으로 처리<br>탈퇴 계정은 거절 | 익명으로 처리 |
 | `필수` | 거절 | 회원으로 처리 | 거절 |
-| `서명` | 토큰을 읽지 않음 | 토큰을 읽지 않음<br>웹훅 서명으로 인증 | 토큰을 읽지 않음 |
+| `서명` | 토큰을 읽지 않음 | 토큰을 읽지 않음<br>그로블 웹훅의 서명 또는 App Store 서버 알림의 서명으로 인증 | 토큰을 읽지 않음 |
 | `관리자` | 거절 | 거절 | 관리자 역할과 계정 상태를 다시 확인해 통과 |
 
 <br>
@@ -55,7 +55,7 @@
 |---|---|---|
 | 상품 목록, 정책값 조회, 체험 조회 | 처리 | 유효한 토큰은 401<br>만료되거나 위조된 토큰은 익명 처리 |
 | 잔액 조회, 이용내역 조회, 주문 조회 | 처리 | 401 |
-| 출석 보상, 충전 주문 생성 | 403 | 401 |
+| 출석 보상, 충전 주문 생성, Google Play 구매 적립, App Store 구매 적립 | 403 | 401 |
 
 <br>
 
@@ -483,6 +483,7 @@ Authorization: Bearer {accessToken}
 | `paymentUrl` | `string` | 상품의 그로블 결제창 주소에 `ref={orderId}`를 붙인 값 |
 
 - 주문은 대기 상태다. 결제 복귀 뒤 주문 조회로 완료를 확인하기 전에는 적립을 단정하지 않는다.
+- 앱의 인앱 결제는 주문을 먼저 만들지 않는다. 구매 적립 요청이 완료 주문을 만든다.
 
 <br>
 
@@ -556,7 +557,7 @@ Content-Type: application/json
 |---|---|---|
 | `orderId` | `string` | 주문 공개 식별자 |
 | `productId` | `string` | 상품 ID |
-| `status` | `string` | `PENDING`, `COMPLETED`, `REFUNDED` |
+| `status` | `string` | `PENDING`, `COMPLETED`, `REFUNDED`<br>Google Play와 App Store 주문은 `PENDING`이 없음 |
 | `totalCredits` | `integer` | 주문 생성 시점의 적립 총량 |
 | `createdAt` | `string` | |
 | `completedAt` | `string / null` | 완료 시각<br>적립 없이 환불 상태가 된 주문도 채움 |
@@ -697,7 +698,257 @@ Content-Type: application/json
 
 <br>
 
-### 4-2-11 이프 조정
+### 4-2-11 Google Play 구매 적립
+
+| 항목 | 값 |
+|---|---|
+| 요청 | `POST /users/me/credits/purchases/google-play` |
+| 인증 | 필수 |
+| 성공 | 200 |
+
+**1. 본문**
+
+| 필드명 | 타입 | 필수 | 의미와 기본값 |
+|---|---|---|---|
+| `productId` | `string` | 필수 | 상품 ID, 1~32자<br>Google Play 상품 ID와 같은 값 |
+| `purchaseToken` | `string` | 필수 | Google Play가 구매에 발급한 구매 토큰, 1~4,096자 |
+
+<br>
+
+**2. 응답**
+
+| 필드명 | 타입 | 의미 |
+|---|---|---|
+| `orderId` | `string` | 주문 공개 식별자 |
+| `balance` | `integer` | 응답 시점의 잔액<br>처음 적립한 요청은 적립 뒤 잔액 |
+
+- 앱은 결제를 시작할 때 구매의 난독화 계정 ID(`obfuscatedAccountId`)에 회원 공개 식별자 문자열(소문자 UUID)의 SHA-256 소문자 16진수 64자를 넣는다. 서버는 이 값이 요청 회원의 값과 다르거나 없는 구매를 거절한다.
+- 앱은 결제 완료 상태의 구매만 보낸다. 결제 대기 상태의 구매는 완료로 바뀐 뒤 보낸다.
+- 서버가 적립 뒤 구매를 소비 처리한다. 앱은 구매를 소비하거나 확인 처리하지 않는다.
+- 앱은 시작과 포그라운드 복귀 때 소비되지 않은 구매를 다시 조회해 같은 요청을 보낸다. 같은 토큰의 본인 재요청은 적립 없이 같은 `orderId`로 200이다.
+- 5xx와 응답 유실은 같은 본문으로 다시 보낸다. 400을 받은 구매는 같은 로그인 상태에서 다시 보내지 않고 앱을 다시 시작하거나 로그인 회원이 바뀌면 다시 보낸다. 다른 회원으로 로그인한 동안 400을 받은 구매가 원래 회원에게 적립되게 하기 위해서다.
+- 화면의 가격은 Google Play가 돌려준 상품 가격을 표시한다. 이프 수량은 상품 목록 조회의 같은 `productId`에서 읽는다.
+
+<br>
+
+**3. 실패 응답**
+
+| 상태 | `code` | 조건 |
+|---|---|---|
+| 400 | `BAD_REQUEST` | 필드 검증 실패, 설정에 없는 상품<br>Google Play가 모르는 토큰<br>결제 완료가 아닌 구매, 상품 불일치, 수량이 1이 아님<br>계정 식별값이 요청 회원과 다르거나 없음<br>프로모션, 리워드 구매와 허용하지 않는 환경의 테스트 구매<br>다른 회원이나 다른 상품의 주문에 이미 쓰인 토큰 |
+| 502 | `BAD_GATEWAY` | Google Play 조회 실패 |
+| 503 | `SERVICE_UNAVAILABLE` | Google Play 결제 미설정 |
+
+<details>
+<summary><b>요청, 응답 예시</b></summary>
+
+<br>
+
+1) Request
+
+```http
+POST /api/v1/users/me/credits/purchases/google-play
+Authorization: Bearer {accessToken}
+Content-Type: application/json
+
+{ "productId": "if_5000", "purchaseToken": "{purchaseToken}" }
+```
+
+2) 200 Response body
+
+```json
+{
+  "orderId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+  "balance": 6230
+}
+```
+
+3) 400 Response body
+
+```json
+{
+  "timestamp": "2026-12-02T01:23:45.678Z",
+  "status": 400,
+  "code": "BAD_REQUEST",
+  "message": "Google Play 구매 검증에 실패했습니다.",
+  "path": "/api/v1/users/me/credits/purchases/google-play",
+  "details": []
+}
+```
+
+</details>
+
+<br>
+
+### 4-2-12 App Store 구매 적립
+
+| 항목 | 값 |
+|---|---|
+| 요청 | `POST /users/me/credits/purchases/app-store` |
+| 인증 | 필수 |
+| 성공 | 200 |
+
+**1. 본문**
+
+| 필드명 | 타입 | 필수 | 의미와 기본값 |
+|---|---|---|---|
+| `signedTransaction` | `string` | 필수 | StoreKit이 돌려준 서명된 거래(JWS 문자열), 1~16,384자 |
+
+<br>
+
+**2. 응답**
+
+| 필드명 | 타입 | 의미 |
+|---|---|---|
+| `orderId` | `string` | 주문 공개 식별자 |
+| `balance` | `integer` | 응답 시점의 잔액<br>처음 적립한 요청은 적립 뒤 잔액 |
+
+서버가 서명된 거래에서 읽는 필드는 다음과 같다.
+
+| 거래 필드 | 조건 |
+|---|---|
+| `bundleId` | 설정한 앱의 번들 ID |
+| `productId` | 설정에 있는 상품 ID<br>적립할 상품을 정함 |
+| `type` | `Consumable` |
+| `quantity` | 1 |
+| `appAccountToken` | 요청 회원의 공개 식별자 |
+| `transactionId` | 주문의 제공자 참조 |
+| `revocationDate` | 없음 |
+| `environment` | `Production`<br>`Sandbox`는 개발 환경에서만 허용<br>대소문자를 구분하지 않고 비교 |
+
+- 앱은 결제를 시작할 때 거래의 `appAccountToken`에 회원 공개 식별자를 넣는다. 서버는 이 값이 요청 회원과 다르거나 없는 거래를 거절한다.
+- 앱은 200을 받은 뒤 거래를 종료한다. 종료하지 않은 거래는 앱 시작과 복귀 때 다시 받아 같은 요청을 보낸다. 같은 거래의 본인 재요청은 적립 없이 같은 `orderId`로 200이다.
+- App Store의 구매 알림이 먼저 적립한 거래와 환불된 거래의 주문도 본인의 것이면 같은 `orderId`로 200이다. 앱은 구분하지 않고 거래를 종료한다.
+- 400을 받은 거래는 종료하지 않는다. 5xx와 응답 유실은 같은 본문으로 다시 보낸다.
+- 화면의 가격은 App Store가 돌려준 상품 가격을 표시한다. 이프 수량은 상품 목록 조회의 같은 `productId`에서 읽는다.
+
+<br>
+
+**3. 실패 응답**
+
+| 상태 | `code` | 조건 |
+|---|---|---|
+| 400 | `BAD_REQUEST` | 필드 검증 실패<br>서명 검증 실패<br>거래 필드 표의 조건에 맞지 않는 거래<br>다른 회원의 주문에 이미 쓰인 거래 |
+| 503 | `SERVICE_UNAVAILABLE` | App Store 결제 미설정 |
+
+<details>
+<summary><b>요청, 응답 예시</b></summary>
+
+<br>
+
+1) Request
+
+```http
+POST /api/v1/users/me/credits/purchases/app-store
+Authorization: Bearer {accessToken}
+Content-Type: application/json
+
+{ "signedTransaction": "{header}.{payload}.{signature}" }
+```
+
+2) 200 Response body
+
+```json
+{
+  "orderId": "0b9f0a3e-58a1-4c0e-9d5c-7a1d2f6b8e41",
+  "balance": 11230
+}
+```
+
+3) 400 Response body
+
+```json
+{
+  "timestamp": "2026-12-02T01:23:45.678Z",
+  "status": 400,
+  "code": "BAD_REQUEST",
+  "message": "App Store 구매 검증에 실패했습니다.",
+  "path": "/api/v1/users/me/credits/purchases/app-store",
+  "details": []
+}
+```
+
+</details>
+
+<br>
+
+### 4-2-13 App Store 서버 알림 수신
+
+| 항목 | 값 |
+|---|---|
+| 요청 | `POST /webhooks/app-store` |
+| 인증 | 서명 |
+| 성공 | 200, 본문 없음 |
+
+**1. 본문**
+
+App Store Server Notifications V2 형식이다. 서버가 읽는 필드만 적는다.
+
+| 필드명 | 타입 | 필수 | 의미와 기본값 |
+|---|---|---|---|
+| `signedPayload` | `string` | 필수 | 서명된 알림(JWS 문자열) |
+
+| 서명된 알림의 필드 | 의미 |
+|---|---|
+| `notificationType` | `ONE_TIME_CHARGE`는 구매 적립, `REFUND`는 회수, `REFUND_REVERSED`는 회수분 재적립이며 주문이 없으면 구매 적립<br>그 외는 무시 |
+| `signedDate` | 알림의 서명 시각<br>환불 번복 알림의 기준 시각 |
+| `data.appAppleId` | 운영 환경의 알림에서 설정한 앱 Apple ID가 아니면 무시 |
+| `data.bundleId` | 설정한 앱의 번들 ID가 아니면 무시 |
+| `data.environment` | 운영(`production`)이 아니면 무시<br>`sandbox`는 개발 환경에서만 처리<br>대소문자를 구분하지 않고 비교 |
+| `data.signedTransactionInfo` | 서명된 거래<br>`transactionId`로 주문을 찾음<br>주문이 없는 거래는 `appAccountToken`으로 회원을 정함<br>환불 알림은 `revocationDate`가 기준 시각<br>주문이 이미 본 환불이나 환불 번복의 기준 시각 이하인 알림은 무시 |
+
+<br>
+
+**2. 응답**
+
+처리하거나 무시한 요청은 모두 200으로 응답한다. 응답 본문은 없다. App Store는 200~206이 아닌 응답을 받으면 운영 환경에서 알림을 다시 보낸다.
+
+<br>
+
+**3. 실패 응답**
+
+| 상태 | `code` | 조건 |
+|---|---|---|
+| 400 | `BAD_REQUEST` | 본문이 JSON 객체가 아니거나 `signedPayload`가 없음 |
+| 401 | `UNAUTHORIZED` | 알림 또는 알림에 든 거래의 서명 검증 실패 |
+| 503 | `SERVICE_UNAVAILABLE` | App Store 결제 미설정 |
+
+<details>
+<summary><b>요청, 응답 예시</b></summary>
+
+<br>
+
+1) Request
+
+```http
+POST /api/v1/webhooks/app-store
+Content-Type: application/json
+
+{ "signedPayload": "{header}.{payload}.{signature}" }
+```
+
+2) 200 Response
+
+본문 없음
+
+3) 401 Response body
+
+```json
+{
+  "timestamp": "2026-12-02T01:23:45.678Z",
+  "status": 401,
+  "code": "UNAUTHORIZED",
+  "message": "App Store 알림 검증 실패",
+  "path": "/api/v1/webhooks/app-store",
+  "details": []
+}
+```
+
+</details>
+
+<br>
+
+### 4-2-14 이프 조정
 
 | 항목 | 값 |
 |---|---|
@@ -800,7 +1051,7 @@ Content-Type: application/json
 
 <br>
 
-### 4-2-12 정책 오버라이드 조회
+### 4-2-15 정책 오버라이드 조회
 
 | 항목 | 값 |
 |---|---|
@@ -855,7 +1106,7 @@ Authorization: Bearer {adminToken}
 
 <br>
 
-### 4-2-13 정책 오버라이드 기록
+### 4-2-16 정책 오버라이드 기록
 
 | 항목 | 값 |
 |---|---|
@@ -915,7 +1166,7 @@ Content-Type: application/json
 
 <br>
 
-### 4-2-14 정책 오버라이드 삭제
+### 4-2-17 정책 오버라이드 삭제
 
 | 항목 | 값 |
 |---|---|
@@ -943,7 +1194,7 @@ Content-Type: application/json
 
 <br>
 
-### 4-2-15 다른 도메인과의 경계
+### 4-2-18 다른 도메인과의 경계
 
 | 도메인 | PAYMENT가 제공하는 것 | PAYMENT가 사용하는 것 |
 |---|---|---|
