@@ -12,7 +12,7 @@
 |---|---|---|
 | 서버 주소 | `https://dev-api.manyak.app/api/v1/`. 커밋하지 않는 xcconfig로 로컬 서버 덮어쓰기 가능 | `https://api.manyak.app/api/v1/` 고정 |
 | 웹 주소 | `https://manyak.app`. 커밋하지 않는 xcconfig로 덮어쓰기 가능 | `https://manyak.app` |
-| 평문 통신 | 로컬 주소에만 App Transport Security 예외 | 예외 없음 |
+| 평문 통신 | App Transport Security 예외 없음 ([I-191](DECISIONS.md#i-191)) | 예외 없음 |
 | 제공자와 분석 키 | Debug용 Google iOS 클라이언트 ID와 서버 클라이언트 ID, Kakao 네이티브 앱 키, Amplitude 키 | Release용 같은 네 값 |
 | Crashlytics | 수집 끔 | 수집 켬. 기기 빌드(Archive 포함)마다 빌드 단계가 dSYM 업로드. Firebase 설정 파일이 없으면 기기 빌드 실패 ([I-188](DECISIONS.md#i-188)) |
 | 포맷과 린트 | 빌드에서 swift-format 검사와 SwiftLint 실행. 위반 시 빌드 실패 | 같음 |
