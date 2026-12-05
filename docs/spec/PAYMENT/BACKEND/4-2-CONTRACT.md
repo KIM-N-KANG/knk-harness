@@ -647,7 +647,7 @@ Authorization: Bearer {accessToken}
 
 | 상태 | `code` | 조건 |
 |---|---|---|
-| 400 | `BAD_REQUEST` | 서명은 유효하나 본문이 JSON 객체가 아님 |
+| 400 | `BAD_REQUEST` | 본문이 64 KiB를 넘음(서명 검증 전에 판정)<br>서명은 유효하나 본문이 JSON 객체가 아님 |
 | 401 | `UNAUTHORIZED` | 타임스탬프 누락, 형식 오류, 허용 범위 밖<br>서명 불일치 |
 | 503 | `SERVICE_UNAVAILABLE` | 웹훅 시크릿 미설정 |
 
@@ -910,7 +910,7 @@ App Store Server Notifications V2 형식이다. 서버가 읽는 필드만 적�
 
 | 상태 | `code` | 조건 |
 |---|---|---|
-| 400 | `BAD_REQUEST` | 본문이 JSON 객체가 아니거나 `signedPayload`가 없거나 문자열이 아님 |
+| 400 | `BAD_REQUEST` | 본문이 64 KiB를 넘음<br>본문이 JSON 객체가 아니거나 `signedPayload`가 없거나 문자열이 아님 |
 | 401 | `UNAUTHORIZED` | 알림 또는 알림에 든 거래의 서명 검증 실패 |
 | 500 | `INTERNAL_SERVER_ERROR` | 검증 뒤 처리 중 서버 오류 |
 | 503 | `SERVICE_UNAVAILABLE` | App Store 결제 미설정 |
