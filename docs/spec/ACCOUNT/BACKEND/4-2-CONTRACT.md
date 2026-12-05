@@ -138,6 +138,7 @@
 | `provider` | 경로 | 필수 | `google`, `kakao`, `apple` |
 | `idToken` | `string` | 필수 | 제공자가 발급한 OIDC ID 토큰<br>Apple은 `identityToken` |
 | `nonce` | `string` | Apple만 필수 | 클라이언트가 만든 원문 `nonce`<br>Apple 요청에는 이 값의 SHA-256 소문자 16진 문자열을 넣음<br>다른 제공자는 무시 |
+| `authorizationCode` | `string` | 선택 | Apple 로그인 응답의 `authorizationCode`<br>탈퇴 때 철회할 갱신 토큰을 받는 데 씀<br>없거나 교환에 실패해도 로그인 결과는 같음<br>다른 제공자는 무시 |
 
 <br>
 
@@ -602,6 +603,7 @@ Content-Type: application/json
 | `provider` | 경로 | 필수 | 연동할 제공자 `google`, `kakao`, `apple`<br>대소문자는 구분하지 않음 |
 | `idToken` | `string` | 필수 | 연동할 제공자가 발급한 ID 토큰 |
 | `nonce` | `string` | Apple만 필수 | 소셜 인증의 `nonce`와 같은 규칙 |
+| `authorizationCode` | `string` | 선택 | 소셜 인증의 `authorizationCode`와 같은 규칙 |
 
 연동 후 상태는 세션 조회의 `linkedProviders`로 확인한다.
 
@@ -1259,11 +1261,11 @@ Content-Type: application/json
 
 **1. 본문**
 
-본문은 선택이다. 없으면 Apple 토큰을 철회하지 않는다.
+본문은 선택이다. Apple 연동 회원은 로그인 때 저장한 토큰으로 철회하고, 저장된 토큰이 없을 때만 이 코드를 쓴다.
 
 | 필드명 | 타입 | 필수 | 의미와 기본값 |
 |---|---|---|---|
-| `appleAuthorizationCode` | `string` | 선택 | 탈퇴 직전에 Apple 로그인으로 새로 받은 `authorizationCode`<br>Apple 연동 회원의 토큰 철회에 씀<br>탈퇴하는 회원의 Apple 계정에서 받은 코드가 아니면 철회하지 않음<br>철회 실패는 응답에 드러나지 않음 |
+| `appleAuthorizationCode` | `string` | 선택 | 탈퇴 직전에 Apple 로그인으로 새로 받은 `authorizationCode`<br>서버에 저장된 Apple 토큰이 없을 때 철회에 씀<br>탈퇴하는 회원의 Apple 계정에서 받은 코드가 아니면 철회하지 않음<br>철회 실패는 응답에 드러나지 않음 |
 
 실패는 공통 실패뿐이다.
 

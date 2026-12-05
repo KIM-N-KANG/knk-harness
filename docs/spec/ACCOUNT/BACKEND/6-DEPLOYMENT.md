@@ -17,9 +17,9 @@
 | PostgreSQL | 기동 시 마이그레이션 적용 | 회원, 소셜 연동, 동의, 페르소나 테이블 |
 | Redis | 운영 호스트의 Redis 컨테이너 | 세션, 동의 대기 코드, 링크 코드<br>체험 카운터는 PAYMENT 경유 |
 | Google, Kakao, Apple | 공개 키 집합 | 신원 증명 서명 검증 |
-| Apple 토큰 엔드포인트 | `/auth/token`, `/auth/revoke` | 탈퇴 때 Apple 토큰 철회 |
+| Apple 토큰 엔드포인트 | `/auth/token`, `/auth/revoke` | 로그인 뒤 갱신 토큰 저장, 탈퇴 때 철회 |
 | 프로필 프리셋 자산 | 서버 이미지에 포함된 정적 파일 | 가입 배정, 프리셋 목록, 무인증 제공 |
-| 호스트 비밀값 파일 | 운영 `/opt/manyak/secrets/server.env`, dev 홈서버 비밀값 파일 | 대칭키, 제공자 client ID, Apple 서명 키, 디바이스 pepper |
+| 호스트 비밀값 파일 | 운영 `/opt/manyak/secrets/server.env`, dev 홈서버 비밀값 파일 | 대칭키, 제공자 client ID, Apple 서명 키와 토큰 암호화 키, 디바이스 pepper |
 | 관측 서버 | 트레이스 수신 | 트레이스 전송 |
 
 <br>
@@ -29,7 +29,7 @@
 | 대칭키 | 비어 있거나 32바이트 미만이면 기동 실패 |
 | 제공자 client ID | 비어 있으면 그 제공자의 로그인, 재인증, 연동이 전부 거절<br>기동은 정상 |
 | Google, Kakao, Apple 공개 키 | 조회 실패는 로그인 실패로 응답<br>분석 이벤트는 `network` |
-| Apple 서명 키 | 팀 ID, 키 ID, 개인 키 중 하나라도 비면 탈퇴 때 철회를 건너뛰고 WARN 로그<br>개인 키가 있는데 형식이 틀리면 기동 실패<br>팀 ID와 키 ID가 틀린 것은 기동 때 알 수 없어 철회 때 `exchange_failed`로 기록<br>로그인은 영향 없음 |
+| Apple 서명 키 | 팀 ID, 키 ID, 개인 키 중 하나라도 비면 로그인 뒤 토큰 저장과 탈퇴 때 철회를 건너뛰고 WARN 로그<br>개인 키가 있는데 형식이 틀리면 기동 실패<br>팀 ID와 키 ID가 틀린 것은 기동 때 알 수 없어 철회 때 `exchange_failed`로 기록<br>로그인은 영향 없음 |
 | PostgreSQL | 연결할 수 없으면 기동 실패 |
 | Redis | 필요한 시점에 연결하므로 서버는 기동<br>토큰 저장소 장애는 로그인, 회전, 로그아웃, 탈퇴가 서버 오류<br>체험 스냅샷은 폴백하고 로그인 계속 |
 | 프리셋 자산 | 파일이 없는 명사는 기동 시 경고를 기록하고 이미지 없이 배정 |
@@ -67,6 +67,7 @@
 | `MANYAK_APPLE_CLIENT_IDS` | 빈 값 | dev 비밀값과 운영 호스트 비밀값 파일 | 콤마 구분, 지금은 앱 번들 ID `app.manyak` 하나<br>첫 값을 토큰 교환과 철회의 client ID로 씀 |
 | `MANYAK_APPLE_TEAM_ID` | 빈 값 | dev 비밀값과 운영 호스트 비밀값 파일 | Apple 개발자 팀 ID |
 | `MANYAK_APPLE_KEY_ID` | 빈 값 | dev 비밀값과 운영 호스트 비밀값 파일 | Sign in with Apple 키 ID |
+| `MANYAK_APPLE_TOKEN_ENCRYPTION_KEY` | 빈 값 | dev 비밀값과 운영 호스트 비밀값 파일 | base64로 쓴 32바이트 키<br>비면 갱신 토큰을 저장하지 않고 탈퇴 때는 요청의 코드로만 철회<br>형식이 틀리면 기동 실패<br>바꾸면 기존 암호문을 읽지 못해 탈퇴 때 코드 경로로 넘어감 |
 | `MANYAK_APPLE_PRIVATE_KEY` | 빈 값 | dev 비밀값과 운영 호스트 비밀값 파일 | `.p8` 내용<br>머리줄과 꼬리줄, 줄바꿈, `\n` 표기는 있어도 없어도 됨 |
 | `MANYAK_AUTH_CONSENT_TOKEN_TTL` | `PT10M` | 주입 없음 | |
 | `MANYAK_AUTH_CONSENT_GATE_ENABLED` | `false` | 주입 없음 | 미동의 회원 서버 게이트 |

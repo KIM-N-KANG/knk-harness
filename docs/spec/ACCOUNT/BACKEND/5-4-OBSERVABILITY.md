@@ -159,7 +159,8 @@ ACCOUNT 전용 지표는 없다. 요청률, 오류율, 응답 시간은 공통 H
 |---|---|
 | 분석 이벤트 전송 실패 | 비동기 호출 후 WARN으로만 기록하고 재시도 없음 |
 | 로그인 실패 이벤트 | 회원 식별자를 포함하지 않고 게스트 식별 방식으로 발행<br>로그인 경로가 없는 제공자는 발행하지 않음 |
-| Apple 토큰 철회 | 결과를 `event_name` `apple_token_revocation` 로그 한 줄로 남김<br>`result`는 철회 성공 `revoked`(INFO), 코드 없음 `code_missing`, 설정 없음 `config_missing`, 교환 실패 `exchange_failed`, 신원 불일치 `subject_mismatch`, 철회 실패 `revoke_failed`, 대기열 초과 `queue_full`(WARN)<br>빈 코드는 코드 없음으로 기록<br>회원 공개 식별자와 결과, Apple 오류 응답의 `error` 값만 기록<br>Sentry와 분석 이벤트로 보내지 않음 |
+| Apple 토큰 저장 | 결과를 `event_name` `apple_token_exchange` 로그 한 줄로 남김<br>`result`는 저장 `stored`(INFO), 설정 없음 `config_missing`, 교환 실패 `exchange_failed`, 신원 불일치 `subject_mismatch`, 연동이 끊겨 바로 철회 `unlinked`, 대기열 초과 `queue_full`(WARN)<br>코드가 없거나 이미 저장된 토큰이 있으면 로그 없음<br>회원 공개 식별자와 결과, Apple 오류 응답의 `error` 값만 기록 |
+| Apple 토큰 철회 | 결과를 `event_name` `apple_token_revocation` 로그 한 줄로 남김<br>`source`는 저장된 토큰 `stored`, 탈퇴 요청 코드 `code`<br>`result`는 철회 성공 `revoked`(INFO), 코드 없음 `code_missing`, 설정 없음 `config_missing`, 교환 실패 `exchange_failed`, 신원 불일치 `subject_mismatch`, 철회 실패 `revoke_failed`, 대기열 초과 `queue_full`(WARN)<br>저장된 토큰과 코드가 모두 없으면 코드 없음, 빈 코드는 코드 없음으로 기록<br>회원 공개 식별자와 결과, Apple 오류 응답의 `error` 값만 기록<br>Sentry와 분석 이벤트로 보내지 않음 |
 | 이관 성공 이벤트 | 커밋 후 발행<br>롤백되면 발행하지 않음 |
 | 회원 식별 실패 | 회원 이벤트의 공개 식별자를 찾지 못하면 WARN으로 기록하고 발행 생략<br>게스트 이벤트로 바꿔 발행하지 않음 |
 | Sentry 캡처 실패 | SDK 내부에서 처리<br>DSN 없는 환경은 no-op |
