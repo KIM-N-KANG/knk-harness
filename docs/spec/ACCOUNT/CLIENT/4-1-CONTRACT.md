@@ -38,7 +38,7 @@
 | 응답 | 클라이언트 반영 |
 |---|---|
 | `COMPLETED`, 가입 완료 토큰 | 플랫폼 세션 확정 후 필수 동의 확인 |
-| `CONSENT_REQUIRED` | `needsConsent: true`인 항목과 `requiredVersion`으로 시트 구성. 이미 동의한 항목은 제출에서 제외 |
+| `CONSENT_REQUIRED` | `needsConsent: true`인 항목과 `requiredVersion`으로 시트 구성. 이미 동의한 항목은 제출에서 제외. `isNewUser: false`이면 기존 회원 재동의 시트, `true`이거나 없으면 신규 가입 시트 |
 | 회원 동의 기록 | 필수 항목의 `needsConsent`가 모두 `false`일 때만 완료 |
 | 가입 완료의 401 `CONSENT_TOKEN_INVALID`, 400 `CONSENT_VERSION_MISMATCH` 또는 `CONSENT_REQUIRED_MISSING` | 가입 대기 종료와 재로그인 안내 |
 | 회원 기록의 `CONSENT_VERSION_MISMATCH` | 최신 상태 재조회와 체크 초기화. 자동 제출 없음 |
