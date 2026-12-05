@@ -25,31 +25,3 @@ flowchart TD
 | 저장 실패 | 재시도 또는 닫기 | 시트와 편집 화면 유지 |
 
 출석 성공과 중복 지급, 오류는 공통 흐름으로 표시한다. ([공통 3-2-1](../3-2-INTERACTION-FLOWS.md#3-2-1-출석과-내역), [2-2-2](2-2-REQUIREMENTS.md#2-2-2-부족-안내와-수명))
-
-<br>
-
-### 3-2-2 구매
-
-```mermaid
-flowchart TD
-    Pick["상품 선택"] --> Billing{"Google Play 결제 결과"}
-    Billing -->|취소| Idle["잠금 해제"]
-    Billing -->|실패| Fail["실패 안내"]
-    Billing -->|대기| Pending["대기 안내"]
-    Pending -->|나중에 완료| Send
-    Billing -->|완료| Send["서버에 구매 적립 요청"]
-    Send -->|200| Done["적립 총량 안내와 잔액 재조회"]
-    Send -->|5xx 또는 응답 유실| Send
-    Send -->|400| Reject["확인 불가 안내"]
-    Resume["앱 시작, 포그라운드 복귀, 회원 변경"] --> Unconsumed{"소비되지 않은 결제 완료 구매"}
-    Unconsumed -->|있음| Send
-```
-
-| 시작 | 조작 | 결과 |
-|---|---|---|
-| 구매 탭 | 상품 선택 | Google Play 결제 화면. 처리 중 다른 가격 버튼 잠금 |
-| 결제 화면 | 결제 완료 | 확인 중 표시 후 서버 적립 결과 안내 |
-| 결제 화면 | 닫기 | 구매 탭 그대로 |
-| 상품 영역 오류 | 재시도 | 서버 목록과 Google Play 상품 다시 조회 |
-
-결과 조건은 요구사항을 따른다. ([2-2-3](2-2-REQUIREMENTS.md#2-2-3-구매와-적립))

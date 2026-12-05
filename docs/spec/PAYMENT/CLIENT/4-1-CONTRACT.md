@@ -12,7 +12,6 @@
 | 출석 | [출석 보상](../BACKEND/4-2-CONTRACT.md#4-2-6-출석-보상) | 지급과 이미 출석한 결과 구분, 회원 정보 재조회 |
 | 내역 | [이용내역 조회](../BACKEND/4-2-CONTRACT.md#4-2-7-이용내역-조회) | 서버 순서와 커서 유지, 사유 라벨과 날짜 변환 |
 | 웹 상품과 주문 | [상품 목록](../BACKEND/4-2-CONTRACT.md#4-2-2-상품-목록-조회), [주문 생성](../BACKEND/4-2-CONTRACT.md#4-2-8-웹-충전-주문-생성), [주문 조회](../BACKEND/4-2-CONTRACT.md#4-2-9-주문-조회) | 웹 가격, 결제 이동과 적립 확인 |
-| Android 상품과 구매 | [상품 목록](../BACKEND/4-2-CONTRACT.md#4-2-2-상품-목록-조회), [Google Play 구매 적립](../BACKEND/4-2-CONTRACT.md#4-2-11-google-play-구매-적립) | 이프 수량과 Google Play 가격 결합, 구매 증빙 전송과 재전송 |
 | 채팅 가격 | [CHAT 모델 목록](../../CHAT/BACKEND/4-2-CONTRACT.md#4-2-14-모델-목록) | CHAT의 모델별 적용가 사용 |
 
 <br>
