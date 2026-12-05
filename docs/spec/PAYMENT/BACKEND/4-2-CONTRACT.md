@@ -910,7 +910,7 @@ App Store Server Notifications V2 형식이다. 서버가 읽는 필드만 적�
 
 | 상태 | `code` | 조건 |
 |---|---|---|
-| 400 | `BAD_REQUEST` | 본문이 JSON 객체가 아니거나 `signedPayload`가 없음 |
+| 400 | `BAD_REQUEST` | 본문이 JSON 객체가 아니거나 `signedPayload`가 없거나 문자열이 아님 |
 | 401 | `UNAUTHORIZED` | 알림 또는 알림에 든 거래의 서명 검증 실패 |
 | 500 | `INTERNAL_SERVER_ERROR` | 검증 뒤 처리 중 서버 오류 |
 | 503 | `SERVICE_UNAVAILABLE` | App Store 결제 미설정 |

@@ -133,7 +133,7 @@ Fluent Bit`"]
 | `manyak.payment.googleplay.purchase` | Counter<br>`result` = `completed`, `duplicate`, `rejected`, `error` | Google Play 구매 적립 결과<br>`duplicate`는 같은 토큰의 재요청, `rejected`는 4xx 거절, `error`는 조회 실패와 미설정 |
 | `manyak.payment.googleplay.voided` | Counter<br>`result` = `reversed`, `skipped` | 무효 구매 대사가 읽은 무효 구매의 처리 결과<br>`skipped`는 주문이 없거나 완료 상태가 아님 |
 | `manyak.payment.appstore.purchase` | Counter<br>`result` = `completed`, `duplicate`, `rejected`, `error` | App Store 구매 적립 결과<br>값의 의미는 Google Play와 같고 `error`는 미설정 |
-| `manyak.payment.appstore.notification` | Counter<br>`result` = `completed`, `duplicate`, `refunded`, `marked`, `reinstated`, `consumption_request`, `ignored`, `invalid` | 서버 알림 처리 결과<br>`completed`는 구매 알림과 주문 없는 환불 번복의 적립, `duplicate`는 이미 주문이 있는 구매 알림, `marked`는 주문 없는 환불의 환불 주문 생성, `reinstated`는 환불 번복의 재적립, `consumption_request`는 소비 정보 요청의 기록, `invalid`는 검증 실패 |
+| `manyak.payment.appstore.notification` | Counter<br>`result` = `completed`, `duplicate`, `refunded`, `marked`, `reinstated`, `consumption_request`, `ignored`, `invalid` | 서버 알림 처리 결과<br>`completed`는 구매 알림과 주문 없는 환불 번복의 적립, `duplicate`는 이미 주문이 있는 구매 알림, `marked`는 주문 없는 환불의 환불 주문 생성, `reinstated`는 환불 번복의 재적립, `consumption_request`는 소비 정보 요청의 기록, `invalid`는 검증 실패<br>미설정 503은 세지 않고 Sentry로 드러남 |
 | `manyak.payment.googleplay.consume` | Counter<br>`result` = `consumed`, `cleared`, `failed` | 구매 소비 요청 결과<br>`cleared`는 소비 재시도가 이미 소비됐거나 결제 완료가 아닌 구매의 토큰만 지움 |
 | `http.server.requests` | Timer<br>`uri`, `method`, `status`, `outcome` | 이프 경로의 요청률, 오류율, 응답 시간 |
 
