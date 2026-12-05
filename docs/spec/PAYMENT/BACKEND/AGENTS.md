@@ -63,7 +63,8 @@ PAYMENT 도메인 백엔드 명세를 읽고 수정할 때 필요한 문서와 �
 | API 계층과 관리자 API 계층 | [credit/controller/](../../../../../manyak-server/src/main/kotlin/com/knk/manyak/credit/controller/) | 4-2-2~4-2-17 |
 | 지갑, 정책, 출석, 체험, 이용내역, 관리자 지급과 정책 관리 | [credit/service/](../../../../../manyak-server/src/main/kotlin/com/knk/manyak/credit/service/) | 4-1-2~4-1-11, 4-1-16, 4-1-17, 5-2 |
 | 주문, 그로블 | [credit/service/](../../../../../manyak-server/src/main/kotlin/com/knk/manyak/credit/service/) | 4-1-12~4-1-14, 5-1-4 |
-| Google Play와 App Store 인앱 결제 | 서버 `dev`에 구현 없음 | 4-1-18~4-1-21, 4-2-11~4-2-13, 5-1-4 |
+| Google Play 인앱 결제 | [credit/google/](../../../../../manyak-server/src/main/kotlin/com/knk/manyak/credit/google/), [credit/service/](../../../../../manyak-server/src/main/kotlin/com/knk/manyak/credit/service/)의 `GooglePlay*` | 4-1-18, 4-1-21, 4-2-11, 5-1-4 |
+| App Store 인앱 결제 | 서버 `dev`에 구현 없음 | 4-1-19, 4-1-20, 4-2-12, 4-2-13, 5-1-4 |
 | 배치 | [credit/scheduler/](../../../../../manyak-server/src/main/kotlin/com/knk/manyak/credit/scheduler/) | 4-1-7, 4-1-15, 4-1-21, 5-2-5 |
 | 설정과 상품 | [credit/config/](../../../../../manyak-server/src/main/kotlin/com/knk/manyak/credit/config/), [application.yml](../../../../../manyak-server/src/main/resources/application.yml) | 2-4, 6-3 |
 | 모델 | [credit/entity/](../../../../../manyak-server/src/main/kotlin/com/knk/manyak/credit/entity/)<br>enum과 다른 도메인이 쓰는 조회 결과 타입은 [credit/dto/](../../../../../manyak-server/src/main/kotlin/com/knk/manyak/credit/dto/) (`CreditOrderStatus`, `CreditOrderProvider`, `CreditReason`, `CreditExpiryTarget`) | 3-2 DB 스키마, 3-1-7 도메인 모델 |

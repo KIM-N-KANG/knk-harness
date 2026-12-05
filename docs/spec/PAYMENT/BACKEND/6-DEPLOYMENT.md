@@ -75,7 +75,7 @@
 | `MANYAK_APP_STORE_BUNDLE_ID` | 빈 값 | dev 설정과 운영 `services/server.env` | 비어 있으면 App Store 결제 비활성 |
 | `MANYAK_APP_STORE_APP_APPLE_ID` | 빈 값 | 운영 `services/server.env` | App Store Connect의 앱 Apple ID<br>운영 환경의 서버 알림 검증에 사용 |
 
-상품 6종의 수량, 웹 가격, 앱 가격, 결제창 주소는 설정 파일의 고정값이다. 해당 환경 변수는 없다. 테스트 구매 허용과 무효 구매 대사의 주기, 조회 구간도 설정 파일의 고정값이다. 테스트 구매는 `dev` 프로파일만 허용한다.
+상품 6종의 수량, 웹 가격, 앱 가격, 결제창 주소는 설정 파일의 고정값이다. 해당 환경 변수는 없다. 테스트 구매 허용과 무효 구매 대사의 주기, 조회 구간도 설정 파일의 고정값이다. 무효 구매 대사의 실행 여부와 첫 실행 지연은 선차감 대사의 `MANYAK_CREDIT_RECONCILIATION_ENABLED`, `MANYAK_CREDIT_RECONCILIATION_INITIAL_DELAY_MS`를 함께 쓴다. 테스트 구매는 `dev` 프로파일만 허용한다.
 
 <br>
 
