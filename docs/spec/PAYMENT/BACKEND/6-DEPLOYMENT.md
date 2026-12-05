@@ -141,7 +141,7 @@
 | 결제 제공자 추가 | 주문의 제공자 CHECK 제약을 넓히고 앱 주문의 제공자 참조 NOT NULL CHECK와 주문의 소비 대기 토큰, 환불 기준 시각 컬럼을 더하는 마이그레이션을 구매 적립 코드와 같은 릴리스에 포함<br>구매 적립 엔드포인트가 운영에 나간 뒤 인앱 결제가 든 앱을 출시 | 수동 검토<br>제약은 실제 PostgreSQL에서 DB 문서 생성 스크립트로 검증 |
 | 스토어 상품 | Play Console과 App Store Connect의 상품 ID 6종이 설정의 상품 ID와 같고 소모성이며 가격이 설정의 앱 가격과 같음<br>Play Console은 한 번에 여러 개 구매를 허용하지 않음<br>Play Console의 일회성 제품은 결제 권한이 든 빌드를 테스트 트랙에 올린 뒤 등록 | 수동 검토<br>서버는 스토어의 가격을 확인하지 않음 |
 | Google Play 서비스 계정 | Play Console 개발자 계정의 사용자로 초대돼 있고 Google 문서가 결제 API에 요구하는 두 권한(View financial data, orders, and cancellation survey responses와 Manage orders and subscriptions)이 있음 | 수동 검토<br>배포 뒤 dev에서 라이선스 테스트 구매 1건으로 확인 |
-| App Store 서버 알림 | App Store Connect에 운영과 Sandbox URL을 각각 버전 2로 등록<br>수신 주소는 TLS 1.2 이상 | 수동 검토<br>배포 뒤 서버 알림 지표의 `invalid`가 늘지 않는지 확인<br>Sandbox 구매에서 구매 알림 지표의 `completed`나 `duplicate`가 느는지 확인 |
+| App Store 서버 알림 | App Store Connect에 운영과 Sandbox URL을 각각 버전 2로 등록<br>수신 주소는 TLS 1.2 이상<br>Sandbox 결제는 유료 앱 계약과 은행, 세금 정보가 모두 활성인 뒤에 됨(Apple TN3186) | 수동 검토<br>배포 뒤 서버 알림 지표의 `invalid`가 늘지 않는지 확인<br>Sandbox 구매에서 구매 알림 지표의 `completed`나 `duplicate`가 느는지 확인 |
 | 약관과 처리방침 | 이용약관 제8조의2의 구매 채널과 앱 구매분의 가격, 환불 절차, 처리방침의 결제 플랫폼 항목을 개정<br>개정은 적용일 30일 전에 공지하고 회원에게 서비스 화면으로 알림<br>인앱 결제가 든 앱은 적용일 이후 출시 | 수동 검토 |
 | 채팅 턴 대사의 행 단위 전환 | CHAT의 차감 연결 컬럼 마이그레이션과 행 단위 대사 코드를 같은 릴리스에 포함<br>새 코드의 채팅 턴 차감은 참조 종류 `CHAT_TURN`으로 기록하고 참조 종류 `CHAT`인 차감(배포 전, 혼재 배포 중 구버전, 롤백 이미지)은 그룹 규칙으로 계속 처리하므로 시각 설정이나 전환 장치 없음 | 수동 검토<br>`ref_type`은 제약 없는 문자열 컬럼이라 구버전 이미지가 새 값을 읽어도 오류 없음 |
 | 원장 부분 인덱스 생성 | `credit_transactions`의 행 수를 확인하고 마이그레이션 트랜잭션 안의 일반 `CREATE INDEX`로 적용<br>현재 운영 규모에서는 잠금 시간이 짧음 | 수동 검토<br>행 수가 수백만을 넘으면 `lock_timeout`을 두고 배포 시간대 조정 |
