@@ -975,3 +975,23 @@
 | 이유 | SDK가 IP를 보내지 않으면 Amplitude 서버가 위치를 추정하지 못하고 위치 속성이 비어 있다(Amplitude 문서 "IP address, location, user agent, and device properties"). SDK는 IP를 끄면 기기 지역 설정 값을 `country`로 실으므로 국가도 함께 끈다. 지역, 도시, DMA는 1.20.1이 직접 싣지 않지만 SDK가 바뀌어도 위치가 다시 들어오지 않게 함께 끈다. |
 | 영향 | Amplitude SDK 번들의 매니페스트는 설정과 관계없이 대략적 위치(분석)를 선언하므로 Xcode 개인정보 보고서에는 계속 나온다. 라벨은 이 설정을 반영해 답하고 보고서와 다른 이유를 이 결정으로 둔다. Google 로그인 SDK도 매니페스트에 대략적 위치(앱 기능)를 선언하고 Google 문서는 부정 사용 방지를 위해 IP로 대략적 위치를 추정할 수 있다고 적는다. 이 수집은 이 결정의 범위 밖이며 라벨에서 답할지는 첫 제출 전 점검([I-028](#i-028))에서 정한다. iOS 이벤트는 Amplitude의 `country`, `region`, `city`, DMA가 비어 있어 [분석 기준](../../../reference/ANALYTICS.md)의 SDK 자동 수집 위치 값으로 iOS를 나눠 볼 수 없다. 이벤트 단위로 `ip`나 위치 값을 직접 넣는 코드를 더하거나 SDK를 바꾸면 이 설정과 매니페스트, 라벨을 함께 다시 본다. Android와 웹은 이 결정의 범위가 아니다. |
 | 근거 | [KNK-2350](https://kimandkang.atlassian.net/browse/KNK-2350), Amplitude Swift SDK 1.20.1 `ContextPlugin.mergeContext`와 `TrackingOptions`, Amplitude HTTP V2 API 문서의 `ip` 설명, manyak-ios KNK-2350 PR의 `AmplitudeSDKClient`와 `AnalyticsTests` |
+
+<br>
+
+<a id="i-191"></a>
+<a id="i-191-debug에도-app-transport-security-예외를-두지-않음"></a>
+
+**I-191. Debug에도 App Transport Security 예외를 두지 않음**
+
+| 항목 | 내용 |
+|---|---|
+| 날짜 | 2026-12-05 |
+| 상태 | Accepted |
+| 관계 | [5-1 빌드와 환경](5-DEPLOYMENT.md#5-1-빌드와-환경)의 Debug 평문 통신 칸을 구현에 맞춘다. Release에 예외가 없는 것은 그대로다 |
+| 승인 근거 | 2026-12-05 사용자가 출시 판단 항목을 일괄 승인하며 출시 점검 U10을 "명세를 고친다"로 확정했다(KNK-2359) |
+| 배경 | 5-1은 Debug에 로컬 주소만 App Transport Security(앱이 암호화하지 않은 연결을 막는 iOS 기본 보안 설정) 예외가 있다고 적었다. 앱 `Config/Info.plist`와 빌드 설정에는 `NSAppTransportSecurity`가 없다(manyak-ios dev 1aace1f). Debug 기본 서버는 `https://dev-api.manyak.app/api/v1/`이다. |
+| 채택 | Debug와 Release 모두 App Transport Security 예외를 두지 않는다. 명세를 지금 구현에 맞춘다. |
+| 대안 | Debug에만 `NSAllowsLocalNetworking` 추가: 쓰는 사람이 없는 예외가 Debug 빌드 설정에 남고 Release와 `Info.plist`가 갈라진다 |
+| 이유 | 출시를 막지 않고, 필요 없는 보안 예외를 두지 않는다. |
+| 영향 | 로컬 서버를 평문 주소로 붙여 연결이 막히면 그때 Debug 구성에만 예외를 넣는 새 결정으로 바꾼다. 앱 `Config/Local.example.xcconfig`의 "로컬 주소의 평문 통신 예외는 네트워크 계층을 구현할 때 Info.plist에 추가합니다" 주석은 이 결정과 다르다 |
+| 근거 | [KNK-2359](https://kimandkang.atlassian.net/browse/KNK-2359), 출시 점검 U10 |
