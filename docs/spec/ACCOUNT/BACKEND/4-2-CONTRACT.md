@@ -17,7 +17,7 @@
 | 시각 | ISO 8601 UTC 문자열 |
 | 문자 수 | UTF-16 코드 유닛 기준 |
 | 식별자 | 회원, 페르소나, 스토리, 채팅은 UUID 공개 식별자 |
-| 제공자 | 경로값과 응답은 소문자 `google`, `kakao`<br>재인증 요청 본문만 대문자 enum |
+| 제공자 | 경로값과 응답은 소문자 `google`, `kakao`, `apple`<br>재인증 요청 본문만 대문자 enum |
 | 예시 값 | 모든 예시는 구조를 설명하기 위한 가상 값 |
 | 로그인 본문의 `handoffCode` | 소셜 인증과 호환 로그인 본문에 들어와도 무시<br>검증하지 않고 거절하지 않음 |
 
@@ -112,7 +112,7 @@
 | `status` | `string` | `ACTIVE`, `SUSPENDED` |
 | `creditBalance` | `integer` | 이프 잔액, 지갑이 없으면 0 |
 | `attendedToday` | `boolean` | KST 자정 기준 당일 출석 보상 적립 여부 |
-| `linkedProviders` | `string[]` | 연동된 제공자, `google`, `kakao` 순 |
+| `linkedProviders` | `string[]` | 연동된 제공자, `google`, `kakao`, `apple` 순 |
 
 소셜 인증 대기 응답, 회원 동의, 게스트 동의는 같은 동의 상태 구조를 쓴다.
 
@@ -135,8 +135,10 @@
 
 | 필드명 | 타입 | 필수 | 의미와 기본값 |
 |---|---|---|---|
-| `provider` | 경로 | 필수 | `google`, `kakao` |
-| `idToken` | `string` | 필수 | 제공자가 발급한 OIDC ID 토큰 |
+| `provider` | 경로 | 필수 | `google`, `kakao`, `apple` |
+| `idToken` | `string` | 필수 | 제공자가 발급한 OIDC ID 토큰<br>Apple은 `identityToken` |
+| `nonce` | `string` | Apple만 필수 | 클라이언트가 만든 원문 `nonce`<br>Apple 요청에는 이 값의 SHA-256 소문자 16진 문자열을 넣음<br>다른 제공자는 무시 |
+| `authorizationCode` | `string` | 선택 | Apple 로그인 응답의 `authorizationCode`<br>탈퇴 때 철회할 갱신 토큰을 받는 데 씀<br>없거나 교환에 실패해도 로그인 결과는 같음<br>다른 제공자는 무시 |
 
 <br>
 
@@ -159,8 +161,8 @@
 
 | 상태 | `code` | 조건 |
 |---|---|---|
-| 400 | `BAD_REQUEST` | 지원하지 않는 제공자, `idToken` 누락, 본문 파싱 실패 |
-| 401 | `UNAUTHORIZED` | ID 토큰 검증 실패<br>서명, 만료, 발급자, 대상, 공개 키 조회 실패를 구분하지 않음 |
+| 400 | `BAD_REQUEST` | 지원하지 않는 제공자, `idToken` 누락, Apple의 `nonce` 누락, 본문 파싱 실패 |
+| 401 | `UNAUTHORIZED` | ID 토큰 검증 실패<br>서명, 만료, 발급자, 대상, `nonce`, 공개 키 조회 실패를 구분하지 않음 |
 | 500 | `INTERNAL_SERVER_ERROR` | 계정 저장 중 DB 오류<br>원인을 포함하지 않는 고정 문구 |
 
 <details>
@@ -320,7 +322,7 @@ X-Manyak-Consent-Token: <opaque-code>
 
 | 필드명 | 타입 | 필수 | 의미와 기본값 |
 |---|---|---|---|
-| `provider` | 경로 | 필수 | `google`, `kakao` |
+| `provider` | 경로 | 필수 | `google`, `kakao`<br>`apple`은 400 |
 | `idToken` | `string` | 필수 | 제공자가 발급한 OIDC ID 토큰 |
 
 <br>
@@ -533,8 +535,9 @@ Content-Type: application/json
 
 | 필드명 | 타입 | 필수 | 의미와 기본값 |
 |---|---|---|---|
-| `provider` | `string` | 필수 | `GOOGLE`, `KAKAO`<br>요청자에게 이미 연동된 제공자 |
+| `provider` | `string` | 필수 | `GOOGLE`, `KAKAO`, `APPLE`<br>요청자에게 이미 연동된 제공자 |
 | `idToken` | `string` | 필수 | 방금 발급받은 ID 토큰 |
+| `nonce` | `string` | Apple만 필수 | 소셜 인증의 `nonce`와 같은 규칙 |
 
 <br>
 
@@ -551,7 +554,7 @@ Content-Type: application/json
 
 | 상태 | `code` | 조건 |
 |---|---|---|
-| 400 | `BAD_REQUEST` | 로그인 경로가 없는 제공자, `idToken` 누락 |
+| 400 | `BAD_REQUEST` | 로그인 경로가 없는 제공자, `idToken` 누락, Apple의 `nonce` 누락 |
 | 403 | `REAUTH_FAILED` | ID 토큰 검증 실패, 발급 시각이 없거나 오래됨, 연동되지 않은 제공자, 제공자 쪽 식별자 불일치<br>사유를 구분하지 않음 |
 
 <details>
@@ -597,8 +600,10 @@ Content-Type: application/json
 
 | 필드명 | 타입 | 필수 | 의미와 기본값 |
 |---|---|---|---|
-| `provider` | 경로 | 필수 | 연동할 제공자 `google`, `kakao`<br>대소문자는 구분하지 않음 |
+| `provider` | 경로 | 필수 | 연동할 제공자 `google`, `kakao`, `apple`<br>대소문자는 구분하지 않음 |
 | `idToken` | `string` | 필수 | 연동할 제공자가 발급한 ID 토큰 |
+| `nonce` | `string` | Apple만 필수 | 소셜 인증의 `nonce`와 같은 규칙 |
+| `authorizationCode` | `string` | 선택 | 소셜 인증의 `authorizationCode`와 같은 규칙 |
 
 연동 후 상태는 세션 조회의 `linkedProviders`로 확인한다.
 
@@ -608,7 +613,7 @@ Content-Type: application/json
 
 | 상태 | `code` | 조건 |
 |---|---|---|
-| 400 | `BAD_REQUEST` | 알 수 없거나 로그인 경로가 없는 제공자, `idToken` 누락 |
+| 400 | `BAD_REQUEST` | 알 수 없거나 로그인 경로가 없는 제공자, `idToken` 누락, Apple의 `nonce` 누락 |
 | 403 | `REAUTH_FAILED` | 링크 코드 누락, 무효, 만료, 소비됨, 다른 회원이 발급받은 코드 |
 | 403 | `SOCIAL_TOKEN_INVALID` | 연동할 ID 토큰 검증 실패 |
 | 409 | `SOCIAL_ACCOUNT_WITHDRAWN` | 탈퇴한 계정에 연결됐던 소셜 계정<br>그 계정으로 로그인은 가능 |
@@ -1253,6 +1258,14 @@ Content-Type: application/json
 | 요청 | `DELETE /users/me` |
 | 인증 | 필수 |
 | 성공 | 204, 본문 없음 |
+
+**1. 본문**
+
+본문은 선택이다. Apple 연동 회원은 로그인 때 저장한 토큰으로 철회하고, 저장된 토큰이 없을 때만 이 코드를 쓴다.
+
+| 필드명 | 타입 | 필수 | 의미와 기본값 |
+|---|---|---|---|
+| `appleAuthorizationCode` | `string` | 선택 | 탈퇴 직전에 Apple 로그인으로 새로 받은 `authorizationCode`<br>서버에 저장된 Apple 토큰이 없을 때 철회에 씀<br>탈퇴하는 회원의 Apple 계정에서 받은 코드가 아니면 철회하지 않음<br>철회 실패는 응답에 드러나지 않음 |
 
 실패는 공통 실패뿐이다.
 

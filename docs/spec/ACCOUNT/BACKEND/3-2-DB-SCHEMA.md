@@ -111,6 +111,7 @@ erDiagram
 | `connected_at` | timestamptz | NOT NULL, 기본 `now()` | 연동 시각 |
 | `last_login_at` | timestamptz | | 이 제공자로 마지막으로 로그인한 시각<br>계정 연동으로 추가한 행은 처음 로그인할 때까지 `NULL` |
 | `deleted_at` | timestamptz | | 연동이 끊긴 시각<br>`NULL`이면 활성 연동 |
+| `apple_refresh_token` | text | CHECK 값이 있으면 `provider`가 `APPLE` | 탈퇴 때 철회할 Apple 갱신 토큰의 암호문<br>탈퇴 시 `NULL` |
 
 | 인덱스 | 컬럼 |
 |---|---|
@@ -202,6 +203,6 @@ erDiagram
 | 데이터 | 삭제 |
 |---|---|
 | 회원 | 삭제하지 않음<br>탈퇴는 상태 전환과 익명화 |
-| 소셜 연동 | 삭제하지 않음<br>탈퇴 시 연동을 끊고 이메일 삭제 |
+| 소셜 연동 | 삭제하지 않음<br>탈퇴 시 연동을 끊고 이메일과 Apple 갱신 토큰 삭제 |
 | 회원 동의, 게스트 동의 | 삭제하지 않음 |
 | 페르소나 | 삭제하지 않음<br>삭제 요청은 `deleted_at` 기록 |

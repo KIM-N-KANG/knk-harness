@@ -143,12 +143,12 @@ ACCOUNT 전용 지표는 없다. 요청률, 오류율, 응답 시간은 공통 H
 
 | 데이터 | 현재 기록 방식 |
 |---|---|
-| 신원 증명, 코드 원문, 갱신 토큰 | 로그, Sentry, 분석 이벤트에 기록하지 않음 |
+| 신원 증명, 코드 원문, 갱신 토큰 | 로그, Sentry, 분석 이벤트에 기록하지 않음<br>Apple 인가 코드, Apple 갱신 토큰, 클라이언트 비밀 JWT 포함 |
 | 제공자 쪽 식별자, 이메일 | 로그, Sentry, 분석 이벤트에 기록하지 않음 |
 | 디바이스 ID | 로그, Sentry, 이벤트 프로퍼티는 해시만<br>원문은 분석 이벤트의 `device_id`로만 Amplitude에 전달<br>분석 이벤트 경로에서는 원문을 저장하지 않음 |
 | 닉네임, 페르소나 본문 | 로그에 기록하지 않음 |
 | 요청 경로 | 요청 로그 `endpoint`와 Sentry breadcrumb에 기록<br>경로에 비밀값 없음 |
-| Sentry 요청 필드 | 소셜 인증, 동의 완료, 호환 로그인, 토큰 회전, 로그아웃, 연동 재인증과 연동 경로의 본문, 헤더, 쿠키, 쿼리 제거<br>그 외 경로는 기본 수집 |
+| Sentry 요청 필드 | 소셜 인증, 동의 완료, 호환 로그인, 토큰 회전, 로그아웃, 연동 재인증, 연동, 회원 탈퇴 경로의 본문, 헤더, 쿠키, 쿼리 제거<br>그 외 경로는 기본 수집 |
 | Sentry 이벤트 | 5xx만 캡처<br>기본 개인정보 수집 끔<br>`request_id`, `platform`, `app_version`은 태그, `session_id`와 `device_id_hash`는 `identity` 컨텍스트, `unknown`은 제외 |
 
 <br>
@@ -159,6 +159,8 @@ ACCOUNT 전용 지표는 없다. 요청률, 오류율, 응답 시간은 공통 H
 |---|---|
 | 분석 이벤트 전송 실패 | 비동기 호출 후 WARN으로만 기록하고 재시도 없음 |
 | 로그인 실패 이벤트 | 회원 식별자를 포함하지 않고 게스트 식별 방식으로 발행<br>로그인 경로가 없는 제공자는 발행하지 않음 |
+| Apple 토큰 저장 | 결과를 `event_name` `apple_token_exchange` 로그 한 줄로 남김<br>`result`는 저장 `stored`(INFO), 설정 없음 `config_missing`, 교환 실패 `exchange_failed`, 신원 불일치 `subject_mismatch`, 연동이 끊겨 바로 철회 `unlinked`, 대기열 초과 `queue_full`(WARN)<br>코드가 없거나 이미 저장된 토큰이 있으면 로그 없음<br>회원 공개 식별자와 결과, Apple 오류 응답의 `error` 값만 기록 |
+| Apple 토큰 철회 | 결과를 `event_name` `apple_token_revocation` 로그 한 줄로 남김<br>`source`는 저장된 토큰 `stored`, 탈퇴 요청 코드 `code`<br>`result`는 철회 성공 `revoked`(INFO), 코드 없음 `code_missing`, 설정 없음 `config_missing`, 교환 실패 `exchange_failed`, 신원 불일치 `subject_mismatch`, 철회 실패 `revoke_failed`, 대기열 초과 `queue_full`(WARN)<br>저장된 토큰과 코드가 모두 없으면 코드 없음, 빈 코드는 코드 없음으로 기록<br>회원 공개 식별자와 결과, Apple 오류 응답의 `error` 값만 기록<br>Sentry와 분석 이벤트로 보내지 않음 |
 | 이관 성공 이벤트 | 커밋 후 발행<br>롤백되면 발행하지 않음 |
 | 회원 식별 실패 | 회원 이벤트의 공개 식별자를 찾지 못하면 WARN으로 기록하고 발행 생략<br>게스트 이벤트로 바꿔 발행하지 않음 |
 | Sentry 캡처 실패 | SDK 내부에서 처리<br>DSN 없는 환경은 no-op |
@@ -179,6 +181,8 @@ Amplitude HTTP API로 비동기 발행한다. 분석 전송을 켜고 API 키가
 | `server_login_googleLogin_processed_failed` | Google 로그인 실패 | `error_type` |
 | `server_login_kakaoLogin_processed_succeeded` | Kakao 로그인 완료 | `is_new_user`, `is_rejoined` |
 | `server_login_kakaoLogin_processed_failed` | Kakao 로그인 실패 | `error_type` |
+| `server_login_appleLogin_processed_succeeded` | Apple 로그인 완료 | `is_new_user`, `is_rejoined` |
+| `server_login_appleLogin_processed_failed` | Apple 로그인 실패 | `error_type` |
 | `server_link_socialLink_processed_succeeded` | 계정 연동 성공 | `provider` |
 | `server_link_socialLink_processed_failed` | 계정 연동 실패 | `provider`, `error_type` |
 | `server_login_migration_processed_succeeded` | 이관 커밋, 부분 성공 포함 | `migrated_story_count`, `migrated_chat_count`, `already_owned_count`, `conflict_count`, `not_found_count` |
