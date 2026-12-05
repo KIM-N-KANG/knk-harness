@@ -107,6 +107,8 @@
 | `items[].totalCredits` | `integer` | 적립 총량 |
 | `items[].webPriceKrw` | `integer` | 웹 가격 |
 
+웹과 앱의 결제 화면은 상품 이름을 `baseCredits`와 `bonusCredits`로 그린다. 앱은 스토어가 돌려주는 상품 이름을 쓰지 않는다.
+
 <br>
 
 **2. 실패 응답**
