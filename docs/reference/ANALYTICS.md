@@ -406,6 +406,10 @@ P0 이벤트는 출시 전에 반드시 수집한다. P1 이벤트는 P0가 안�
 
 임시 저장 관련 이벤트([웹 제작 흐름](../spec/STORY/CLIENT/WEB/2-2-REQUIREMENTS.md))는 저장 → 재개까지의 회수 퍼널을 관찰한다. `client_storyCreate_draftSaved`는 간편 제작의 임시 저장 버튼과 화면 숨김 저장 쓰기가 실제 성공했을 때만 발생하고(바뀐 것이 없어 다시 쓰지 않은 버튼 저장에는 발생하지 않음) 입력 원문, 선택값은 싣지 않는다. 저장 계기(버튼, 화면 숨김)는 프로퍼티로 구분하지 않는다. 이후 `client_storyCreate_continueBanner_shown`/`_clicked`(제작 탭 진행 카드 회수)로 이어진다. 재개는 진행 카드에서만 하므로 퍼널 재진입 다이얼로그 이벤트(`client_storyCreate_resumeDialog_*`)는 KNK-1394에서 제거했다. 제작 카드는 닫기 제어를 제공하지 않아 별도 이탈 이벤트를 발생시키지 않으며, 초안 삭제는 카드 더보기의 확인 뒤 수행한다. 배너 이벤트의 `stage`로 진행 중 요청 복구(`STORYLINE_GENERATION`, `STORY_COMPLETION`)와 키워드, 생성 결과 임시 저장본(`KEYWORD_DRAFT`, `STORY_DRAFT`) 회수를 구분한다(KNK-994). 일반 제작 임시 저장본 카드는 `GENERAL_DRAFT`로 보내며, 일반 제작은 수동 저장이라 `client_storyCreate_draftSaved`를 보내지 않는다.
 
+플랫폼마다 보내는 배너 `stage`가 다르다(2026-12-05 각 저장소 `origin/dev` 확인). `STORY_COMPLETION`은 웹만 보낸다. Android와 iOS는 완성 중 요청에 이 이벤트를 보내지 않는다. `GENERAL_DRAFT`는 웹과 iOS가 보내고 Android는 일반 제작 초안 카드에 이 이벤트를 보내지 않는다.
+
+`client_storyCreate_exitButton_clicked`는 이탈이 확정된 동작에서만 보낸다. iOS는 헤더 닫기를 거친 이탈(확인의 나가기 또는 잃을 것이 없는 즉시 닫기)에서만 보내고, 잃을 것이 없어 켜 둔 가장자리 밀기로 한 화면 돌아가는 이탈에서는 보내지 않는다. 웹의 브라우저 뒤로가기 즉시 이탈은 세고, Android의 시스템 뒤로가기는 헤더 닫기와 같은 이탈 절차를 거쳐 센다. 그래서 iOS의 제작 이탈 수는 실제 이탈보다 적다. ([STORY iOS I-116](../spec/STORY/CLIENT/IOS/DECISIONS.md#i-116))
+
 `client_storyCreate_tagCategory_selected`는 키워드 단계의 세 카테고리(장르, 주인공, 주변 인물) 사이 이동을 다음/이전 버튼, 탭, 스와이프 공통으로 한 곳에서 계측한다. `direction`으로 진행(`forward`)과 되돌아감(`backward`)을 구분하고, 카테고리별 이탈 퍼널은 `from_category` + `direction=forward`로 관찰한다. `계획`(KNK-621), 세계관 탭 개편([3-2-2 간편 제작](../spec/STORY/CLIENT/3-2-INTERACTION-FLOWS.md#3-2-2-간편-제작))이 구현되면 카테고리 축이 세계관(장르, 배경), 주인공, 주변 인물로 바뀌므로 `from_category`/`to_category` 값 집합을 함께 갱신한다.
 
 `client_storyCreate_addTag_submitted`의 `category`는 주인공, 주변 인물에서만 발생한다. 장르는 제공 장르 검색으로만 고르게 되어(KNK-1542, KNK-1543, [공통 Spec 장르 검색과 선택](../spec/STORY/CLIENT/2-2-REQUIREMENTS.md#2-2-5-장르-검색)) 직접 추가가 없으므로 `GENRE`는 그 전에 수집한 데이터에만 남는다. **인물의 이름, 성별은 어떤 이벤트에도 싣지 않는다.** 사용자가 자유 입력하는 값이라 원문 수집 원칙([§7](#7-개인정보와-원문-수집-원칙))에 걸린다. 인물 수, 성별 선택 여부 같은 파생 지표가 필요해지면 값이 아니라 집계 형태로 따로 설계한다.
@@ -578,6 +582,7 @@ server 이벤트의 `error_type`은 `network`, `validation`, `server` 중 하나
 | `client_creditShortageDialog_attendanceButton_clicked` | P1 | 이프 부족 시트의 "출석 체크하기" 클릭(KNK-1844). 이프 충전 무료 충전 탭의 출석 버튼(`client_account_attendanceButton_clicked`)과 구분 | `trigger` (동일) |
 
 - `creditShortageDialog` 노출은 회원 잔액 부족으로 유료 동작이 중단된 시점을 기록한다. 이프 충전과 재시도 전환을 분석할 때 사용한다.
+- `trigger=story_create`는 웹만 제작 탭으로 떠난 뒤 확정된 완성 402의 토스트에서도 보낸다. Android와 iOS는 추가 정보 단계의 선검사가 시트를 열 때만 보낸다. iOS는 제출 뒤 확정된 완성 402를 "스토리를 완성하지 못했어요" 일반 실패로 보이고 이 이벤트를 보내지 않는다(2026-12-05 각 저장소 `origin/dev` 확인, [PAYMENT iOS 2-2-2](../spec/PAYMENT/CLIENT/IOS/2-2-REQUIREMENTS.md#2-2-2-부족-안내와-수명)). 앱의 제작 이프 부족 수는 선검사를 통과한 뒤 서버가 거절한 경우를 세지 않는다.
 - **폐기(2026-09-19).** `client_guestLimitDialog_shown`, `client_guestLimitDialog_loginButton_clicked`, `client_guestLimitDialog_dismissed`는 웹 게스트 제작, 채팅 체험이 신규 경로에서 사라지면서 더 이상 발화하지 않는다(코드 정의도 제거). 이전 시계열은 대시보드에 남지만 새 값은 들어오지 않는다. 게스트가 보호 기능(제작, 채팅)에서 보는 로그인 필요 바텀 시트와 로그인 직후 필수 동의 시트는 별도 이벤트를 두지 않는다, 가입 전환은 `client_login_*`, `client_loginContinue_*`와 서버 로그인 이벤트로, 동의 완료는 서버 기록으로 본다. 로그인 필요 시트 노출 이벤트 추가 여부는 후속 결정 사항이다.
 - 게스트 동의 후 체험을 복원한 현재 경로에서도 위 한도 이벤트 3개는 재도입하지 않는다. 체험 소진 시 로그인 필요 시트를 표시하며 게스트 동의 완료는 서버 기록으로 확인한다.
 - 회원 이프 부족은 KNK-1045부터 토스트만 표시하다가 KNK-1844부터 화면에 머문 경우 바텀 시트로 안내한다. `client_creditShortageDialog_*` 이름은 시계열을 끊지 않기 위해 유지하고 `trigger`는 실제 유료 동작인 `story_create`, `chat_turn`만 허용한다. KNK-1045 전 다이얼로그의 출석 버튼 이벤트 이름(`attendanceButton_clicked`)은 다시 쓰고, 친구 초대 버튼(`earnButton_clicked`)과 닫기(`dismissed`)는 재도입하지 않는다.
@@ -603,6 +608,7 @@ server 이벤트의 `error_type`은 `network`, `validation`, `server` 중 하나
 | `client_storyEdit_completed`               | P1       | 수정 저장 접수(검수 제출 202 또는 공개 범위만 바꿔 즉시 반영 200) | `story_id` (string, 필수)                                                                     |
 
 - 웹은 제작 FAB로 들어오는 제작 방식 선택 화면에서 선택지를 누를 때 `client_storyCreate_methodOption_selected`를 발화한다. `client_storyList_createButton_clicked`는 FAB를 눌러 선택 화면으로 이동하는 시점에 그대로 발화하므로 제작 시작률의 분자는 바뀌지 않는다.
+- iOS는 보낼 수정 필드가 없는 저장(표지만 지웠거나 서버가 그대로 두는 값만 바꿈)도 수정을 닫으며 `client_storyEdit_completed`로 센다. 이때 스토리 수정 요청은 보내지 않고 표지 삭제 요청만 보낼 수 있다.
 - 간편 제작 퍼널 이벤트(`client_storyCreate_*`)는 방식 선택 이후의 간편 경로에서만 발생한다. 일반 제작 완료율은 `generalCreate_viewed → completed`로 계산한다.
 - 일반 제작 등록은 검수 제출본만 만들어 접수 시점에 스토리 ID가 없으므로 `completed`는 `submission_id`를 싣고, 반려 뒤 재제출도 접수마다 발화한다. 검수 통과 여부는 `reviewResult_shown`의 `result`로 본다. 장르 이름은 직접 입력한 키워드가 섞여 사용자 입력 원문이 되므로 보내지 않는다([§7](#7-개인정보와-원문-수집-원칙)).
 
@@ -825,7 +831,7 @@ Android [신규 가입 온보딩](../spec/STORY/CLIENT/ANDROID/2-2-REQUIREMENTS.
 
 ### 4-2-21 알림 열기, `계획`(KNK-1927)
 
-Android 앱이 푸시나 알림함의 알림을 눌렀을 때 보내는 이벤트이다. `screen_name`은 `notification`이다. 앱은 v1.7.7부터 보낸다. 웹은 이 이벤트를 보내지 않는다. 웹에서 알림 링크(`deepLink`)를 열면 Amplitude Browser SDK가 `[Amplitude] Page Viewed`에 그 주소의 UTM을 이벤트 속성으로 붙이므로 웹은 그 이벤트로 센다.
+앱이 푸시나 알림함의 알림을 눌렀을 때 보내는 이벤트이다. `screen_name`은 `notification`이다. iOS 앱은 첫 버전부터 보낸다. Android 앱은 아직 보내지 않는다(2026-12-05 확인: v1.10.0과 `origin/dev`를 포함한 Android 저장소 이력 어디에도 이 이벤트가 없고 v1.7.7 태그도 없다). 웹은 이 이벤트를 보내지 않는다. 웹에서 알림 링크(`deepLink`)를 열면 Amplitude Browser SDK가 `[Amplitude] Page Viewed`에 그 주소의 UTM을 이벤트 속성으로 붙이므로 웹은 그 이벤트로 센다.
 
 | 이벤트 | 우선순위 | 발생 시점 | 고유 프로퍼티 |
 | --- | --- | --- | --- |
@@ -834,7 +840,7 @@ Android 앱이 푸시나 알림함의 알림을 눌렀을 때 보내는 이벤�
 - UTM 네 값은 `deepLink` 쿼리의 값을 디코딩해 그대로 보낸다. 값 규칙은 [NOTIFICATION 4-2-10 푸시 데이터](../spec/NOTIFICATION/BACKEND/4-2-CONTRACT.md#4-2-10-푸시-데이터)의 딥링크 UTM 쿼리이다.
 - `notification_type`은 서버가 보낸 `type` 원문(대문자)이며 `utm_content`와 같은 정보이다.
 - iOS 앱도 같은 이름과 프로퍼티로 보낸다. 푸시 탭에서는 알림 응답 데이터 최상위의 `deepLink`와 `type` 문자열을 읽는다([NOTIFICATION iOS 4-1-1](../spec/NOTIFICATION/CLIENT/IOS/4-1-CONTRACT.md#4-1-1-서버-계약)).
-- 관리자 푸시 열람과 알림함 열람은 웹은 `[Amplitude] Page Viewed`, 앱은 `client_notification_opened`로 센다. v1.7.7보다 낮은 버전의 Android 앱은 이 이벤트를 보내지 않으므로 Android 앱 열람은 v1.7.7의 Play 배포일을 측정 시작일로 두고 그날부터 센다. iOS 앱은 버전 체계가 Android와 별개이고 첫 버전부터 이 이벤트를 보내므로 첫 출시일부터 센다([ADMIN 2-4 제품 제약](../spec/ADMIN/BACKEND/2-REQUIREMENTS.md#2-4-제품-제약)).
+- 관리자 푸시 열람과 알림함 열람은 웹은 `[Amplitude] Page Viewed`, 앱은 `client_notification_opened`로 센다. Android 앱 열람은 이 이벤트를 처음 보내는 Android 버전의 Play 배포일을 측정 시작일로 두고 그날부터 센다. 그 버전은 아직 없다. iOS 앱은 버전 체계가 Android와 별개이고 첫 버전부터 이 이벤트를 보내므로 첫 출시일부터 센다([ADMIN 2-4 제품 제약](../spec/ADMIN/BACKEND/2-REQUIREMENTS.md#2-4-제품-제약)).
 
 <br>
 
