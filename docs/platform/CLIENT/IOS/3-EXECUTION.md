@@ -104,7 +104,7 @@ Amplitude와 Firebase Crashlytics만 사용한다. Firebase Analytics, Meta SDK,
 | 초기화 | 앱 타깃이 시작 때 한 번. 첫 이벤트와 `setOnce` 사용자 속성 전에 기기 ID를 Amplitude에 주입하고 같은 대기열로 처리 |
 | Amplitude 키 | 빌드 구성별 키. 값이 비면 SDK를 만들지 않고 Debug는 콘솔에만 남김 |
 | 사용자 | 로그인은 공개 사용자 ID를 Amplitude와 Crashlytics에 연결. 로그아웃은 세션 정리 순서에 맞춰 사용자 해제와 기기 ID 교체 |
-| 위치 | Amplitude에 IP 주소, 국가, 지역, 도시, DMA를 보내지 않음. 서버가 IP로 위치를 추정하지 않으며 개인정보 매니페스트와 라벨에 위치가 없음 ([I-190](DECISIONS.md#i-190)) |
+| 위치 | Amplitude에 IP 주소, 국가, 지역, 도시, DMA를 보내지 않음. Amplitude가 IP로 위치를 추정하지 않으며 앱 매니페스트에 위치 선언이 없음 ([I-190](DECISIONS.md#i-190)) |
 | 이벤트 | [분석 기준](../../../reference/ANALYTICS.md)의 앱 이벤트 이름과 프로퍼티를 그대로 사용. 플랫폼 구분은 SDK 자동 수집 값이며 iOS SDK가 싣는 `platform` 값은 확인하지 않음 |
 | 발화 위치 | Store와 관측 어댑터. reducer와 `body`에서 관측 호출 금지. 화면 노출 이벤트는 화면 표시 한 번에 한 번 |
 | `error_type` 값 | 분석 기준이 `DomainError` 종류로 정한 이벤트에 한해 고정 문자열 `Network`, `Serialization`, `Server`, `Unauthorized`, `AccountSuspended`, `ProviderCancelled`, `ProviderFailed`, `ProviderNotConfigured`, `Unknown`으로 보냄. Swift case 이름이나 타입 설명을 그대로 쓰지 않음. 이벤트가 따로 값을 정했으면 분석 기준의 값을 씀 |
