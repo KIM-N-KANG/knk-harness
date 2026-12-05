@@ -18,16 +18,17 @@
 
 **신원 검증**
 
-소셜 인증, 호환 로그인, 연동 재인증, 연동은 같은 검증기를 쓴다. 제공자별로 공개 키 주소, 허용 발급자, 허용 대상 목록만 다르다.
+소셜 인증, 호환 로그인, 연동 재인증, 연동은 같은 검증기를 쓴다. 제공자별로 공개 키 주소, 허용 발급자, 허용 대상 목록만 다르다. Apple은 `nonce` 검사를 더하고 호환 로그인에서는 받지 않는다.
 
 | 검사 | 규칙 |
 |---|---|
 | 서명 | 제공자의 공개 키 집합으로 검증 |
-| 발급자 | Google은 `https://accounts.google.com`과 `accounts.google.com`, Kakao는 `https://kauth.kakao.com` |
+| 발급자 | Google은 `https://accounts.google.com`과 `accounts.google.com`, Kakao는 `https://kauth.kakao.com`, Apple은 `https://appleid.apple.com` |
 | 대상 | 허용 client ID 목록 중 하나를 포함 |
 | 인가 대상 | 대상이 여러 개면 `azp`가 있어야 하고 허용 목록에 있어야 함<br>대상이 하나이고 `azp`가 없으면 통과 |
 | 만료 | 만료된 증명은 거절<br>시계 오차 60초 허용 |
-| 결과 | 제공자 쪽 식별자, 이메일, 발급 시각<br>이름과 사진은 받아도 쓰지 않음 |
+| `nonce` | Apple만 검사<br>요청 본문의 `nonce`를 UTF-8로 SHA-256 한 소문자 16진 문자열이 증명의 `nonce`와 같아야 함<br>증명에 `nonce`가 없으면 거절 |
+| 결과 | 제공자 쪽 식별자, 이메일, 발급 시각<br>이름과 사진은 받아도 쓰지 않음<br>Apple의 제공자 쪽 식별자는 `sub`, 이메일은 첫 로그인에만 오며 Apple이 만든 중계 주소일 수 있음 |
 
 <br>
 
@@ -212,7 +213,7 @@ PAYMENT`"]
 ```
 
 - 토큰 주체가 공개 식별자 형식이 아니거나 회원이 없으면 인증 실패로 응답한다.
-- 연동 제공자는 로그인 경로가 있는 제공자만 포함한다. 순서는 Google, Kakao로 고정한다.
+- 연동 제공자는 로그인 경로가 있는 제공자만 포함한다. 순서는 Google, Kakao, Apple로 고정한다.
 - 프로필 수정 응답도 같은 방식으로 조립한다.
 
 <br>
@@ -454,6 +455,21 @@ Redis`"]
 - 정지 계정의 탈퇴도 처리한다. 재가입 계정이 정지를 이어받는다.
 - 다른 도메인의 회원 데이터는 탈퇴 이벤트의 구독자가 같은 트랜잭션에서 지운다. 순서는 제출본, 초안, 푸시 토큰, 알림 내역이다. 구독자가 실패하면 탈퇴 전체를 되돌린다. 검수 결과 반영은 회원 행을 먼저 잠가 탈퇴와 직렬화한다. 알림 내역을 제출본보다 뒤에 지우는 순서는 그 잠금에 더한 방어다. ([NOTIFICATION 4-1-19](../../NOTIFICATION/BACKEND/4-1-PIPELINES.md#4-1-19-알림-내역-기록))
 - 초대 코드, 동의, 페르소나, 소유 스토리와 채팅은 그대로 둔다. 소유 스토리의 작성자 표시는 익명화된 닉네임이 된다.
+
+**Apple 토큰 철회**
+
+탈퇴 직전에 Apple 활성 연동이 있던 회원이면 탈퇴 커밋 뒤 비동기로 Apple 토큰을 철회한다. 탈퇴 응답은 철회를 기다리지 않는다.
+
+| 단계 | 규칙 |
+|---|---|
+| 조건 | 요청 본문에 `appleAuthorizationCode`가 있고 Apple 서명 설정이 모두 있음<br>코드가 없거나 설정이 비면 호출하지 않고 WARN 로그 |
+| 클라이언트 비밀 | ES256 JWT<br>헤더 `kid`는 키 ID, 본문 `iss`는 팀 ID, `sub`는 client ID 목록의 첫 값, `aud`는 `https://appleid.apple.com`, `iat`는 현재, `exp`는 5분 뒤 |
+| 토큰 교환 | `POST https://appleid.apple.com/auth/token`<br>`grant_type=authorization_code`, `code`, `client_id`, `client_secret` |
+| 철회 | `POST https://appleid.apple.com/auth/revoke`<br>교환으로 받은 갱신 토큰을 `token`, `token_type_hint=refresh_token`으로 보냄 |
+| 실패 | 교환이나 철회의 오류 응답, 시간 초과, 갱신 토큰 없는 응답은 WARN 로그만 남김<br>재시도하지 않고 탈퇴를 되돌리지 않음 |
+
+- Apple 연동이 없는 회원의 요청에 코드가 있으면 무시한다.
+- 인가 코드와 갱신 토큰은 저장하지 않는다.
 
 <br>
 
