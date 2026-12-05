@@ -890,7 +890,8 @@ App Store Server Notifications V2 형식이다. 서버가 읽는 필드만 적�
 
 | 서명된 알림의 필드 | 의미 |
 |---|---|
-| `notificationType` | `ONE_TIME_CHARGE`는 구매 적립, `REFUND`는 회수, `REFUND_REVERSED`는 회수분 재적립이며 주문이 없으면 구매 적립<br>그 외는 무시 |
+| `notificationType` | `ONE_TIME_CHARGE`는 구매 적립, `REFUND`는 회수, `REFUND_REVERSED`는 회수분 재적립이며 주문이 없으면 구매 적립<br>`CONSUMPTION_REQUEST`는 기록만 함<br>그 외는 무시 |
+| `notificationUUID` | 알림 ID<br>소비 정보 요청의 기록에 씀 |
 | `signedDate` | 알림의 서명 시각<br>환불 번복 알림의 기준 시각 |
 | `data.appAppleId` | 운영 환경의 알림에서 설정한 앱 Apple ID가 아니면 무시 |
 | `data.bundleId` | 설정한 앱의 번들 ID가 아니면 무시 |
@@ -911,6 +912,7 @@ App Store Server Notifications V2 형식이다. 서버가 읽는 필드만 적�
 |---|---|---|
 | 400 | `BAD_REQUEST` | 본문이 JSON 객체가 아니거나 `signedPayload`가 없음 |
 | 401 | `UNAUTHORIZED` | 알림 또는 알림에 든 거래의 서명 검증 실패 |
+| 500 | `INTERNAL_SERVER_ERROR` | 검증 뒤 처리 중 서버 오류 |
 | 503 | `SERVICE_UNAVAILABLE` | App Store 결제 미설정 |
 
 <details>
