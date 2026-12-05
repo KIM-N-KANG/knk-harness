@@ -86,6 +86,7 @@ Fluent Bit`"]
 | 주문 소유자 식별 실패 | 웹훅 이벤트 발행 전<br>평문 WARN | 주문 내부 ID |
 | 앱 구매 거절 | Google Play와 App Store 구매 판정 실패<br>평문 WARN | 결제 제공자, 거절 사유 분류<br>구매 토큰, 서명된 거래, 계정 식별값은 기록하지 않음 |
 | App Store 서버 알림 무시 | 종류, 번들, 앱 Apple ID, 환경, 주문 불일치, 오래된 기준 시각, 회원을 정할 수 없는 거래<br>평문 DEBUG | 알림 종류, 무시 사유 |
+| App Store 소비 정보 요청 | `CONSUMPTION_REQUEST` 수신<br>평문 INFO | 알림 ID, 주문 공개 식별자(없으면 없음), 환경<br>거래 ID는 기록하지 않음 |
 | Google Play 소비 실패 | 소비 호출 실패<br>평문 WARN | 주문 내부 ID, 예외 클래스 이름 |
 | 무효 구매 대사 회수 | 회수한 실행<br>`google_play_voided_reconciled` | `voided_scanned`, `orders_reversed` |
 | 무효 구매 대사 실패 | 조회 또는 실행 전체 예외<br>`google_play_voided_reconciliation_failed` | `error`<br>예외 클래스 이름만 기록 |
@@ -132,7 +133,7 @@ Fluent Bit`"]
 | `manyak.payment.googleplay.purchase` | Counter<br>`result` = `completed`, `duplicate`, `rejected`, `error` | Google Play 구매 적립 결과<br>`duplicate`는 같은 토큰의 재요청, `rejected`는 4xx 거절, `error`는 조회 실패와 미설정 |
 | `manyak.payment.googleplay.voided` | Counter<br>`result` = `reversed`, `skipped` | 무효 구매 대사가 읽은 무효 구매의 처리 결과<br>`skipped`는 주문이 없거나 완료 상태가 아님 |
 | `manyak.payment.appstore.purchase` | Counter<br>`result` = `completed`, `duplicate`, `rejected`, `error` | App Store 구매 적립 결과<br>값의 의미는 Google Play와 같고 `error`는 미설정 |
-| `manyak.payment.appstore.notification` | Counter<br>`result` = `completed`, `duplicate`, `refunded`, `marked`, `reinstated`, `ignored`, `invalid` | 서버 알림 처리 결과<br>`completed`는 구매 알림과 주문 없는 환불 번복의 적립, `duplicate`는 이미 주문이 있는 구매 알림, `marked`는 주문 없는 환불의 환불 주문 생성, `reinstated`는 환불 번복의 재적립, `invalid`는 검증 실패 |
+| `manyak.payment.appstore.notification` | Counter<br>`result` = `completed`, `duplicate`, `refunded`, `marked`, `reinstated`, `consumption_request`, `ignored`, `invalid` | 서버 알림 처리 결과<br>`completed`는 구매 알림과 주문 없는 환불 번복의 적립, `duplicate`는 이미 주문이 있는 구매 알림, `marked`는 주문 없는 환불의 환불 주문 생성, `reinstated`는 환불 번복의 재적립, `consumption_request`는 소비 정보 요청의 기록, `invalid`는 검증 실패<br>미설정 503은 세지 않고 Sentry로 드러남 |
 | `manyak.payment.googleplay.consume` | Counter<br>`result` = `consumed`, `cleared`, `failed` | 구매 소비 요청 결과<br>`cleared`는 소비 재시도가 이미 소비됐거나 결제 완료가 아닌 구매의 토큰만 지움 |
 | `http.server.requests` | Timer<br>`uri`, `method`, `status`, `outcome` | 이프 경로의 요청률, 오류율, 응답 시간 |
 
@@ -159,7 +160,7 @@ Fluent Bit`"]
 | 항목 | 기준 |
 |---|---|
 | 정기 보고 | 매일 오전 10시(KST), 지난 24시간 동안 발생한 운영 Sentry 오류 요약 |
-| PAYMENT에서 수집하는 오류 | 500 예상하지 못한 예외, 게스트 체험 Redis 장애로 인한 500, Google Play 조회 실패의 502<br>4xx 거절, 웹훅 무시, 대사 보정, 정책 제외는 Sentry에 없어 보고에 포함되지 않음 |
+| PAYMENT에서 수집하는 오류 | 500 예상하지 못한 예외, 게스트 체험 Redis 장애로 인한 500, Google Play 조회 실패의 502, App Store 서버 알림의 처리 실패 500과 미설정 503<br>4xx 거절, 웹훅 무시, 대사 보정, 정책 제외는 Sentry에 없어 보고에 포함되지 않음 |
 | 지표 기반 알림 | PAYMENT 전용 규칙 없음 |
 
 <br>
