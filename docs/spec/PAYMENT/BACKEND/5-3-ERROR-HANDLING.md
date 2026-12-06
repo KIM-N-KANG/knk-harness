@@ -164,5 +164,5 @@
 | 5xx | 스택트레이스와 함께 ERROR로 기록하고 Sentry 전송 |
 | 예상 가능한 4xx | Sentry 미전송<br>원인 예외가 있으면 클래스와 메시지를 한 줄로 WARN 기록. 없으면 DEBUG 기록 |
 | 웹훅 검증 | 원인 예외를 기록하지 않음<br>고정 문구의 예외로 바꿔 전파 |
-| Google Play 호출과 App Store 서명 검증 | 원인 예외를 기록하지 않음<br>고정 문구의 예외로 바꿔 전파<br>Google Play 조회 실패의 502는 Sentry에 전송 |
+| Google Play 호출과 App Store 서명 검증 | 원인 예외를 기록하지 않음<br>고정 문구의 예외로 바꿔 전파<br>Google Play 조회 실패와 App Store 인증서 폐기 확인 실패의 502는 Sentry에 전송 |
 | 결제 미설정 503 | Google Play 구매와 App Store 구매는 Sentry 미전송<br>App Store 서버 알림과 Google Play 실시간 알림은 Sentry 전송 |
