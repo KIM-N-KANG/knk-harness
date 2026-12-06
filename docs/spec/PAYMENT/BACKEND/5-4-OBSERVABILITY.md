@@ -91,6 +91,10 @@ Fluent Bit`"]
 | 무효 구매 대사 완료 | 목록 조회가 성공한 실행마다, 회수가 없어도 기록<br>소비 재시도까지 끝난 뒤<br>`google_play_voided_reconciled` | `voided_scanned`, `orders_reversed`, `consume_retried`<br>`consume_retried`는 이번 실행에서 다시 처리한 소비 대기 주문 수 |
 | 무효 구매 대사 실패 | 조회 또는 실행 전체 예외<br>`google_play_voided_reconciliation_failed` | `error`<br>예외 클래스 이름만 기록 |
 | 무효 구매 주문 실패 | 주문 하나의 회수 예외<br>`google_play_voided_order_failed` | 주문 내부 ID, `error` |
+| Google Play 실시간 알림 무시 | 패키지, 종류, 상품 종류, 부분 환불, 주문 불일치, 풀 수 없는 알림<br>평문 DEBUG | 무시 사유, 메시지 ID<br>구매 토큰은 기록하지 않음 |
+| Google Play 시험 알림 | `testNotification` 수신<br>평문 INFO | 메시지 ID |
+| 알림 이력 대사 완료 | 이력 조회가 성공한 실행마다, 처리할 알림이 없어도 기록<br>`app_store_notification_history_reconciled` | `notifications_scanned`, `notifications_failed`<br>`notifications_failed`는 처리 중 예외가 난 알림 수 |
+| 알림 이력 대사 실패 | 이력 조회 또는 실행 전체 예외<br>`app_store_notification_history_failed` | `error`<br>예외 클래스 이름만 기록 |
 
 <details>
 <summary><b>예시: 대사 보정 로그 1줄</b></summary>
@@ -114,9 +118,9 @@ Fluent Bit`"]
 | 그로블 결제 | 지표 `manyak.payment.groble.webhook`의 `result` 분포<br>웹훅 무시 WARN의 사유 |
 | 결제 환불 | 웹훅 지표의 `refunded`<br>회수 부족분 WARN |
 | Google Play 결제 | 지표 `manyak.payment.googleplay.purchase`의 `result` 분포<br>앱 구매 거절 WARN의 사유 분류 |
-| Google Play 환불 | 지표 `manyak.payment.googleplay.voided`<br>무효 구매 대사 실패 로그 |
+| Google Play 환불 | 지표 `manyak.payment.googleplay.notification`과 `manyak.payment.googleplay.voided`<br>무효 구매 대사의 `reversed`가 늘면 실시간 알림이 빠지고 있음<br>무효 구매 대사 실패 로그 |
 | App Store 결제 | 지표 `manyak.payment.appstore.purchase`의 `result` 분포<br>지표 `manyak.payment.appstore.notification`의 `completed`와 `duplicate`<br>앱 구매 거절 WARN의 사유 분류 |
-| App Store 환불 | 지표 `manyak.payment.appstore.notification`의 `result` 분포 |
+| App Store 환불 | 지표 `manyak.payment.appstore.notification`의 `result` 분포<br>알림 이력 대사 완료 로그의 `notifications_scanned`가 0이 아니면 서버 알림이 빠지고 있음<br>알림 이력 대사 실패 로그 |
 | 선차감과 환불 | 대사 로그 `credit_reconciliation_refunded`가 반복되면 호출 도메인의 환불 경로 점검<br>간편 제작의 혼합 단가 WARN<br>채팅 턴은 `credit_reconciliation_charge_failed` |
 | 정책값 | 기동 로그 `credit_policy_effective`, 변경 로그, 오버라이드 제외 WARN<br>누가 바꿨는지는 관리자 도메인의 감사 로그 |
 | 관리자 지급과 회수 | 감사 로그 조회<br>요청 로그의 `/api/v1/admin/credits/adjustments` 상태 분포 |
@@ -132,8 +136,9 @@ Fluent Bit`"]
 | `manyak.payment.groble.webhook` | Counter<br>`result` = `completed`, `refunded`, `marked`, `ignored`, `invalid` | 웹훅 처리 결과<br>`refunded`는 환불 회수와 선도착 환불을 소비한 완료, `marked`는 주문 없는 환불의 표식 보관, `invalid`는 검증 실패 |
 | `manyak.payment.googleplay.purchase` | Counter<br>`result` = `completed`, `duplicate`, `rejected`, `error` | Google Play 구매 적립 결과<br>`duplicate`는 같은 토큰의 재요청, `rejected`는 4xx 거절, `error`는 조회 실패와 미설정 |
 | `manyak.payment.googleplay.voided` | Counter<br>`result` = `reversed`, `skipped` | 무효 구매 대사가 읽은 무효 구매의 처리 결과<br>`skipped`는 주문이 없거나 완료 상태가 아님 |
+| `manyak.payment.googleplay.notification` | Counter<br>`result` = `reversed`, `skipped`, `test`, `ignored`, `invalid` | 실시간 알림 처리 결과<br>`skipped`는 회수 대상이지만 주문이 없거나 완료 상태가 아님, `ignored`는 회수 대상이 아닌 알림, `invalid`는 OIDC 토큰이나 본문 검증 실패 |
 | `manyak.payment.appstore.purchase` | Counter<br>`result` = `completed`, `duplicate`, `rejected`, `error` | App Store 구매 적립 결과<br>값의 의미는 Google Play와 같고 `error`는 미설정 |
-| `manyak.payment.appstore.notification` | Counter<br>`result` = `completed`, `duplicate`, `refunded`, `marked`, `reinstated`, `consumption_request`, `ignored`, `invalid` | 서버 알림 처리 결과<br>`completed`는 구매 알림과 주문 없는 환불 번복의 적립, `duplicate`는 이미 주문이 있는 구매 알림, `marked`는 주문 없는 환불의 환불 주문 생성, `reinstated`는 환불 번복의 재적립, `consumption_request`는 소비 정보 요청의 기록, `invalid`는 검증 실패<br>미설정 503은 세지 않고 Sentry로 드러남 |
+| `manyak.payment.appstore.notification` | Counter<br>`result` = `completed`, `duplicate`, `refunded`, `marked`, `reinstated`, `consumption_request`, `ignored`, `invalid` | 서버 알림 처리 결과<br>`completed`는 구매 알림과 주문 없는 환불 번복의 적립, `duplicate`는 이미 주문이 있는 구매 알림, `marked`는 주문 없는 환불의 환불 주문 생성, `reinstated`는 환불 번복의 재적립, `consumption_request`는 소비 정보 요청의 기록, `invalid`는 검증 실패<br>미설정 503은 세지 않고 Sentry로 드러남<br>알림 이력 대사가 다시 처리한 알림도 같은 값으로 셈 |
 | `manyak.payment.googleplay.consume` | Counter<br>`result` = `consumed`, `cleared`, `failed` | 구매 소비 요청 결과<br>`cleared`는 소비 재시도가 이미 소비됐거나 결제 완료가 아닌 구매의 토큰만 지움 |
 | `http.server.requests` | Timer<br>`uri`, `method`, `status`, `outcome` | 이프 경로의 요청률, 오류율, 응답 시간 |
 

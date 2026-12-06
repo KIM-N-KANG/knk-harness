@@ -17,9 +17,10 @@
 | PostgreSQL | 기동 시 마이그레이션 적용 | 지갑, 원장, 로트, 정책 오버라이드, 주문, 환불 표식 테이블 |
 | Redis | 운영 호스트의 Redis 컨테이너 | 체험 카운터 |
 | 그로블 | 결제창과 웹훅 | 웹 결제 완료와 환불 통지 수신 |
-| Google Play | Google Play Developer API<br>Play Console에 등록한 인앱 상품 6종과 권한을 준 서비스 계정 | 구매 조회, 구매 소비, 무효 구매 목록 조회 |
-| App Store | App Store Connect에 등록한 소모성 인앱 상품 6종과 서버 알림 URL<br>서버 이미지에 내장한 Apple 루트 인증서 | 서명된 거래 검증, 구매와 환불 알림 수신 |
-| 호스트 비밀값 파일 | 운영 `/opt/manyak/secrets/`, dev 홈서버 비밀값 파일 | 웹훅 시크릿, Google Play 서비스 계정 키 |
+| Google Play | Google Play Developer API<br>Play Console에 등록한 인앱 상품 6종과 권한을 준 서비스 계정<br>Play Console의 실시간 개발자 알림 설정 | 구매 조회, 구매 소비, 무효 구매 목록 조회 |
+| Google Cloud Pub/Sub | 실시간 개발자 알림 토픽 하나와 환경마다 푸시 구독 하나<br>푸시 구독은 전용 서비스 계정의 OIDC 토큰을 붙임 | Google Play 실시간 알림 수신 |
+| App Store | App Store Connect에 등록한 소모성 인앱 상품 6종과 서버 알림 URL<br>서버 이미지에 내장한 Apple 루트 인증서<br>App Store Connect에서 발급한 인앱 구매 키 | 서명된 거래 검증, 구매와 환불 알림 수신, 알림 이력 조회 |
+| 호스트 비밀값 파일 | 운영 `/opt/manyak/secrets/`, dev 홈서버 비밀값 파일 | 웹훅 시크릿, Google Play 서비스 계정 키, App Store 인앱 구매 키 |
 | 관측 서버의 Prometheus | 지표 수신 | 결제 결과 카운터 |
 | Amplitude | 서버 분석 이벤트 수신 | 출석, 주문, 구매, 환불 이벤트 |
 
@@ -27,6 +28,13 @@
 |---|---|
 | 운영(Production) | `https://api.manyak.app/api/v1/webhooks/app-store` |
 | 개발(Sandbox) | `https://dev-api.manyak.app/api/v1/webhooks/app-store` |
+
+| 환경 | Google Play 실시간 알림 푸시 주소와 OIDC 대상 |
+|---|---|
+| 운영 | `https://api.manyak.app/api/v1/webhooks/google-play` |
+| 개발 | `https://dev-api.manyak.app/api/v1/webhooks/google-play` |
+
+Play Console은 앱마다 토픽 하나만 받으므로 두 환경의 구독이 같은 알림을 받는다. 개발 환경에는 운영 주문이 없어 운영 구매의 알림은 주문 없음으로 무시된다.
 
 <br>
 
@@ -40,6 +48,10 @@
 | Google Play Developer API | 필요한 시점에 호출하므로 서버는 기동<br>호출 실패는 구매 적립을 연동 실패로 응답하고 대사는 다음 실행으로 넘김 |
 | App Store 번들 ID | 비어 있으면 기동은 정상<br>App Store 구매 적립과 서버 알림은 처리 불가로 응답 |
 | App Store 앱 Apple ID | 비어 있으면 기동은 정상<br>운영 환경의 서버 알림은 처리 불가로 응답 |
+| Google Play 실시간 알림 대상과 푸시 서비스 계정 | 하나라도 비어 있으면 기동은 정상<br>실시간 알림은 처리 불가로 응답하고 무효 구매 대사가 회수를 맡음 |
+| Google 공개 키 | 필요한 시점에 받아 캐시하므로 서버는 기동<br>받지 못하면 실시간 알림은 401이고 Pub/Sub이 다시 보냄 |
+| App Store 인앱 구매 키 | 키 ID, 발급자 ID, 개인 키 중 하나라도 비어 있으면 기동은 정상이고 알림 이력 대사는 실행하지 않음<br>개인 키 형식이 잘못되면 기동 실패 |
+| App Store Server API | 필요한 시점에 호출하므로 서버는 기동<br>호출 실패는 알림 이력 대사를 다음 실행으로 넘김 |
 | PostgreSQL | 연결할 수 없으면 기동 실패 |
 | Redis | 필요한 시점에 연결하므로 서버는 기동<br>게스트 체험 경로는 서버 오류, 회원 체험은 이프 차감으로 진행 |
 | 정책 저장소 | 적재 실패는 직전 스냅샷 유지<br>기동 시 실패는 기본값 |
@@ -74,8 +86,13 @@
 | `MANYAK_GOOGLE_PLAY_PACKAGE_NAME` | 빈 값 | dev 설정과 운영 `services/server.env` | 비어 있으면 Google Play 결제 비활성 |
 | `MANYAK_APP_STORE_BUNDLE_ID` | 빈 값 | dev 설정과 운영 `services/server.env` | 비어 있으면 App Store 결제 비활성 |
 | `MANYAK_APP_STORE_APP_APPLE_ID` | 빈 값 | 운영 `services/server.env` | App Store Connect의 앱 Apple ID<br>운영 환경의 서버 알림 검증에 사용 |
+| `MANYAK_GOOGLE_PLAY_RTDN_AUDIENCE` | 빈 값 | dev 설정과 운영 `services/server.env` | 푸시 구독에 지정한 OIDC 대상. 환경의 푸시 주소<br>비어 있으면 실시간 알림 비활성 |
+| `MANYAK_GOOGLE_PLAY_RTDN_SERVICE_ACCOUNT_EMAIL` | 빈 값 | dev 설정과 운영 `services/server.env` | 푸시 구독의 OIDC 토큰을 서명하는 서비스 계정 이메일<br>비어 있으면 실시간 알림 비활성 |
+| `MANYAK_APP_STORE_API_KEY_ID` | 빈 값 | dev 설정과 운영 `services/server.env` | 인앱 구매 키의 키 ID<br>비어 있으면 알림 이력 대사 비활성 |
+| `MANYAK_APP_STORE_API_ISSUER_ID` | 빈 값 | dev 설정과 운영 `services/server.env` | App Store Connect의 발급자 ID<br>비어 있으면 알림 이력 대사 비활성 |
+| `MANYAK_APP_STORE_API_PRIVATE_KEY` | 빈 값 | dev 비밀값과 운영 호스트 비밀값 파일 | 인앱 구매 키의 PEM 원문<br>비어 있으면 알림 이력 대사 비활성, 형식이 잘못되면 기동 실패 |
 
-상품 6종의 수량, 웹 가격, 앱 가격, 결제창 주소는 설정 파일의 고정값이다. 해당 환경 변수는 없다. 테스트 구매 허용과 무효 구매 대사의 주기, 조회 구간도 설정 파일의 고정값이다. 무효 구매 대사의 실행 여부와 첫 실행 지연은 선차감 대사의 `MANYAK_CREDIT_RECONCILIATION_ENABLED`, `MANYAK_CREDIT_RECONCILIATION_INITIAL_DELAY_MS`를 함께 쓴다. 테스트 구매는 `dev` 프로파일만 허용한다.
+상품 6종의 수량, 웹 가격, 앱 가격, 결제창 주소는 설정 파일의 고정값이다. 해당 환경 변수는 없다. 테스트 구매 허용, 무효 구매 대사와 알림 이력 대사의 주기와 조회 구간, App Store Server API의 주소(개발은 Sandbox)도 설정 파일이나 프로파일의 고정값이다. 두 대사의 실행 여부와 첫 실행 지연은 선차감 대사의 `MANYAK_CREDIT_RECONCILIATION_ENABLED`, `MANYAK_CREDIT_RECONCILIATION_INITIAL_DELAY_MS`를 함께 쓴다. 테스트 구매는 `dev` 프로파일만 허용한다.
 
 <br>
 
@@ -142,6 +159,8 @@
 | 스토어 상품 | Play Console과 App Store Connect의 상품 ID 6종이 설정의 상품 ID와 같고 소모성이며 가격이 설정의 앱 가격과 같음<br>Play Console은 한 번에 여러 개 구매를 허용하지 않음<br>Play Console의 일회성 제품은 결제 권한이 든 빌드를 테스트 트랙에 올린 뒤 등록 | 수동 검토<br>서버는 스토어의 가격을 확인하지 않음 |
 | Google Play 서비스 계정 | Play Console 개발자 계정의 사용자로 초대돼 있고 Google 문서가 결제 API에 요구하는 두 권한(View financial data, orders, and cancellation survey responses와 Manage orders and subscriptions)이 있음 | 수동 검토<br>배포 뒤 dev에서 라이선스 테스트 구매 1건으로 확인 |
 | App Store 서버 알림 | App Store Connect에 운영과 Sandbox URL을 각각 버전 2로 등록<br>수신 주소는 TLS 1.2 이상<br>Sandbox 결제는 유료 앱 계약과 은행, 세금 정보가 모두 활성인 뒤에 됨(Apple TN3186) | 수동 검토<br>배포 뒤 서버 알림 지표의 `invalid`가 늘지 않는지 확인<br>Sandbox 구매에서 구매 알림 지표의 `completed`나 `duplicate`가 느는지 확인 |
+| Google Play 실시간 알림 | Pub/Sub 토픽에 `google-play-developer-notifications@system.gserviceaccount.com`의 게시자 권한<br>환경마다 푸시 구독을 만들고 인증에 전용 서비스 계정과 위 대상 지정<br>Play Console의 수익 창출 설정에서 토픽을 지정하고 "구독과 모든 무효 구매"를 선택한 뒤 시험 알림 전송 | 수동 검토<br>시험 알림의 INFO 로그와 지표 `test` 확인 |
+| App Store 인앱 구매 키 | App Store Connect의 사용자 및 액세스, 통합, 인앱 구매에서 발급<br>키 ID, 발급자 ID, 개인 키를 환경 변수로 주입 | 수동 검토<br>배포 뒤 1시간 안에 알림 이력 대사 완료 로그 확인 |
 | 약관과 처리방침 | 이용약관 제8조의2의 구매 채널과 앱 구매분의 가격, 환불 절차, 처리방침의 결제 플랫폼 항목을 개정<br>개정은 적용일 30일 전에 공지하고 회원에게 서비스 화면으로 알림<br>인앱 결제가 든 앱은 적용일 이후 출시 | 수동 검토 |
 | 채팅 턴 대사의 행 단위 전환 | CHAT의 차감 연결 컬럼 마이그레이션과 행 단위 대사 코드를 같은 릴리스에 포함<br>새 코드의 채팅 턴 차감은 참조 종류 `CHAT_TURN`으로 기록하고 참조 종류 `CHAT`인 차감(배포 전, 혼재 배포 중 구버전, 롤백 이미지)은 그룹 규칙으로 계속 처리하므로 시각 설정이나 전환 장치 없음 | 수동 검토<br>`ref_type`은 제약 없는 문자열 컬럼이라 구버전 이미지가 새 값을 읽어도 오류 없음 |
 | 원장 부분 인덱스 생성 | `credit_transactions`의 행 수를 확인하고 마이그레이션 트랜잭션 안의 일반 `CREATE INDEX`로 적용<br>현재 운영 규모에서는 잠금 시간이 짧음 | 수동 검토<br>행 수가 수백만을 넘으면 `lock_timeout`을 두고 배포 시간대 조정 |
@@ -238,7 +257,7 @@
 | 상품 | 상품 목록 조회 | 6종의 수량과 가격 |
 | 웹 결제 | 웹훅 지표의 `result` 분포 | `invalid`와 `ignored`가 배포 전과 같은 수준 |
 | 앱 결제 | Google Play와 App Store 구매 지표의 `result` 분포, 서버 알림 지표 | `rejected`, `error`, `invalid`가 배포 전과 같은 수준 |
-| 앱 결제 설정 | 실행 중인 서버 컨테이너의 패키지 이름과 번들 ID, 서비스 계정 키 변수의 존재 | 의도한 값<br>키 값은 출력하지 않음 |
+| 앱 결제 설정 | 실행 중인 서버 컨테이너의 패키지 이름과 번들 ID, 서비스 계정 키, 실시간 알림 대상과 서비스 계정, 인앱 구매 키 변수의 존재 | 의도한 값<br>키 값은 출력하지 않음 |
 | 소모와 환불 | 대사 로그 | 보정이 급증하지 않음 |
 | 출석과 결제 | 출석, 구매, 환불 이벤트 | 배포 전과 같은 수준 |
 | 체험 | 요청 로그의 `/api/v1/users/me/trials` 서버 오류 비율 | 배포 전과 같은 수준 |
@@ -257,7 +276,7 @@
 | Google Play 구매 적립이 전부 연동 실패 | Google Play 구매 지표의 `error`, Play Console의 서비스 계정 권한 | 권한이 없으면 서비스 계정을 다시 초대<br>키가 폐기됐으면 새 키로 교체 |
 | Google Play 구매 적립이 전부 거절 | 앱 구매 거절 WARN의 사유 분류 | 계정 식별값 불일치면 앱이 붙이는 값의 형식 확인<br>상품 불일치면 Play Console의 상품 ID와 설정 대조 |
 | App Store 구매 적립이 전부 거절 | 앱 구매 거절 WARN의 사유 분류 | 번들 불일치면 번들 ID 설정 확인<br>환경 불일치면 앱 빌드와 서버 환경의 짝 확인<br>서명 검증 실패면 내장한 루트 인증서 확인 |
-| App Store 환불이 회수되지 않음 | 서버 알림 지표, App Store Connect의 알림 URL과 버전 | URL과 버전 2 등록 확인<br>`ignored`만 늘면 무시 사유 로그 확인 |
-| Google Play 환불이 회수되지 않음 | 무효 구매 대사 실패 로그, 무효 구매 지표 | 조회 실패면 서비스 계정 권한 확인<br>조회 구간보다 오래된 무효 구매는 관리자 회수로 처리 |
+| App Store 환불이 회수되지 않음 | 서버 알림 지표, 알림 이력 대사 로그, App Store Connect의 알림 URL과 버전 | URL과 버전 2 등록 확인<br>`ignored`만 늘면 무시 사유 로그 확인<br>이력 대사 실패면 인앱 구매 키와 발급자 ID 확인 |
+| Google Play 환불이 회수되지 않음 | 실시간 알림 지표, 무효 구매 대사 실패 로그, 무효 구매 지표 | 실시간 알림의 `invalid`가 늘면 대상과 푸시 서비스 계정 설정 확인<br>조회 실패면 서비스 계정 권한 확인<br>조회 구간보다 오래된 무효 구매는 관리자 회수로 처리 |
 | 정책값이 바뀌지 않음 | 오버라이드 제외 WARN, 갱신 주기 | 키 오타와 범위 수정, 갱신 주기 대기 |
 | 체험 경로가 전부 서버 오류 | Redis 연결 상태 | Redis 복구 |
