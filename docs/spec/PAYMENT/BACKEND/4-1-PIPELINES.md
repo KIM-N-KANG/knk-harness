@@ -774,7 +774,7 @@ App Store, 받지 못한 알림만, 최근 구간, 마지막 페이지까지`"] 
 
 | 항목 | 규칙 |
 |---|---|
-| 실행 | App Store 결제와 인앱 구매 키가 설정된 환경에서만 대사 스케줄러가 고정 지연으로 실행 |
+| 실행 | App Store 결제와 인앱 구매 키가 설정된 환경에서만 대사 스케줄러가 고정 지연으로 실행<br>운영 환경은 앱 Apple ID도 있어야 함. 없으면 운영 알림을 모두 무시하면서 완료로 기록하게 되므로 실행하지 않음 |
 | 조회 | App Store Server Library의 API 클라이언트(`AppStoreServerAPIClient`)로 알림 이력 조회(`POST /inApps/v1/notifications/history`)에 시작 시각, 종료 시각(현재), 받지 못한 알림만(`onlyFailures` 참)을 보냄<br>응답의 `hasMore`가 거짓이 될 때까지 `paginationToken`으로 다음 페이지를 같은 본문으로 조회. 한 페이지는 최대 20건<br>개발 환경은 Sandbox 주소, 운영 환경은 운영 주소. 프로파일 고정값 |
 | 조회 구간 | 현재 시각에서 조회 구간만큼 이전부터. Google Play 무효 구매 대사와 같은 29일<br>App Store는 운영 알림을 180일, Sandbox 알림을 30일 동안 제공 |
 | 인증 | API 클라이언트가 인앱 구매 키로 서명한 JWT(`ES256`)를 붙임 ([5-1-4 결제 통지와 구매 증빙 검증](5-1-SECURITY.md#5-1-4-결제-통지와-구매-증빙-검증)) |
