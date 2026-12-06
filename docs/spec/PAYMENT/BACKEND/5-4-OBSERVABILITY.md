@@ -88,7 +88,7 @@ Fluent Bit`"]
 | App Store 서버 알림 무시 | 종류, 번들, 앱 Apple ID, 환경, 주문 불일치, 오래된 기준 시각, 회원을 정할 수 없는 거래<br>평문 DEBUG | 알림 종류, 무시 사유 |
 | App Store 소비 정보 요청 | `CONSUMPTION_REQUEST` 수신<br>평문 INFO | 알림 ID, 주문 공개 식별자(없으면 없음), 환경<br>거래 ID는 기록하지 않음 |
 | Google Play 소비 실패 | 소비 호출 실패<br>평문 WARN | 주문 내부 ID, 예외 클래스 이름 |
-| 무효 구매 대사 회수 | 회수한 실행<br>`google_play_voided_reconciled` | `voided_scanned`, `orders_reversed` |
+| 무효 구매 대사 완료 | 목록 조회가 성공한 실행마다, 회수가 없어도 기록<br>소비 재시도까지 끝난 뒤<br>`google_play_voided_reconciled` | `voided_scanned`, `orders_reversed`, `consume_retried`<br>`consume_retried`는 이번 실행에서 다시 처리한 소비 대기 주문 수 |
 | 무효 구매 대사 실패 | 조회 또는 실행 전체 예외<br>`google_play_voided_reconciliation_failed` | `error`<br>예외 클래스 이름만 기록 |
 | 무효 구매 주문 실패 | 주문 하나의 회수 예외<br>`google_play_voided_order_failed` | 주문 내부 ID, `error` |
 
