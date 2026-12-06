@@ -29,7 +29,7 @@
 |---|---|---|---|
 | `불필요` | 익명으로 처리 | 회원으로 처리<br>탈퇴 계정은 거절 | 익명으로 처리 |
 | `필수` | 거절 | 회원으로 처리 | 거절 |
-| `서명` | 토큰을 읽지 않음 | 토큰을 읽지 않음<br>그로블 웹훅의 서명 또는 App Store 서버 알림의 서명으로 인증 | 토큰을 읽지 않음 |
+| `서명` | 토큰을 읽지 않음 | 토큰을 읽지 않음<br>그로블 웹훅의 서명, App Store 서버 알림의 서명 또는 Google Play 실시간 알림의 OIDC 토큰으로 인증 | 토큰을 읽지 않음 |
 | `관리자` | 거절 | 거절 | 관리자 역할과 계정 상태를 다시 확인해 통과 |
 
 <br>
@@ -952,7 +952,105 @@ Content-Type: application/json
 
 <br>
 
-### 4-2-14 이프 조정
+### 4-2-14 Google Play 실시간 알림 수신
+
+| 항목 | 값 |
+|---|---|
+| 요청 | `POST /webhooks/google-play` |
+| 인증 | 서명 |
+| 성공 | 200, 본문 없음 |
+
+Google Cloud Pub/Sub의 푸시 구독이 Google Play 실시간 개발자 알림(RTDN)을 보낸다.
+
+**1. 헤더**
+
+| 헤더 | 필수 | 의미 |
+|---|---|---|
+| `Authorization` | 필수 | `Bearer {OIDC 토큰}`<br>푸시 구독에 지정한 서비스 계정으로 Google이 서명 |
+
+<br>
+
+**2. 본문**
+
+Pub/Sub 푸시 형식이다. 서버가 읽는 필드만 적는다.
+
+| 필드명 | 타입 | 필수 | 의미와 기본값 |
+|---|---|---|---|
+| `message.data` | `string` | 필수 | 알림(DeveloperNotification) JSON의 base64 |
+| `message.messageId` | `string` | 선택 | 로그에만 씀 |
+
+| 알림의 필드 | 의미 |
+|---|---|
+| `packageName` | 설정한 패키지 이름이 아니면 무시 |
+| `voidedPurchaseNotification.purchaseToken` | 무효가 된 구매의 토큰<br>해시로 주문을 찾음 |
+| `voidedPurchaseNotification.productType` | `2`(일회성 상품)만 처리하고 그 외는 무시 |
+| `voidedPurchaseNotification.refundType` | `1`(전체 환불)만 회수하고 `2`(수량 단위 부분 환불)는 무시 |
+| `testNotification` | Play Console의 시험 알림. 기록만 함 |
+| 그 외 | 구독, 일회성 상품 구매와 취소, 환불 검토 알림은 무시 |
+
+<br>
+
+**3. 응답**
+
+처리하거나 무시한 요청은 모두 200으로 응답한다. 응답 본문은 없다. Pub/Sub은 102, 200, 201, 202, 204가 아닌 응답을 받으면 메시지 보존 기간(기본 7일) 동안 다시 보낸다.
+
+<br>
+
+**4. 실패 응답**
+
+| 상태 | `code` | 조건 |
+|---|---|---|
+| 400 | `BAD_REQUEST` | 본문이 64 KiB를 넘음<br>본문이 JSON 객체가 아니거나 `message.data`가 없거나 문자열이 아님 |
+| 401 | `UNAUTHORIZED` | OIDC 토큰이 없거나 검증 실패 |
+| 500 | `INTERNAL_SERVER_ERROR` | 검증 뒤 처리 중 서버 오류 |
+| 503 | `SERVICE_UNAVAILABLE` | Google Play 결제 또는 실시간 알림 미설정 |
+
+<details>
+<summary><b>요청, 응답 예시</b></summary>
+
+<br>
+
+1) Request
+
+```http
+POST /api/v1/webhooks/google-play
+Authorization: Bearer {OIDC 토큰}
+Content-Type: application/json
+
+{
+  "message": {
+    "data": "eyJ2ZXJzaW9uIjoiMS4wIiwicGFja2FnZU5hbWUiOiJhcHAubWFueWFrIiwiLi4uIjoiLi4uIn0=",
+    "messageId": "136969346945"
+  },
+  "subscription": "projects/{프로젝트}/subscriptions/{구독}"
+}
+```
+
+`message.data`를 풀면 다음과 같다.
+
+```json
+{
+  "version": "1.0",
+  "packageName": "app.manyak",
+  "eventTimeMillis": "1796600000000",
+  "voidedPurchaseNotification": {
+    "purchaseToken": "{구매 토큰}",
+    "orderId": "GPA.0000-0000-0000-00000",
+    "productType": 2,
+    "refundType": 1
+  }
+}
+```
+
+2) 200 Response
+
+본문 없음
+
+</details>
+
+<br>
+
+### 4-2-15 이프 조정
 
 | 항목 | 값 |
 |---|---|
@@ -1055,7 +1153,7 @@ Content-Type: application/json
 
 <br>
 
-### 4-2-15 정책 오버라이드 조회
+### 4-2-16 정책 오버라이드 조회
 
 | 항목 | 값 |
 |---|---|
@@ -1110,7 +1208,7 @@ Authorization: Bearer {adminToken}
 
 <br>
 
-### 4-2-16 정책 오버라이드 기록
+### 4-2-17 정책 오버라이드 기록
 
 | 항목 | 값 |
 |---|---|
@@ -1170,7 +1268,7 @@ Content-Type: application/json
 
 <br>
 
-### 4-2-17 정책 오버라이드 삭제
+### 4-2-18 정책 오버라이드 삭제
 
 | 항목 | 값 |
 |---|---|
@@ -1198,7 +1296,7 @@ Content-Type: application/json
 
 <br>
 
-### 4-2-18 다른 도메인과의 경계
+### 4-2-19 다른 도메인과의 경계
 
 | 도메인 | PAYMENT가 제공하는 것 | PAYMENT가 사용하는 것 |
 |---|---|---|
