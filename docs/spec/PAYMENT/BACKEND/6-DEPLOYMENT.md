@@ -19,7 +19,7 @@
 | 그로블 | 결제창과 웹훅 | 웹 결제 완료와 환불 통지 수신 |
 | Google Play | Google Play Developer API<br>Play Console에 등록한 인앱 상품 6종과 권한을 준 서비스 계정<br>Play Console의 실시간 개발자 알림 설정 | 구매 조회, 구매 소비, 무효 구매 목록 조회 |
 | Google Cloud Pub/Sub | 실시간 개발자 알림 토픽 하나와 환경마다 푸시 구독 하나<br>푸시 구독은 전용 서비스 계정의 OIDC 토큰을 붙임 | Google Play 실시간 알림 수신 |
-| App Store | App Store Connect에 등록한 소모성 인앱 상품 6종과 서버 알림 URL<br>서버 이미지에 내장한 Apple 루트 인증서<br>App Store Connect에서 발급한 인앱 구매 키 | 서명된 거래 검증, 구매와 환불 알림 수신, 알림 이력 조회 |
+| App Store | App Store Connect에 등록한 소모성 인앱 상품 6종과 서버 알림 URL<br>서버 이미지에 내장한 Apple 루트 인증서<br>App Store Connect에서 발급한 인앱 구매 키<br>Apple 공식 App Store Server Library<br>Apple OCSP(인증서 폐기 확인) | 서명된 거래 검증, 구매와 환불 알림 수신, 알림 이력 조회 |
 | 호스트 비밀값 파일 | 운영 `/opt/manyak/secrets/`, dev 홈서버 비밀값 파일 | 웹훅 시크릿, Google Play 서비스 계정 키, App Store 인앱 구매 키 |
 | 관측 서버의 Prometheus | 지표 수신 | 결제 결과 카운터 |
 | Amplitude | 서버 분석 이벤트 수신 | 출석, 주문, 구매, 환불 이벤트 |
@@ -52,6 +52,7 @@ Play Console은 앱마다 토픽 하나만 받으므로 두 환경의 구독이 
 | Google 공개 키 | 필요한 시점에 받아 캐시하므로 서버는 기동<br>받지 못하면 실시간 알림은 401이고 Pub/Sub이 다시 보냄 |
 | App Store 인앱 구매 키 | 키 ID, 발급자 ID, 개인 키 중 하나라도 비어 있으면 기동은 정상이고 알림 이력 대사는 실행하지 않음<br>개인 키 형식이 잘못되면 기동 실패 |
 | App Store Server API | 필요한 시점에 호출하므로 서버는 기동<br>호출 실패는 알림 이력 대사를 다음 실행으로 넘김 |
+| Apple OCSP | 필요한 시점에 확인하므로 서버는 기동<br>닿지 못하면 App Store 구매는 502, 서버 알림은 500이고 앱과 App Store가 다시 보냄 |
 | PostgreSQL | 연결할 수 없으면 기동 실패 |
 | Redis | 필요한 시점에 연결하므로 서버는 기동<br>게스트 체험 경로는 서버 오류, 회원 체험은 이프 차감으로 진행 |
 | 정책 저장소 | 적재 실패는 직전 스냅샷 유지<br>기동 시 실패는 기본값 |
@@ -159,7 +160,7 @@ Play Console은 앱마다 토픽 하나만 받으므로 두 환경의 구독이 
 | 스토어 상품 | Play Console과 App Store Connect의 상품 ID 6종이 설정의 상품 ID와 같고 소모성이며 가격이 설정의 앱 가격과 같음<br>Play Console은 한 번에 여러 개 구매를 허용하지 않음<br>Play Console의 일회성 제품은 결제 권한이 든 빌드를 테스트 트랙에 올린 뒤 등록 | 수동 검토<br>서버는 스토어의 가격을 확인하지 않음 |
 | Google Play 서비스 계정 | Play Console 개발자 계정의 사용자로 초대돼 있고 Google 문서가 결제 API에 요구하는 두 권한(View financial data, orders, and cancellation survey responses와 Manage orders and subscriptions)이 있음 | 수동 검토<br>배포 뒤 dev에서 라이선스 테스트 구매 1건으로 확인 |
 | App Store 서버 알림 | App Store Connect에 운영과 Sandbox URL을 각각 버전 2로 등록<br>수신 주소는 TLS 1.2 이상<br>Sandbox 결제는 유료 앱 계약과 은행, 세금 정보가 모두 활성인 뒤에 됨(Apple TN3186) | 수동 검토<br>배포 뒤 서버 알림 지표의 `invalid`가 늘지 않는지 확인<br>Sandbox 구매에서 구매 알림 지표의 `completed`나 `duplicate`가 느는지 확인 |
-| Google Play 실시간 알림 | Pub/Sub 토픽에 `google-play-developer-notifications@system.gserviceaccount.com`의 게시자 권한<br>환경마다 푸시 구독을 만들고 인증에 전용 서비스 계정과 위 대상 지정<br>Play Console의 수익 창출 설정에서 토픽을 지정하고 "구독과 모든 무효 구매"를 선택한 뒤 시험 알림 전송 | 수동 검토<br>시험 알림의 INFO 로그와 지표 `test` 확인 |
+| Google Play 실시간 알림 | Pub/Sub 토픽에 `google-play-developer-notifications@system.gserviceaccount.com`의 게시자 권한<br>환경마다 푸시 구독을 만들고 인증에 전용 서비스 계정과 위 대상 지정<br>Play Console의 수익 창출 설정에서 토픽을 지정하고 정기 결제와 일회성 상품의 모든 알림을 선택한 뒤 시험 알림 전송 | 수동 검토<br>시험 알림의 INFO 로그와 지표 `test` 확인 |
 | App Store 인앱 구매 키 | App Store Connect의 사용자 및 액세스, 통합, 인앱 구매에서 발급<br>키 ID, 발급자 ID, 개인 키를 환경 변수로 주입 | 수동 검토<br>배포 뒤 1시간 안에 알림 이력 대사 완료 로그 확인 |
 | 약관과 처리방침 | 이용약관 제8조의2의 구매 채널과 앱 구매분의 가격, 환불 절차, 처리방침의 결제 플랫폼 항목을 개정<br>개정은 적용일 30일 전에 공지하고 회원에게 서비스 화면으로 알림<br>인앱 결제가 든 앱은 적용일 이후 출시 | 수동 검토 |
 | 채팅 턴 대사의 행 단위 전환 | CHAT의 차감 연결 컬럼 마이그레이션과 행 단위 대사 코드를 같은 릴리스에 포함<br>새 코드의 채팅 턴 차감은 참조 종류 `CHAT_TURN`으로 기록하고 참조 종류 `CHAT`인 차감(배포 전, 혼재 배포 중 구버전, 롤백 이미지)은 그룹 규칙으로 계속 처리하므로 시각 설정이나 전환 장치 없음 | 수동 검토<br>`ref_type`은 제약 없는 문자열 컬럼이라 구버전 이미지가 새 값을 읽어도 오류 없음 |
