@@ -91,7 +91,7 @@ Fluent Bit`"]
 | 무효 구매 대사 완료 | 목록 조회가 성공한 실행마다, 회수가 없어도 기록<br>소비 재시도까지 끝난 뒤<br>`google_play_voided_reconciled` | `voided_scanned`, `orders_reversed`, `consume_retried`<br>`consume_retried`는 이번 실행에서 다시 처리한 소비 대기 주문 수 |
 | 무효 구매 대사 실패 | 조회 또는 실행 전체 예외<br>`google_play_voided_reconciliation_failed` | `error`<br>예외 클래스 이름만 기록 |
 | 무효 구매 주문 실패 | 주문 하나의 회수 예외<br>`google_play_voided_order_failed` | 주문 내부 ID, `error` |
-| Google Play 실시간 알림 무시 | 패키지, 종류, 상품 종류, 부분 환불, 주문 불일치, 풀 수 없는 알림<br>평문 DEBUG | 무시 사유, 메시지 ID<br>구매 토큰은 기록하지 않음 |
+| Google Play 실시간 알림 무시 | 패키지, 종류, 상품 종류, 부분 환불, 주문 불일치, 풀 수 없는 알림, 구매 판정 불일치, 회원을 정할 수 없는 구매<br>평문 DEBUG | 무시 사유, 메시지 ID<br>구매 토큰은 기록하지 않음 |
 | Google Play 시험 알림 | `testNotification` 수신<br>평문 INFO | 메시지 ID |
 | 알림 이력 대사 완료 | 이력 조회가 성공한 실행마다, 처리할 알림이 없어도 기록<br>`app_store_notification_history_reconciled` | `notifications_scanned`, `notifications_failed`<br>`notifications_failed`는 처리 중 예외가 난 알림 수 |
 | 알림 이력 대사 실패 | 이력 조회 또는 실행 전체 예외<br>`app_store_notification_history_failed` | `error`<br>예외 클래스 이름만 기록 |
@@ -136,7 +136,7 @@ Fluent Bit`"]
 | `manyak.payment.groble.webhook` | Counter<br>`result` = `completed`, `refunded`, `marked`, `ignored`, `invalid` | 웹훅 처리 결과<br>`refunded`는 환불 회수와 선도착 환불을 소비한 완료, `marked`는 주문 없는 환불의 표식 보관, `invalid`는 검증 실패 |
 | `manyak.payment.googleplay.purchase` | Counter<br>`result` = `completed`, `duplicate`, `rejected`, `error` | Google Play 구매 적립 결과<br>`duplicate`는 같은 토큰의 재요청, `rejected`는 4xx 거절, `error`는 조회 실패와 미설정 |
 | `manyak.payment.googleplay.voided` | Counter<br>`result` = `reversed`, `skipped` | 무효 구매 대사가 읽은 무효 구매의 처리 결과<br>`skipped`는 주문이 없거나 완료 상태가 아님 |
-| `manyak.payment.googleplay.notification` | Counter<br>`result` = `reversed`, `skipped`, `test`, `ignored`, `invalid` | 실시간 알림 처리 결과<br>`skipped`는 회수 대상이지만 주문이 없거나 완료 상태가 아님, `ignored`는 회수 대상이 아닌 알림, `invalid`는 OIDC 토큰이나 본문 검증 실패 |
+| `manyak.payment.googleplay.notification` | Counter<br>`result` = `completed`, `duplicate`, `reversed`, `skipped`, `test`, `ignored`, `invalid` | 실시간 알림 처리 결과<br>`completed`는 구매 알림의 적립, `duplicate`는 주문이 이미 있는 구매 알림, `skipped`는 회수 대상이지만 주문이 없거나 완료 상태가 아님, `ignored`는 처리 대상이 아니거나 판정에 맞지 않는 알림, `invalid`는 OIDC 토큰이나 본문 검증 실패 |
 | `manyak.payment.appstore.purchase` | Counter<br>`result` = `completed`, `duplicate`, `rejected`, `error` | App Store 구매 적립 결과<br>값의 의미는 Google Play와 같고 `error`는 미설정 |
 | `manyak.payment.appstore.notification` | Counter<br>`result` = `completed`, `duplicate`, `refunded`, `marked`, `reinstated`, `consumption_request`, `ignored`, `invalid` | 서버 알림 처리 결과<br>`completed`는 구매 알림과 주문 없는 환불 번복의 적립, `duplicate`는 이미 주문이 있는 구매 알림, `marked`는 주문 없는 환불의 환불 주문 생성, `reinstated`는 환불 번복의 재적립, `consumption_request`는 소비 정보 요청의 기록, `invalid`는 검증 실패<br>미설정 503은 세지 않고 Sentry로 드러남<br>알림 이력 대사가 다시 처리한 알림도 같은 값으로 셈 |
 | `manyak.payment.googleplay.consume` | Counter<br>`result` = `consumed`, `cleared`, `failed` | 구매 소비 요청 결과<br>`cleared`는 소비 재시도가 이미 소비됐거나 결제 완료가 아닌 구매의 토큰만 지움 |
@@ -165,7 +165,7 @@ Fluent Bit`"]
 | 항목 | 기준 |
 |---|---|
 | 정기 보고 | 매일 오전 10시(KST), 지난 24시간 동안 발생한 운영 Sentry 오류 요약 |
-| PAYMENT에서 수집하는 오류 | 500 예상하지 못한 예외, 게스트 체험 Redis 장애로 인한 500, Google Play 조회 실패의 502, App Store 서버 알림의 처리 실패 500과 미설정 503<br>4xx 거절, 웹훅 무시, 대사 보정, 정책 제외는 Sentry에 없어 보고에 포함되지 않음 |
+| PAYMENT에서 수집하는 오류 | 500 예상하지 못한 예외, 게스트 체험 Redis 장애로 인한 500, Google Play 조회 실패의 502, App Store 인증서 폐기 확인 실패의 502, App Store 서버 알림과 Google Play 실시간 알림의 처리 실패 500과 미설정 503<br>4xx 거절, 웹훅 무시, 대사 보정, 정책 제외는 Sentry에 없어 보고에 포함되지 않음 |
 | 지표 기반 알림 | PAYMENT 전용 규칙 없음 |
 
 <br>

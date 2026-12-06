@@ -831,6 +831,7 @@ Content-Type: application/json
 | 상태 | `code` | 조건 |
 |---|---|---|
 | 400 | `BAD_REQUEST` | 필드 검증 실패<br>서명 검증 실패<br>거래 필드 표의 조건에 맞지 않는 거래<br>다른 회원의 주문에 이미 쓰인 거래 |
+| 502 | `BAD_GATEWAY` | Apple OCSP에 닿지 못해 인증서 폐기 여부를 확인하지 못함<br>주문을 만들지 않으며 앱은 같은 거래로 다시 보냄 |
 | 503 | `SERVICE_UNAVAILABLE` | App Store 결제 미설정 |
 
 <details>
@@ -914,7 +915,7 @@ App Store Server Notifications V2 형식이다. 서버가 읽는 필드만 적�
 |---|---|---|
 | 400 | `BAD_REQUEST` | 본문이 64 KiB를 넘음<br>본문이 JSON 객체가 아니거나 `signedPayload`가 없거나 문자열이 아님 |
 | 401 | `UNAUTHORIZED` | 알림 또는 알림에 든 거래의 서명 검증 실패 |
-| 500 | `INTERNAL_SERVER_ERROR` | 검증 뒤 처리 중 서버 오류 |
+| 500 | `INTERNAL_SERVER_ERROR` | 검증 뒤 처리 중 서버 오류<br>Apple OCSP에 닿지 못해 인증서 폐기 여부를 확인하지 못함 |
 | 503 | `SERVICE_UNAVAILABLE` | App Store 결제 미설정 |
 
 <details>
@@ -985,8 +986,11 @@ Pub/Sub 푸시 형식이다. 서버가 읽는 필드만 적는다.
 | `voidedPurchaseNotification.purchaseToken` | 무효가 된 구매의 토큰<br>해시로 주문을 찾음 |
 | `voidedPurchaseNotification.productType` | `2`(일회성 상품)만 처리하고 그 외는 무시 |
 | `voidedPurchaseNotification.refundType` | `1`(전체 환불)만 회수하고 `2`(수량 단위 부분 환불)는 무시 |
+| `oneTimeProductNotification.notificationType` | `1`(구매)은 주문이 없을 때 구매를 조회해 계정 식별값의 회원에게 적립<br>`2`(취소)는 무시 |
+| `oneTimeProductNotification.purchaseToken` | 구매 토큰<br>해시로 주문을 찾고 구매 조회에 씀 |
+| `oneTimeProductNotification.sku` | 상품 ID<br>구매 조회에 씀 |
 | `testNotification` | Play Console의 시험 알림. 기록만 함 |
-| 그 외 | 구독, 일회성 상품 구매와 취소, 환불 검토 알림은 무시 |
+| 그 외 | 구독, 환불 검토 알림은 무시 |
 
 <br>
 
@@ -1002,7 +1006,7 @@ Pub/Sub 푸시 형식이다. 서버가 읽는 필드만 적는다.
 |---|---|---|
 | 400 | `BAD_REQUEST` | 본문이 64 KiB를 넘음<br>본문이 JSON 객체가 아니거나 `message.data`가 없거나 문자열이 아님 |
 | 401 | `UNAUTHORIZED` | OIDC 토큰이 없거나 검증 실패 |
-| 500 | `INTERNAL_SERVER_ERROR` | 검증 뒤 처리 중 서버 오류 |
+| 500 | `INTERNAL_SERVER_ERROR` | 검증 뒤 처리 중 서버 오류<br>구매 알림 처리 중 Google Play 구매 조회 실패 |
 | 503 | `SERVICE_UNAVAILABLE` | Google Play 결제 또는 실시간 알림 미설정 |
 
 <details>
@@ -1300,7 +1304,7 @@ Content-Type: application/json
 
 | 도메인 | PAYMENT가 제공하는 것 | PAYMENT가 사용하는 것 |
 |---|---|---|
-| ACCOUNT | 멱등 키 기반 적립과 월 상한 판정, 체험 스냅샷, 잔액과 당일 출석 여부, 기간별 보상 횟수, 정책값 `signup_reward`, `invite_reward`, `invite_monthly_cap` | 보상 신원, 계정 상태 검사, 회원 조회<br>ACCOUNT가 정의한 가입 보상, 체험 스냅샷, 세션 잔액과 출석 인터페이스 |
+| ACCOUNT | 멱등 키 기반 적립과 월 상한 판정, 체험 스냅샷, 잔액과 당일 출석 여부, 기간별 보상 횟수, 정책값 `signup_reward`, `invite_reward`, `invite_monthly_cap` | 보상 신원, 계정 상태 검사, 회원 조회, Google Play 계정 식별값(공개 식별자의 SHA-256)으로 회원 조회<br>ACCOUNT가 정의한 가입 보상, 체험 스냅샷, 세션 잔액과 출석 인터페이스 |
 | STORY | 체험 예약과 복원, 선차감, 환불, 정책값 `story_creation_cost`, 잔액 부족과 한도 소진 예외 | 간편 제작 진행의 상태와 스토리 참조, 스토리 제목과 읽기 판정 |
 | CHAT | 체험 예약과 복원, 항목 합산 선차감, 환불, 정책값 `chat_image_cost`, 잔액 부족과 한도 소진 예외 | 채팅의 턴 수, 재생성 수, 스토리 참조, 라이트(`LITE`)의 턴 가격 |
 | NOTIFICATION | 출석 보상 멱등 키 존재, 만료 창 안에 잔여 있는 로트를 가진 회원 조회 | 없음 |
