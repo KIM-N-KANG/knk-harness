@@ -869,7 +869,7 @@ Android [신규 가입 온보딩](../spec/STORY/CLIENT/ANDROID/2-2-REQUIREMENTS.
 - `reason`: `canceled`는 사용자가 결제 시트를 닫음, `pending`은 보호자 승인 같은 결제 대기(승인되면 `source=resend`의 완료로 이어짐), `store_error`는 스토어가 결제를 실패로 끝냄, `rejected`는 서버가 400으로 거절, `unconfirmed`는 5xx와 응답 유실이 재시도 한도까지 이어졌거나 그 밖의 오류로 적립을 확인하지 못함이다.
 - 취소와 승인 대기는 오류가 아니지만 결제를 시작하고 그 시도에서 적립까지 가지 못한 사유라 실패 이벤트의 `reason` 값으로 둔다. §4-2-9의 `client_invite_codeInput_failed`가 사용자 원인과 시스템 원인을 한 실패 이벤트의 값으로 나누는 것과 같다. eventType `canceled`를 따로 두면 결제 한 번의 끝 이벤트가 둘로 갈린다. 오류율은 `reason`이 `store_error`, `rejected`, `unconfirmed`인 것만 센다.
 - 실패는 결제를 시작한 흐름에서만 보낸다. 재전송이 실패하면 보내지 않으므로 같은 구매가 복귀마다 다시 실패해도 늘지 않는다. 첫 적립이 실패한 뒤 재전송으로 적립되면 같은 결제에 `failed` 하나와 `source=resend`의 `succeeded` 하나가 남는다.
-- 결제 하나의 끝 이벤트는 `succeeded`(`source=purchase`)와 `failed` 중 하나다. 예외는 적립을 기다리는 사이 로그인 회원이 바뀐 경우로, 끝 이벤트를 보내지 않는다.
+- 결제 하나의 끝 이벤트는 `succeeded`(`source=purchase`)와 `failed` 중 하나다. 예외는 적립을 요청하는 사이 로그인 회원이 바뀌었거나 로그아웃한 경우로, 끝 이벤트를 보내지 않는다.
 - 결제에 넣은 계정 식별값이 지금 로그인 회원과 다르거나 없는 구매는 적립을 요청하지 않고 이벤트도 보내지 않는다. 다른 회원의 구매가 지금 회원의 `user_id`에 붙지 않게 한다. 원래 회원이 돌아와 적립되면 `source=resend`의 완료다.
 - Android 대응: 결제 결과 `USER_CANCELED`는 `canceled`, 구매 상태 `PENDING`은 `pending`, 그 밖의 결제 결과 오류는 `store_error`다. 플랫폼별 발화 위치와 재전송 계기는 각 플랫폼 문서가 정한다. iOS는 [PAYMENT iOS 4-4-3](../spec/PAYMENT/CLIENT/IOS/4-4-EXECUTION.md#4-4-3-구매와-적립)이다.
 
