@@ -40,7 +40,7 @@ HTTP는 `URLProtocol` 대역으로 공통 헤더, 상태별 기본 변환, `URLE
 
 | 범위 | 수단과 판정 |
 |---|---|
-| 머지 조건 | PR 전 로컬 전체 검증(`scripts/verify.sh`: swift-format 검사, SwiftLint, 단위 테스트 전체, 시뮬레이터용 Debug 빌드, 앱 호스트 테스트([PAYMENT iOS I-345](../../../spec/PAYMENT/CLIENT/IOS/DECISIONS.md#i-345)))의 통과 기록이 PR 본문에 있고 PR의 끝 커밋에 대한 것일 것. CI는 두지 않음 ([I-184](DECISIONS.md#i-184)) |
+| 머지 조건 | PR 전 로컬 전체 검증(`scripts/verify.sh`: swift-format 검사, SwiftLint, 단위 테스트 전체, 시뮬레이터용 Debug 빌드, 앱 호스트 테스트([PAYMENT iOS I-345](../../../spec/PAYMENT/CLIENT/IOS/DECISIONS.md#i-345), StoreKit 테스트 구성 선등록 [I-192](DECISIONS.md#i-192)))의 통과 기록이 PR 본문에 있고 PR의 끝 커밋에 대한 것일 것. CI는 두지 않음 ([I-184](DECISIONS.md#i-184)) |
 | 코드 리뷰 | 모든 새 PR 전에 수행. diff로 정확성, 보안과 개인정보, 디자인 토큰과 문구 위치, MVI와 라우트 규칙, 계층 폴더 규칙과 허용 의존, 동시성 격리, 테스트와 명세 동기화 점검<br>남은 문제는 PR 리뷰 참고에 기록. 머지 조건에 포함되지 않음 |
 | 화면 검사 | UI를 바꾼 PR 전에 수행. Debug 빌드를 시뮬레이터에 설치하고 바뀐 화면의 캡처와 접근성 계층으로 라이트와 다크, 접근성 크기를 포함한 큰 글자, 이름 없는 조작 요소와 작은 터치 대상, 백그라운드 복귀 뒤 상태, 크래시 로그 확인. 공용 코드를 바꿨으면 홈, 스토리 상세, 채팅방, 제작 탭, 마이를 함께 확인<br>결과는 PR 화면 절에 기록. 머지 조건에 포함되지 않음 |
 | UI 테스트 | XCUITest는 로컬에서 실행. `scripts/verify.sh`에 포함하지 않음 |
