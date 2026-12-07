@@ -42,7 +42,7 @@
 | `Unauthorized` | 인증 거절 |
 | `AccountSuspended` | 정지 계정 |
 | `ProviderCancelled` | 사용자가 제공자 화면을 닫음. 실패 안내와 폴백 없음 |
-| `ProviderFailed(provider, diagnostic)` | 제공자 인증 실패. 제공자는 Google과 Kakao |
+| `ProviderFailed(provider, diagnostic)` | 제공자 인증 실패. 제공자는 Google, Kakao와 Apple |
 | `ProviderNotConfigured(provider)` | 빌드에 제공자 키가 없음. SDK 호출 전에 거름 |
 | `Unknown` | 분류하지 못한 실패 |
 
