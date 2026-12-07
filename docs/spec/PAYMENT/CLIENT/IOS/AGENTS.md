@@ -38,7 +38,7 @@ iOS 저장소 `manyak-ios`에는 타깃 선언만 있고 이 세트의 구현은
 | 앱 타깃 `Manyak` | 정책과 체험 조회 시작, 충전 목적지 조립, 친구 초대 줄 전달, 체험 저장소 정리 등록. 구매 앱 수명 객체 조립, 거래 갱신 관찰과 재전송 계기 |
 | 단위 테스트 | `ManyakCreditTests`의 충전 Store와 저장소, 구매 적립 경로와 구매 경로 검사, 앱 호스트 `ManyakAppTests`의 StoreKitTest, `ManyakCommonTests`의 부족과 내역 절차, `ManyakChatTests`의 채팅 메뉴 내역, `ManyakCreateTests`의 제작 부족 |
 
-옮겨 올 Android 원본의 문구는 iOS 대응 조사 기준 커밋의 [`feature/credit` 문구](https://github.com/KIM-N-KANG/manyak-android/blob/ccc93f77289fd960def116184c2c86c552e4124e/feature/credit/src/main/res/values/strings.xml)와 `core/designsystem`, `core/common`의 `strings.xml`에 있다. 그중 `credit_purchase_notice`와 `credit_purchase_notice_tooltip`은 옮기지 않는다. 구매 탭의 문구는 웹 충전 화면을 기준으로 한다. ([I-320](DECISIONS.md#i-320))
+옮겨 올 Android 원본의 문구는 iOS 대응 조사 기준 커밋의 [`feature/credit` 문구](https://github.com/KIM-N-KANG/manyak-android/blob/ccc93f77289fd960def116184c2c86c552e4124e/feature/credit/src/main/res/values/strings.xml)와 `core/designsystem`, `core/common`의 `strings.xml`에 있다. 그중 `credit_purchase_notice`와 `credit_purchase_notice_tooltip`은 옮기지 않는다. 구매 탭의 문구는 웹 충전 화면을 기준으로 한다. ([I-340](DECISIONS.md#i-340))
 
 <br>
 

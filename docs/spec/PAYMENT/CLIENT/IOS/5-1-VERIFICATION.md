@@ -27,6 +27,6 @@
 
 신규 시나리오는 실행 결과가 아니다. 단위 테스트는 실제 계정의 보상 지급, 서버 402, 백그라운드 복귀와 실기기 푸시를 대체하지 않으며 시뮬레이터 결과를 실기기 통과로 표시하지 않는다. App Store 심사의 판단은 이 검증으로 확인하지 않는다.
 
-앱 호스트 StoreKitTest의 거래는 로컬 StoreKit 구성 파일이 서명해 서버가 받지 않으므로 적립 요청은 대역으로 바꾼다. Sandbox와 운영 App Store의 결제, 서버 적립과 App Store 서버 알림은 PAYMENT-IOS-14의 수동 확인으로만 본다. 서버는 운영 환경에서 Sandbox 거래를 받지 않으므로([BACKEND 4-2-12](../../BACKEND/4-2-CONTRACT.md#4-2-12-app-store-구매-적립)) 운영 서버를 쓰는 TestFlight와 App Review의 Sandbox 결제는 적립되지 않는다. ([I-325](DECISIONS.md#i-325))
+앱 호스트 StoreKitTest의 거래는 로컬 StoreKit 구성 파일이 서명해 서버가 받지 않으므로 적립 요청은 대역으로 바꾼다. Sandbox와 운영 App Store의 결제, 서버 적립과 App Store 서버 알림은 PAYMENT-IOS-14의 수동 확인으로만 본다. 서버는 운영 환경에서 Sandbox 거래를 받지 않으므로([BACKEND 4-2-12](../../BACKEND/4-2-CONTRACT.md#4-2-12-app-store-구매-적립)) 운영 서버를 쓰는 TestFlight와 App Review의 Sandbox 결제는 적립되지 않는다. ([I-345](DECISIONS.md#i-345))
 
 시나리오는 iOS 요구사항과 실행 경계를 검증한다. ([2-2 요구사항](2-2-REQUIREMENTS.md), [4-4 실행](4-4-EXECUTION.md))

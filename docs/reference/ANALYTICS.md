@@ -270,6 +270,7 @@ P0 이벤트는 출시 전에 반드시 수집한다. P1 이벤트는 P0가 안�
 | P1 `구현` | client | `client_login_viewed`                                    |
 | P1 `구현` | client | `client_login_googleButton_clicked`                      |
 | P1 `구현` | client | `client_login_kakaoButton_clicked`                       |
+| P1 `구현` | client | `client_login_appleButton_clicked`                       |
 | P1 `구현` | client | `client_account_viewed`                                  |
 | P1 `구현` | client | `client_account_loginButton_clicked`                     |
 | P1 `구현` | client | `client_account_attendanceButton_clicked`                |
@@ -535,11 +536,12 @@ server 이벤트의 `error_type`은 `network`, `validation`, `server` 중 하나
 | `client_login_viewed` `구현`                          | P1       | 로그인 화면 진입                                 | 없음                                                                                                                         |
 | `client_login_googleButton_clicked` `구현`            | P1       | Google 로그인 버튼 클릭                          | 없음                                                                                                                         |
 | `client_login_kakaoButton_clicked` `구현`             | P1       | 카카오 로그인 버튼 클릭(KNK-721)                 | 없음                                                                                                                         |
+| `client_login_appleButton_clicked` `구현`             | P1       | Apple 로그인 버튼 클릭. iOS만(KNK-2379)          | 없음                                                                                                                         |
 | `client_login_oauthError_shown` `구현`                | P0       | OAuth 콜백 실패로 `/login` 복귀 시 NextAuth `error` 쿼리 감지(KNK-721) | `error_code` (string, 필수, 웹은 NextAuth error 값, 앱은 `DomainError` 종류 이름), `provider` (string, 시작 provider를 알 수 없으면 null)                     |
 | `client_account_viewed` `구현`                        | P1       | 마이 페이지 진입                                 | 없음                                                                                                                         |
 | `client_account_loginButton_clicked` `구현`           | P1       | 마이 페이지 프로필 헤더 로그인 버튼 클릭(게스트) | 없음                                                                                                                         |
 | `client_account_logoutButton_clicked` `구현`          | P1       | 마이 페이지 로그아웃 클릭                        | 없음                                                                                                                         |
-| `client_account_linkAccountButton_clicked` `구현`     | P1       | 마이 페이지 계정 연동 버튼 클릭(KNK-740)         | `provider` (string, 필수, 연동 **대상** provider, `google`, `kakao`)                                                       |
+| `client_account_linkAccountButton_clicked` `구현`     | P1       | 마이 페이지 계정 연동 버튼 클릭(KNK-740)         | `provider` (string, 필수, 연동 **대상** provider, `google`, `kakao`, iOS만 `apple`)                                                     |
 | `server_login_googleLogin_processed_succeeded` `구현` | P0       | Google 로그인 처리 성공                          | `is_new_user` (boolean, 필수)                                                                                                |
 | `server_login_googleLogin_processed_failed` `구현`    | P0       | Google 로그인 처리 실패                          | `error_type` (string, 필수)                                                                                                  |
 | `server_login_kakaoLogin_processed_succeeded` `구현`  | P0       | Kakao 로그인 처리 성공(KNK-721)                  | `is_new_user` (boolean, 필수)                                                                                                |

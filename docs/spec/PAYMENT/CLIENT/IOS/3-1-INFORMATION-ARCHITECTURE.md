@@ -16,4 +16,4 @@
 | 무료 충전의 친구 초대 | 같은 탭 스택의 친구 초대 | ACCOUNT의 초대 화면 |
 | 회원 채팅 메뉴의 이프 내역 | 채팅방 위 이프 내역 시트 | 첫 페이지. 배치와 흐름은 CHAT |
 
-이프 충전은 진입한 탭의 스택에 쌓이고 탭 바를 숨긴다. 구매는 충전 화면의 구매 탭과 App Store 결제 시트에서 끝나며 별도 구매 화면, 결제 확인 화면과 웹 충전 화면으로 가는 진입은 두지 않는다. 처음 탭의 조건은 iOS 요구사항, 탭 바와 푸시 목적지의 탭은 공통 UI, 알림함 카드의 이동은 NOTIFICATION이 정한다. ([2-2-1](2-2-REQUIREMENTS.md#2-2-1-충전-화면), [I-321](DECISIONS.md#i-321), [루트와 셸](../../../../ui/IOS/3-1-INFORMATION-ARCHITECTURE.md#3-1-1-루트와-셸), [진입 목적지](../../../../ui/IOS/3-1-INFORMATION-ARCHITECTURE.md#3-1-2-진입-목적지), [NOTIFICATION iOS 목적지](../../../NOTIFICATION/CLIENT/IOS/3-1-INFORMATION-ARCHITECTURE.md#3-1-1-목적지))
+이프 충전은 진입한 탭의 스택에 쌓이고 탭 바를 숨긴다. 구매는 충전 화면의 구매 탭과 App Store 결제 시트에서 끝나며 별도 구매 화면, 결제 확인 화면과 웹 충전 화면으로 가는 진입은 두지 않는다. 처음 탭의 조건은 iOS 요구사항, 탭 바와 푸시 목적지의 탭은 공통 UI, 알림함 카드의 이동은 NOTIFICATION이 정한다. ([2-2-1](2-2-REQUIREMENTS.md#2-2-1-충전-화면), [I-341](DECISIONS.md#i-341), [루트와 셸](../../../../ui/IOS/3-1-INFORMATION-ARCHITECTURE.md#3-1-1-루트와-셸), [진입 목적지](../../../../ui/IOS/3-1-INFORMATION-ARCHITECTURE.md#3-1-2-진입-목적지), [NOTIFICATION iOS 목적지](../../../NOTIFICATION/CLIENT/IOS/3-1-INFORMATION-ARCHITECTURE.md#3-1-1-목적지))
