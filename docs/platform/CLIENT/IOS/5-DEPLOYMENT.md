@@ -15,7 +15,7 @@
 | 평문 통신 | App Transport Security 예외 없음 ([I-191](DECISIONS.md#i-191)) | 예외 없음 |
 | 제공자와 분석 키 | Debug용 Google iOS 클라이언트 ID와 서버 클라이언트 ID, Kakao 네이티브 앱 키, Amplitude 키 | Release용 같은 네 값 |
 | Crashlytics | 수집 끔 | 수집 켬. 기기 빌드(Archive 포함)마다 빌드 단계가 dSYM 업로드. Firebase 설정 파일이 없으면 기기 빌드 실패 ([I-188](DECISIONS.md#i-188)) |
-| 포맷과 린트 | 빌드에서 swift-format 검사와 SwiftLint 실행. 위반 시 빌드 실패 | 같음 |
+| 포맷과 린트 | 빌드에서 swift-format 검사와 SwiftLint 실행. 위반 시 빌드 실패. SwiftLint는 0.65.1 고정 바이너리를 SHA-256으로 확인해 씀 ([I-193](DECISIONS.md#i-193)) | 같음. Xcode Cloud도 같은 버전 |
 
 | 값 | 저장과 주입 |
 |---|---|

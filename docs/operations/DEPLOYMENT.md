@@ -212,7 +212,7 @@ Release Archive는 Xcode Cloud 워크플로가 `main` 변경마다 만들어 Tes
 - **서명 자산은 저장소, 문서와 다른 실행 환경에 두지 않는다.** 서명은 Xcode Cloud의 Apple 관리 클라우드 서명이라 배포 인증서, 프로비저닝 프로파일과 App Store Connect 키를 내보내거나 보관하지 않는다. ([I-193](../platform/CLIENT/IOS/DECISIONS.md#i-193))
 - **Release 주입값**은 커밋하지 않는 비밀값 xcconfig에서 읽는다(Google iOS 클라이언트 ID, 서버 클라이언트 ID, Kakao 네이티브 앱 키, Amplitude 키). 저장소에는 예시 파일만 둔다. Xcode Cloud에서는 `App/ci_scripts/ci_post_clone.sh`가 워크플로 환경 변수(비밀)로 이 파일과 서명 팀 xcconfig를 만들고, 값이 하나라도 비면 빌드를 멈춰 빈 키로 TestFlight에 올라가지 않게 한다. 운영 서버 주소 `https://api.manyak.app/api/v1/`은 Release 구성에 고정한다. 키 값과 실제 경로는 문서에도 저장소에도 적지 않는다. ([5-1 빌드와 환경](../platform/CLIENT/IOS/5-DEPLOYMENT.md#5-1-빌드와-환경))
 - **`GoogleService-Info.plist`는 저장소에 커밋한다.** 새 작업 환경이 비밀값 없이 빌드하고 테스트한다. 서버 FCM, Android와 같은 Firebase 프로젝트에 iOS 앱을 추가하며 환경별로 나누지 않는다. Debug는 Crashlytics 수집을 끈다. APNs 인증 키는 Firebase 콘솔에만 등록하고 저장소와 문서에 두지 않는다. ([I-021](../platform/CLIENT/IOS/DECISIONS.md#i-021))
-- 난독화는 적용하지 않는다. Archive마다 빌드 단계가 dSYM을 Crashlytics에 올린다. 빌드 단계의 SwiftLint는 같은 스크립트가 설치한다.
+- 난독화는 적용하지 않는다. Archive마다 빌드 단계가 dSYM을 Crashlytics에 올린다. 빌드 단계의 SwiftLint는 0.65.1로 고정하고 로컬과 Xcode Cloud 모두 GitHub 릴리스 바이너리를 SHA-256으로 확인해 쓴다([I-193](../platform/CLIENT/IOS/DECISIONS.md#i-193)).
 
 <br>
 
