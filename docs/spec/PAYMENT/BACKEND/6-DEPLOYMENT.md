@@ -91,6 +91,7 @@ Play Console은 앱마다 토픽 하나만 받으므로 두 환경의 구독이 
 | `MANYAK_GOOGLE_PLAY_RTDN_SERVICE_ACCOUNT_EMAIL` | 빈 값 | dev 설정과 운영 `services/server.env` | 푸시 구독의 OIDC 토큰을 서명하는 서비스 계정 이메일<br>비어 있으면 실시간 알림 비활성 |
 | `MANYAK_APP_STORE_API_KEY_ID` | 빈 값 | dev 설정과 운영 `services/server.env` | 인앱 구매 키의 키 ID<br>비어 있으면 알림 이력 대사 비활성 |
 | `MANYAK_APP_STORE_API_ISSUER_ID` | 빈 값 | dev 설정과 운영 `services/server.env` | App Store Connect의 발급자 ID<br>비어 있으면 알림 이력 대사 비활성 |
+| `MANYAK_SLACK_PAYMENT_WEBHOOK_URL` | 빈 값 | 운영 호스트 비밀값 파일 | 결제와 환불 Slack 알림. 비어 있으면 생략 |
 | `MANYAK_APP_STORE_API_PRIVATE_KEY` | 빈 값 | dev 비밀값과 운영 호스트 비밀값 파일 | 인앱 구매 키의 PEM 원문<br>비어 있으면 알림 이력 대사 비활성, 형식이 잘못되면 기동 실패 |
 
 상품 6종의 수량, 웹 가격, 앱 가격, 결제창 주소는 설정 파일의 고정값이다. 해당 환경 변수는 없다. 테스트 구매 허용, 무효 구매 대사와 알림 이력 대사의 주기와 조회 구간, App Store Server API의 주소(개발은 Sandbox)도 설정 파일이나 프로파일의 고정값이다. 두 대사의 실행 여부와 첫 실행 지연은 선차감 대사의 `MANYAK_CREDIT_RECONCILIATION_ENABLED`, `MANYAK_CREDIT_RECONCILIATION_INITIAL_DELAY_MS`를 함께 쓴다. 테스트 구매는 `dev` 프로파일만 허용한다.
