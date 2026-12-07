@@ -30,15 +30,15 @@ iOS 저장소 `manyak-ios`에는 타깃 선언만 있고 이 세트의 구현은
 
 | 계획 모듈 | 맡는 범위 |
 |---|---|
-| `ManyakCredit` | 이프 충전 화면과 Store, 출석과 내역 API, 정책과 체험 저장소 구현. `AttendanceClaimer`와 내역, 정책, 체험 포트 구현 |
+| `ManyakCredit` | 이프 충전 화면과 Store, 출석과 내역 API, 정책과 체험 저장소 구현. `AttendanceClaimer`와 내역, 정책, 체험 포트 구현. 구매 탭, 상품 목록과 App Store 구매 적립 API, `CreditPurchases`, StoreKit 2 구현 `StoreKitBilling` |
 | `ManyakCommon` | `CreditPolicy`, 체험, 출석, 내역 조회와 회원 잔액 포트(`MemberCreditAccess`), 내역 줄 entity, 부족 절차 `CreditShortageController`와 내역 절차 |
 | `ManyakMy` | `MemberCreditAccess` 구현(회원 정보 기준 저장소) |
 | `ManyakDesignSystem` | 이프 마크와 수치, 잔액 카드, 부족 시트, 내역 행과 목록 상태 |
-| `ManyakNavigation` | 이프 충전 라우트 값과 푸시 경로의 `tab` 해석 |
-| 앱 타깃 `Manyak` | 정책과 체험 조회 시작, 충전 목적지 조립, 친구 초대 줄 전달, 체험 저장소 정리 등록 |
-| 단위 테스트 | `ManyakCreditTests`의 충전 Store와 저장소, `ManyakCommonTests`의 부족과 내역 절차, `ManyakChatTests`의 채팅 메뉴 내역, `ManyakCreateTests`의 제작 부족 |
+| `ManyakNavigation` | 이프 충전 라우트 값(처음 탭)과 푸시 경로의 `tab` 해석 |
+| 앱 타깃 `Manyak` | 정책과 체험 조회 시작, 충전 목적지 조립, 친구 초대 줄 전달, 체험 저장소 정리 등록. 구매 앱 수명 객체 조립, 거래 갱신 관찰과 재전송 계기 |
+| 단위 테스트 | `ManyakCreditTests`의 충전 Store와 저장소, 구매 적립 경로와 구매 경로 검사, 앱 호스트 `ManyakAppTests`의 StoreKitTest, `ManyakCommonTests`의 부족과 내역 절차, `ManyakChatTests`의 채팅 메뉴 내역, `ManyakCreateTests`의 제작 부족 |
 
-옮겨 올 Android 원본의 문구는 iOS 대응 조사 기준 커밋의 [`feature/credit` 문구](https://github.com/KIM-N-KANG/manyak-android/blob/ccc93f77289fd960def116184c2c86c552e4124e/feature/credit/src/main/res/values/strings.xml)와 `core/designsystem`, `core/common`의 `strings.xml`에 있다. 그중 `credit_purchase_notice`와 `credit_purchase_notice_tooltip`은 옮기지 않는다. ([I-080](DECISIONS.md#i-080))
+옮겨 올 Android 원본의 문구는 iOS 대응 조사 기준 커밋의 [`feature/credit` 문구](https://github.com/KIM-N-KANG/manyak-android/blob/ccc93f77289fd960def116184c2c86c552e4124e/feature/credit/src/main/res/values/strings.xml)와 `core/designsystem`, `core/common`의 `strings.xml`에 있다. 그중 `credit_purchase_notice`와 `credit_purchase_notice_tooltip`은 옮기지 않는다. 구매 탭의 문구는 웹 충전 화면을 기준으로 한다. ([I-320](DECISIONS.md#i-320))
 
 <br>
 
