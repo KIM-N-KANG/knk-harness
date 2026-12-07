@@ -70,7 +70,7 @@
 | `MANYAK_APPLE_TOKEN_ENCRYPTION_KEY` | 빈 값 | dev 비밀값과 운영 호스트 비밀값 파일 | base64로 쓴 32바이트 키<br>비면 갱신 토큰을 저장하지 않고 탈퇴 때는 요청의 코드로만 철회<br>형식이 틀리면 기동 실패<br>바꾸면 기존 암호문을 읽지 못해 탈퇴 때 코드 경로로 넘어감 |
 | `MANYAK_APPLE_PRIVATE_KEY` | 빈 값 | dev 비밀값과 운영 호스트 비밀값 파일 | `.p8` 내용<br>머리줄과 꼬리줄, 줄바꿈, `\n` 표기는 있어도 없어도 됨 |
 | `MANYAK_AUTH_CONSENT_TOKEN_TTL` | `PT10M` | 주입 없음 | |
-| `MANYAK_AUTH_CONSENT_GATE_ENABLED` | `false` | 주입 없음 | 미동의 회원 서버 게이트 |
+| `MANYAK_AUTH_CONSENT_GATE_ENABLED` | `false` | 운영 `services/server.env`(2026-12-14부터 `true`) | 미동의 회원 서버 게이트<br>켜면 현행 필수 동의가 없는 회원 토큰의 요청을 403 `CONSENT_REQUIRED`로 막고 동의 조회와 기록, 탈퇴 등 허용 목록만 통과([5-1-3](5-1-SECURITY.md)) |
 
 발급자, 접근 토큰과 갱신 토큰 수명, 회전 유예, 재인증 허용 범위는 설정 파일의 고정값이다. 링크 코드 수명은 코드 기본값이다. 해당 환경 변수는 없다.
 
@@ -80,8 +80,8 @@
 
 | 이름 | 기본값 | 주입 출처 | 비고 |
 |---|---|---|---|
-| `MANYAK_LEGAL_TERMS_VERSION` | `v1.4` | 주입 없음 | 웹 콘텐츠의 `version`과 같은 값 |
-| `MANYAK_LEGAL_PRIVACY_VERSION` | `v1.8` | 주입 없음 | 웹 콘텐츠의 `version`과 같은 값 |
+| `MANYAK_LEGAL_TERMS_VERSION` | `v1.4` | 운영 `services/server.env`(2026-12-14부터 `v1.6`) | 재동의가 필요한 개정에서만 올림([웹 W-043](../CLIENT/WEB/DECISIONS.md#w-043), [W-052](../CLIENT/WEB/DECISIONS.md#w-052)) |
+| `MANYAK_LEGAL_PRIVACY_VERSION` | `v1.8` | 운영 `services/server.env`(2026-12-14부터 `v1.13`) | 재동의가 필요한 개정에서만 올림([웹 W-043](../CLIENT/WEB/DECISIONS.md#w-043), [W-052](../CLIENT/WEB/DECISIONS.md#w-052)) |
 | `MANYAK_LEGAL_GUEST_PRIVACY_VERSION` | `v1.0` | 주입 없음 | 게스트 발췌문 버전 |
 
 <br>

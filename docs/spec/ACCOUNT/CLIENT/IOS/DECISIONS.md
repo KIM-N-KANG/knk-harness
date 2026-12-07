@@ -478,3 +478,23 @@
 | 이유 | 회원 suite는 로그아웃과 토큰 없는 시작에서 통째로 지워져 별도 정리 항목이 필요 없다. 키를 바꿔도 다시 로그인할 때까지 확인이 빠질 뿐이라 되돌리기 쉽다. |
 | 영향 | 앱 업데이트 전에 Apple로 로그인한 세션은 없으므로 이전 세션 이관은 없다. 실제 철회 왕복은 실기기에서만 확인할 수 있다([5-1-2](5-1-VERIFICATION.md#5-1-2-기기-시나리오) ACCOUNT-IOS-16). |
 | 근거 | [KNK-2379](https://kimandkang.atlassian.net/browse/KNK-2379), manyak-ios KNK-2379 PR의 `AppleSignInRecord`, `AppleCredentialWatch`, `AppleCredentialWatchTests` |
+
+<br>
+
+<a id="i-323"></a>
+<a id="i-323-ios-출시-기준일을-약관-v16-시행일-뒤로-당김"></a>
+
+**I-323. iOS 출시 기준일을 약관 v1.6 시행일 뒤로 당김**
+
+| 항목 | 내용 |
+|---|---|
+| 날짜 | 2026-12-07 |
+| 상태 | Accepted |
+| 관계 | [I-320](#i-320)과 [PAYMENT I-340](../../../PAYMENT/CLIENT/IOS/DECISIONS.md#i-340)의 승인 근거 중 "약관 시행일(2027-01-07) 뒤에 한 번에 출시"를 대체한다. 두 결정의 채택 내용은 그대로다. 약관 일정은 [웹 W-052](../WEB/DECISIONS.md#w-052), 공지 기간은 [PAYMENT 30번 결정](../../../PAYMENT/BACKEND/DECISIONS.md) |
+| 승인 근거 | 2026-12-07 사용자 결정 |
+| 배경 | iOS 앱, Apple 로그인과 App Store 결제를 반영한 약관 v1.6은 처음에 2027-01-07 시행으로 공지했다. 같은 날 공지를 고쳐 v1.5를 합친 v1.6과 처리방침 v1.13을 2026-12-14에 시행하고, 부정 환불 조항만 v1.7로 나눠 2027-01-07에 시행한다. |
+| 채택 | Apple 로그인과 인앱 결제를 넣은 iOS 앱은 약관 v1.6과 처리방침 v1.13의 시행일(2026-12-14) 이후 출시한다. |
+| 대안 | 2027-01-07 뒤 출시 유지 |
+| 이유 | 약관 일정이 v1.6(2026-12-14)과 v1.7(2027-01-07)로 나뉘었고, iOS 앱 제공, Apple 로그인과 App Store 결제 조항은 v1.6에 있다. |
+| 영향 | 출시는 2026-12-14의 웹 약관 배포와 서버 동의 요구 버전 변경 뒤에 한다. 2027-01-06까지의 앱 구매에는 부정 환불 조항이 없다. |
+| 근거 | [2026-12-07 공지](https://manyak.app/notices/519b2549-121b-4086-9c54-9eb59617710f), [KNK-2355](https://kimandkang.atlassian.net/browse/KNK-2355), [KNK-2376](https://kimandkang.atlassian.net/browse/KNK-2376) |
