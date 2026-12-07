@@ -12,6 +12,7 @@
 | 출석 | [출석 보상](../BACKEND/4-2-CONTRACT.md#4-2-6-출석-보상) | 지급과 이미 출석한 결과 구분, 회원 정보 재조회 |
 | 내역 | [이용내역 조회](../BACKEND/4-2-CONTRACT.md#4-2-7-이용내역-조회) | 서버 순서와 커서 유지, 사유 라벨과 날짜 변환 |
 | 웹 상품과 주문 | [상품 목록](../BACKEND/4-2-CONTRACT.md#4-2-2-상품-목록-조회), [주문 생성](../BACKEND/4-2-CONTRACT.md#4-2-8-웹-충전-주문-생성), [주문 조회](../BACKEND/4-2-CONTRACT.md#4-2-9-주문-조회) | 웹 가격, 결제 이동과 적립 확인 |
+| App Store 구매 | [상품 목록](../BACKEND/4-2-CONTRACT.md#4-2-2-상품-목록-조회), [App Store 구매 적립](../BACKEND/4-2-CONTRACT.md#4-2-12-app-store-구매-적립) | iOS. 서버 수량과 App Store 가격, `appAccountToken`, 200 뒤 거래 종료와 재전송 |
 | 채팅 가격 | [CHAT 모델 목록](../../CHAT/BACKEND/4-2-CONTRACT.md#4-2-14-모델-목록) | CHAT의 모델별 적용가 사용 |
 
 <br>

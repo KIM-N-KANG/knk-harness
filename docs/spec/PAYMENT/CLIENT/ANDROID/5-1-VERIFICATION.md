@@ -13,8 +13,14 @@
 | PAYMENT-ANDROID-05 | PAYMENT-US-004 | 제작 부족 시트에서 충전, 저장 실패 또는 충돌, 저장 성공 | 실패는 시트와 퍼널 유지. 성공은 제작 탭 위 충전, 뒤로가기로 초안 카드 | 제작 부족 테스트와 기기 |
 | PAYMENT-ANDROID-06 | PAYMENT-US-006 | 내역 첫 조회, 다음 페이지 실패, 새로고침 실패 | 첫 조회 오류와 부분 오류 구분, 기존 항목 유지, 커서 그대로 전달 | 충전 ViewModel 테스트 |
 | PAYMENT-ANDROID-07 | PAYMENT-US-006 | KST 날짜 경계, 만료 기록, 알 수 없는 사유 | 발생일과 만료일 구분, 일반 변동으로 행 표시 | 날짜와 표시 단위 테스트 |
-| PAYMENT-ANDROID-08 | PAYMENT-US-006, PAYMENT-US-007 | HTTPS 충전 딥링크의 history, purchase, 다른 값과 UTM, 회전 | history만 내역, 나머지 무료 충전. 선택 유지, 구매 탭과 Play 결제 없음 | 내비게이션 단위 테스트와 기기 |
+| PAYMENT-ANDROID-08 | PAYMENT-US-006, PAYMENT-US-007 | HTTPS 충전 딥링크의 purchase, free, history, 다른 값과 UTM, 회전 | 각 값의 탭, 나머지 구매. 선택 유지, 웹 구매 안내 없음 | 내비게이션 단위 테스트와 기기 |
 | PAYMENT-ANDROID-09 | PAYMENT-US-001, PAYMENT-US-006 | 회원 채팅 메뉴의 내역 첫 조회, 다음 페이지 성공과 실패, 여러 페이지 뒤 새로고침, 조회 중 닫기와 다시 열기 | 충전 내역 탭과 같은 행과 상태, 다시 열면 첫 페이지, 새로고침은 응답까지 목록 유지 후 커서 없는 첫 페이지 하나로 교체, 닫은 뒤 늦은 응답 미반영 | 채팅 메뉴 테스트와 기기 |
+| PAYMENT-ANDROID-10 | PAYMENT-US-007 | 라이선스 테스터로 상품 선택, 결제 완료, 연타 | Google Play 가격과 서버 수량 표시, 결제 하나만 시작, 적립 총량 안내와 잔액 재조회, 같은 상품 재구매 가능 | 내부 테스트 트랙 기기 |
+| PAYMENT-ANDROID-11 | PAYMENT-US-007 | 결제 완료 직후 네트워크 차단 또는 앱 종료, 다시 실행 | 소비되지 않은 구매를 다시 보내 한 번만 적립 | 내부 테스트 트랙 기기 |
+| PAYMENT-ANDROID-12 | PAYMENT-US-007 | 결제 취소, 결제 실패, 결제 대기 뒤 완료 | 취소는 안내 없음, 실패는 적립 없음, 대기는 완료 뒤 적립 | 구매 ViewModel 단위 테스트와 기기 |
+| PAYMENT-ANDROID-13 | PAYMENT-US-007 | 회원 A로 결제 완료 직후 로그아웃, 회원 B로 로그인, 다시 A로 로그인 | B에게 적립 없음, A로 돌아오면 A에게 적립 | 기기 |
+| PAYMENT-ANDROID-14 | PAYMENT-US-006, PAYMENT-US-007 | 구매를 Play Console에서 환불 | 서버 대사 뒤 내역에 구매 환불, 잔액 감소 | 내부 테스트 트랙 기기 |
+| PAYMENT-ANDROID-15 | PAYMENT-US-007 | 서버 상품 목록 실패, Google Play 상품 조회 실패 | 상품 영역 오류와 재시도, 고정 가격 없음 | 구매 ViewModel 단위 테스트 |
 
 <br>
 

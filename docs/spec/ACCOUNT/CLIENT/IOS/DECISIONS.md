@@ -10,7 +10,7 @@
 - 상태와 구현 설명은 원본의 기록 시점을 기준으로 해석한다. 현재 적용 여부나 배포 완료를 과거 기록만으로 단정하지 않는다.
 - 결정이 바뀌면 새 ID로 기록하고 대체하는 결정과 적용 범위를 명시한다.
 - 원문에 구분되지 않은 배경, 대안과 영향은 추측해서 보충하지 않는다.
-- 이 세트의 iOS 결정 ID는 I-060부터 I-079까지 쓴다. 사용자가 확인하기 전의 작성 중 결정은 상태를 Proposed로 둔다.
+- 이 세트의 iOS 결정 ID는 I-060부터 I-079까지, 이어서 I-320부터 I-339까지 쓴다([C-034](../../../../reference/decisions/DOCUMENTATION.md#c-034)). 사용자가 확인하기 전의 작성 중 결정은 상태를 Proposed로 둔다.
 
 <br>
 
@@ -26,7 +26,7 @@
 | 항목 | 내용 |
 |---|---|
 | 날짜 | 2026-11-28 |
-| 상태 | Accepted |
+| 상태 | Superseded by [I-320](#i-320). 서버가 `apple` 제공자를 더해 iOS는 Sign in with Apple을 넣고 출시함 |
 | 관계 | Android [A-002](../ANDROID/DECISIONS.md#a-002)의 로그인 필수 모델을 iOS에도 적용 |
 | 승인 근거 | KNK-2154 작업 대화에서 사용자가 확정했다 |
 | 배경 | 서버 소셜 인증의 제공자는 `google`, `kakao`뿐이다(dev OpenAPI 2026-11-26 조회, 재인증 요청 스키마에만 `APPLE`, `NAVER` 값이 보임). App Store 심사 지침 4.8은 서드파티 소셜 로그인으로 주 계정을 만드는 앱에 동등한 로그인 서비스를 요구하고 Sign in with Apple이 이를 충족한다는 자료가 있다(2026-11-26 웹 확인). 지침 원문과 예외 조항은 확인하지 않았다. |
@@ -415,3 +415,66 @@
 | 이유 | 저장 세션의 시작 화면 위 시트와 같은 바탕 위에 놓여 두 경로의 시트가 같게 보인다. 같은 시뮬레이터 라이트 모양에서 시트 바탕이 #E7E7E7 정도로 밝아져 안내 글자 대비가 약 5:1이 된다. |
 | 영향 | 시트가 떠 있는 동안 로그인 화면의 배경 그림과 제목이 보이지 않는다. 시트가 닫히면 로그인 화면이 다시 보이고 가입 완료 뒤에는 동의 확인 진행 표시가 보인다. 기기 다크 모양에서는 바탕과 시트가 어둡게 보인다. iOS 26 런타임의 시트 재질은 확인하지 못했다. |
 | 근거 | [KNK-2188](https://kimandkang.atlassian.net/browse/KNK-2188), manyak-ios KNK-2188 PR의 `LoginGraph`와 시뮬레이터 캡처, manyak-ios KNK-2187 PR 본문 캡처 04 |
+
+<br>
+
+<a id="i-320"></a>
+<a id="i-320-ios-로그인과-연동-제공자에-sign-in-with-apple을-더함"></a>
+
+**I-320. iOS 로그인과 연동 제공자에 Sign in with Apple을 더함**
+
+| 항목 | 내용 |
+|---|---|
+| 날짜 | 2026-12-07 |
+| 상태 | Accepted |
+| 관계 | [I-060](#i-060)을 대체한다. 서버 계약은 [BACKEND 4-2-2 소셜 인증](../../BACKEND/4-2-CONTRACT.md#4-2-2-소셜-인증), [4-2-8 연동 재인증](../../BACKEND/4-2-CONTRACT.md#4-2-8-연동-재인증), [4-2-9 계정 연동](../../BACKEND/4-2-CONTRACT.md#4-2-9-계정-연동) |
+| 승인 근거 | 2026-12-07 사용자 결정. Apple 로그인과 인앱 결제를 모두 넣어 약관 시행일(2027-01-07) 뒤에 한 번에 출시한다 |
+| 배경 | I-060은 서버에 `apple` 제공자가 없어 App Store 심사 지침 4.8 반려 위험을 감수했다. 그 뒤 서버가 `/auth/social/apple`, 재인증 `APPLE`, `/auth/links/apple`과 Apple `nonce` 검증, 탈퇴 때 Apple 토큰 철회를 갖췄다(dev Swagger와 BACKEND 문서 2026-12-07 확인). |
+| 채택 | iOS 로그인, 연동 재인증, 계정 연동의 제공자에 Apple을 더한다. 요청마다 새 `nonce`를 만들어 Apple에는 SHA-256 해시를, 서버에는 원문을 보낸다. 로그인과 연동은 `authorizationCode`를 함께 보낸다. 이메일 범위만 요청하고 이름과 이메일은 서버로 보내지 않는다. 탈퇴는 본문 없이 보내고 철회는 서버가 저장한 토큰으로 한다. Android와 웹에는 Apple 로그인이 없다. |
+| 대안 | Apple 없이 제출(I-060): 심사 지침 4.8 반려 시 서버와 앱 변경, 재심사가 출시 일정에 더해진다 |
+| 이유 | 서버 계약이 준비됐고 출시를 약관 시행일 뒤로 미뤄 일정 여유가 생겼다. 반려 위험을 출시 전에 없앤다. |
+| 영향 | `AuthProvider`에 `apple`이 생겨 연동 칩, 연동 목록과 분석의 제공자 값에 Apple이 더해진다. App ID의 Sign in with Apple 기능과 프로비저닝 프로파일 재발급, 서버의 Apple 환경 변수가 배포 전제다([6-1](6-DEPLOYMENT.md#6-1-공급자-설정)). Apple 계정으로 가입한 회원은 Android와 웹에서 로그인할 수 없고 다른 제공자를 연동해야 다른 플랫폼을 쓴다. |
+| 근거 | [KNK-2379](https://kimandkang.atlassian.net/browse/KNK-2379), manyak-ios KNK-2379 PR의 `ProviderCredential`, `AppleNonce`, `SocialSignInTests`, `AccountLinkerTests` |
+
+<br>
+
+<a id="i-321"></a>
+<a id="i-321-apple-버튼은-시스템-버튼을-카카오와-google-사이에-같은-높이로-둠"></a>
+<a id="i-321-apple-버튼은-사용자가-준-로고로-직접-그려-카카오와-google-사이에-같은-모양으로-둠"></a>
+<a id="i-321-apple-버튼은-사용자가-준-로고로-직접-그려-다른-로그인-버튼과-같은-모양으로-맨-아래에-둠"></a>
+<a id="i-321-apple-버튼은-사용자가-준-로고로-직접-그려-다른-로그인-버튼과-같은-모양과-문구로-카카오와-google-사이에-둠"></a>
+
+**I-321. Apple 버튼은 사용자가 준 로고로 직접 그려 다른 로그인 버튼과 같은 모양과 문구로 카카오와 Google 사이에 둠**
+
+| 항목 | 내용 |
+|---|---|
+| 날짜 | 2026-12-07 |
+| 상태 | Accepted |
+| 관계 | [I-320](#i-320)의 로그인 화면 표현. [3-3-1](3-3-LAYOUT.md#3-3-1-공통-화면의-ios-표현). 버튼 문구는 Android와 같은 문장을 쓰는 규칙([UI iOS I-041](../../../../ui/IOS/DECISIONS.md#i-041))의 예외다 |
+| 승인 근거 | 2026-12-07 사용자 지시(직접 그린 버튼, 사용자가 준 로고): "애플 로그인에 로고는 이거 사용해주고, 로고 크기랑 폰트 같은건 다른 것들이랑 동일하게 맞춰줘. 그리고 구글 로그인 같은 경우에는 조금 더 회색으로 해도 될 것 같은데 가이드에서 색상 한 번 확인해봐." 2026-12-07 사용자 결정(문구 크기): 지침 비율과 14pt 중 "네, 14pt로". 2026-12-07 사용자 지시(순서, KNK-2384): "위치도 애플 로그인을 가장 아래로 해줘". 2026-12-07 사용자 결정(문구와 순서, KNK-2386): 문구를 "\~로 로그인"으로 통일하고 Android도 같이 맞추자는 제안에 "그렇게 통일하고, 그냥 위치로 중간으로 다시 되돌려놔줘". 같은 날 맨 아래로 옮겼던 Apple을 가운데로 되돌렸다. 로고 출처 확인이 남아 Proposed다<br>2026-12-07 사용자 승인("승인"). 함께 확정: Apple 로고는 사용자가 준 파일을 유지("지금 파일 유지"), 웹 로그인 문구는 "~로 시작하기"를 유지("웹은 그대로")해 iOS, Android와 다르다 |
+| 배경 | KNK-2379는 시스템 버튼(`ASAuthorizationAppleIDButton`)을 썼다. 시스템 버튼은 문구를 버튼 높이에 비례하는 시스템 글꼴로 그려 48pt 버튼에서 로고 약 11×14pt, 문구 약 20.6pt semibold가 되어 다른 버튼(로고 20pt, 문구 14pt Pretendard Medium)보다 크고 굵게 보였다. Apple HIG의 custom button 규정(2026-12-07 확인)은 직접 그린 버튼을 허용하되 문구를 Sign in with Apple, Sign up with Apple, Continue with Apple 셋으로, 로고와 문구 색을 버튼 안에서 모두 검정이나 모두 흰색으로 제한한다. 문구 글꼴, 굵기, 크기와 모서리는 바꿀 수 있지만 문구 크기와 버튼 높이는 시스템과 같은 비율(문구가 높이의 43%)이어야 하고, 문구와 오른쪽 끝 사이는 폭의 8% 이상, 최소 크기는 140×30pt이며 다른 로그인 버튼보다 작으면 안 된다. 로고는 Apple Design Resources의 그림만 쓰고 직접 만든 로고를 쓰지 말라고 하며, 로고 크기는 small, medium, large 중에서 골라 다른 로그인 버튼의 로고와 맞출 수 있다. Google 브랜드 지침은 밝은(#FFFFFF 바탕, #747775 1px 테두리, #1F1F1F 문구), 어두운(#131314 바탕, #8E918F 1px 테두리, #E3E3E3 문구), 중립(#F2F2F2 바탕, 테두리 없음, #1F1F1F 문구) 세 테마만 허용하고 기존 버튼은 이미 중립 테마다. 문구 지침(2026-12-07 확인): Apple은 위 세 문구만 허용하고 시스템 한국어는 Sign in with Apple이 "Apple로 로그인", Continue with Apple이 "Apple로 계속하기", Sign up with Apple이 "Apple로 등록"이다(iOS 27.2 시뮬레이터의 AuthKitUI 문구표와 `SignInWithAppleButton`이 그린 문구로 확인). Google은 Sign in with Google, Sign up with Google, Continue with Google을 권장하고 앱 언어로 옮기는 것을 허용하며 권장한다. 카카오 로그인 디자인 가이드는 국문 완성형 "카카오 로그인"과 축약형 "로그인"을 기본 레이블로 두고 다른 문구를 금지하는 규정은 없다. |
+| 채택 | 카카오, Apple, Google 순서로 둔다. Apple은 다른 두 버튼과 같은 부품으로 직접 그려 높이, 모서리 18pt, 로고 칸 20pt와 로고와 문구 사이 8pt, 문구의 글자 역할 labelLarge(Pretendard Medium 14pt), 진행 중 스피너, 잠김 흐림, 눌림, VoiceOver 이름(버튼 문구와 같음)과 버튼 특성, 접근성 큰 글자에서 함께 커지는 문구, 로고와 높이를 공유한다. 로고는 사용자가 준 SVG를 Asset Catalog에 템플릿 벡터로 두어 문구와 같은 검정으로 칠하고, 세로로 긴 모양이라 20pt 칸에 비율대로 맞춰 16.3×20pt로 그린다(카카오 20×18.7pt, Google 19.7×20pt). 바탕은 흰색이고 로고와 문구는 검정이다. 문구는 세 버튼 모두 "\~로 로그인"으로 "카카오로 로그인", "Apple로 로그인", "Google로 로그인"이다. Android 원본 문구("카카오로 시작하기", "Google로 시작하기")와 달라지며 Android도 같은 문구로 맞추기로 했다(Android 변경은 별도 작업). 마이 연동 칩의 Apple 로고도 같은 자산으로 바꾼다. 연동 칩의 순서는 로그인 버튼 순서가 아니라 서버 연동 목록 순서(Google, 카카오, Apple)를 따른다. Google은 이미 지침이 허용하는 가장 회색인 중립 테마라 바꾸지 않는다. |
+| 대안 | 문구를 지침 비율대로 버튼 높이의 43%(48pt에서 약 20.6pt)로, 큰 글자에서 넘치면 좌우 8% 여백 안에 들게 줄이기(KNK-2381): 지침을 따르지만 세 버튼 중 Apple 문구만 크고, 큰 글자에서는 오히려 다른 문구보다 작아진다<br>카카오, Google, Apple 순서(KNK-2384): Android 순서 뒤에 iOS 전용 Apple을 붙인 모양이지만 큰 글자에서 화면이 스크롤되면 Apple이 먼저 밀려나고, 사용자가 같은 날 가운데로 되돌렸다<br>시스템 버튼 유지(KNK-2379): 로고와 문구가 다른 버튼보다 크고 굵다<br>"카카오로 시작하기", "Google로 시작하기", "Apple로 계속하기"(KNK-2379부터 KNK-2384까지): Android 원본 문구를 지키지만 Apple만 문구 모양이 다르다<br>"\~로 시작하기"로 통일: 다른 버튼 문구와 맞지만 "Apple로 시작하기"는 지침이 허용하는 세 문구가 아니다<br>"\~로 계속하기"로 통일: Apple 허용 문구("Apple로 계속하기")라 지침은 지키지만 사용자가 "로그인"을 골랐다<br>지침 예시 그대로("카카오 로그인"): 카카오 지침의 국문 완성형과 같지만 세 문구의 모양이 갈라진다<br>Google 어두운 테마: 어두운 로그인 화면에서 버튼이 바탕에 묻히고 회색 바탕이 아니다 |
+| 이유 | 사용자가 세 버튼의 일관성을 지침 비율보다 앞에 두었다. 세 버튼이 같은 글자 역할을 읽으면 기본 크기와 큰 글자 모두에서 문구 크기가 같고, 같은 부품이라 진행, 잠김, 접근성 동작이 갈라지지 않는다. "\~로 로그인"은 Apple 시스템 한국어 문구("Apple로 로그인")와 같아 Apple 문구 제한을 지키면서 세 문구를 한 모양으로 맞춘다. Apple을 가운데 두면 큰 글자에서 화면이 스크롤돼도 Apple이 맨 먼저 밀려나지 않는다. |
+| 영향 | 감수하는 위험: 문구와 높이 비율(기본 크기에서 14/48, 약 29%)이 지침의 43%에서 벗어나고, 접근성 큰 글자에서 화면이 스크롤되면 맨 아래 Google이 먼저 밀려나고 Apple은 그다음이다(AX1에서는 세 버튼이 모두 첫 화면에 보인다, KNK-2386 캡처). Google 지침의 "다른 서드파티 로그인만큼 눈에 띄게"와 Apple 지침의 "버튼을 보려고 스크롤하지 않게"는 기본 크기에서 지킨다. 심사가 문구 비율을 문제 삼으면 문구 크기를 지침 비율로 되돌린다(KNK-2381의 `LoginScreen`). 카카오 문구는 지침의 국문 완성형 "카카오 로그인"에 조사 "로"를 더한 것이고 Google 문구는 Sign in with Google을 앱 언어로 옮긴 것이다. 두 지침 모두 이 문구를 금지하지 않지만 공식 예시와 글자가 같지는 않다. 사용자가 준 로고는 Apple 시스템 기호 `apple.logo`와 같은 모양(잉크 영역 겹침 99.5%, 가로세로비 0.814)이지만 Design Resources의 배포 파일 자체가 아니고 그 파일의 내장 여백 대신 앱의 20pt 칸으로 크기를 정한다. 심사가 로고 출처를 문제 삼으면 Design Resources 파일로 바꾼다. 문구 현지화는 앱 String Catalog가 맡아 기기 언어를 따르지 않는다. 흰 바탕과 검은 로고, 문구, 스피너는 `appleContainer`, `appleContent` 토큰이다. |
+| 근거 | [KNK-2381](https://kimandkang.atlassian.net/browse/KNK-2381), [KNK-2384](https://kimandkang.atlassian.net/browse/KNK-2384), [KNK-2386](https://kimandkang.atlassian.net/browse/KNK-2386), manyak-ios KNK-2381, KNK-2384, KNK-2386 PR의 `LoginScreen`, [Apple HIG Sign in with Apple](https://developer.apple.com/design/human-interface-guidelines/sign-in-with-apple)(Creating a custom Sign in with Apple button, 2026-12-07 확인), [Sign in with Google branding guidelines](https://developers.google.com/identity/branding-guidelines)(2026-12-07 확인), [카카오 로그인 디자인 가이드](https://developers.kakao.com/docs/ko/kakaologin/design-guide)(2026-12-07 확인) |
+
+<br>
+
+<a id="i-322"></a>
+<a id="i-322-apple-인증-철회는-apple로-로그인한-세션만-회원-suite-표시로-가려-확인함"></a>
+
+**I-322. Apple 인증 철회는 Apple로 로그인한 세션만 회원 suite 표시로 가려 확인함**
+
+| 항목 | 내용 |
+|---|---|
+| 날짜 | 2026-12-07 |
+| 상태 | Accepted |
+| 관계 | [I-320](#i-320)의 세션 처리. 종료는 [I-078](#i-078)의 중앙 종료 절차를 쓴다 |
+| 승인 근거 | 2026-12-07 KNK-2379 자율 실행 지시에서 `credentialRevokedNotification`이나 `getCredentialState`가 철회면 Apple로 로그인한 세션만 로그아웃하도록 정했고, 표시를 둘 저장 위치와 키는 작업자가 정했다. 저장 식별자라 사용자 확인 전이다<br>2026-12-07 사용자 승인("승인") |
+| 배경 | 철회 확인에는 Apple 사용자 식별자가 필요하다. 서버 세션 응답에는 로그인한 제공자가 없고 연동 목록에 Apple이 있어도 이번 세션이 Apple 로그인인지는 알 수 없다. |
+| 채택 | Apple 로그인 성공이나 Apple 가입 완료 때 토큰 저장과 같은 세대 확인 격리 안에서 회원 공개 직전에 회원 suite 키 `auth.apple_user_id`에 Apple 사용자 식별자를 쓰고, 다른 제공자로 로그인하면 지운다. 회원 세션이 열릴 때와 앱 활성화 때 `getCredentialState`로 확인하고 철회 알림을 구독한다. 철회면 다시 로그인 안내로 중앙 종료를 요청한다. |
+| 대안 | Keychain에 저장: 회원 suite 전체 삭제로 정리되는 기존 계약 밖에 정리 대상을 하나 더 둔다<br>모든 회원 세션에서 연동 목록으로 판단: 다른 제공자로 로그인한 세션까지 끝낼 수 있다 |
+| 이유 | 회원 suite는 로그아웃과 토큰 없는 시작에서 통째로 지워져 별도 정리 항목이 필요 없다. 키를 바꿔도 다시 로그인할 때까지 확인이 빠질 뿐이라 되돌리기 쉽다. |
+| 영향 | 앱 업데이트 전에 Apple로 로그인한 세션은 없으므로 이전 세션 이관은 없다. 실제 철회 왕복은 실기기에서만 확인할 수 있다([5-1-2](5-1-VERIFICATION.md#5-1-2-기기-시나리오) ACCOUNT-IOS-16). |
+| 근거 | [KNK-2379](https://kimandkang.atlassian.net/browse/KNK-2379), manyak-ios KNK-2379 PR의 `AppleSignInRecord`, `AppleCredentialWatch`, `AppleCredentialWatchTests` |

@@ -10,6 +10,8 @@
 | 복귀 URL | 앱 타깃이 받은 URL을 먼저 `ManyakAuth`에 넘겨 제공자 SDK의 복귀인지 판정. 제공자 복귀는 앱 열기 진입으로 해석하지 않음 ([공통 UI 앱 열기 링크](../../../../ui/IOS/4-4-EXECUTION.md#4-4-1-앱-열기-링크와-푸시-진입)) |
 | Kakao 인증 | 카카오톡 앱 로그인을 쓸 수 있으면 먼저 시도. 쓸 수 없거나 취소 외 이유로 실패하면 카카오 계정 로그인. 사용자 취소는 `ProviderCancelled`이고 폴백 없음. 카카오톡에서 복귀 URL 없이 앱으로 돌아오면 사용자 취소 ([I-074](DECISIONS.md#i-074)). ID 토큰 없는 성공은 `ProviderFailed`. ID 토큰을 꺼낸 뒤 SDK가 저장한 토큰을 지움 ([I-073](DECISIONS.md#i-073)) |
 | Google 인증 | SDK 로그인 화면에서 ID 토큰 수신. 취소는 `ProviderCancelled`, 그 밖의 SDK 실패는 `ProviderFailed`. SDK의 이전 로그인 복원으로 토큰을 받지 않음. ID 토큰을 꺼낸 뒤 SDK의 로컬 로그인 상태를 지움 ([I-073](DECISIONS.md#i-073)) |
+| Apple 인증 | 앱 타깃이 현재 창을 표시 기준으로 `ASAuthorizationController`에 이메일 범위와 해시한 `nonce`를 넘김. 취소(`ASAuthorizationError.canceled`)는 `ProviderCancelled`, 그 밖의 실패와 `identityToken`이나 사용자 식별자 없는 성공은 `ProviderFailed`. 인증 요청과 결과의 AuthenticationServices 타입은 앱 타깃 밖으로 공개하지 않음. 로그인 화면은 AuthenticationServices 없이 직접 그린 버튼을 쓰고 누르면 앱 타깃의 인증 흐름을 부름([I-321](DECISIONS.md#i-321)) |
+| Apple 인증 철회 | Apple 세션 표시가 있는 회원 세션이 열릴 때와 앱이 활성화될 때 `getCredentialState`로 확인하고 `credentialRevokedNotification`을 구독. 철회면 상태를 다시 묻지 않고 다시 로그인 안내로 중앙 종료를 요청 ([I-322](DECISIONS.md#i-322)) |
 | 소셜 인증 | SDK 신원 인증과 서버 로그인 분리. 자동 반복 없음. 진행 중인 로그인이 있으면 새 로그인을 시작하지 않음 |
 | 가입 대기 | `CONSENT_REQUIRED`이면 토큰 저장 없이 대기 공개. 프로세스 종료 후 인증 진행 표시 복원 금지 |
 | 가입 완료 | 서버 완료 → 토큰 저장 → 회원 공개 → 대기 해제 → 서버 회원 동의 재확인 |
