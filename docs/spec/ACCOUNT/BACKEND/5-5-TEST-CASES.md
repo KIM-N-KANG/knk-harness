@@ -35,7 +35,7 @@
 |---|---|---|
 | 신원 검증 | 유효 증명, 서명 불일치, 만료, 허용 밖 발급자, 허용 밖 대상, 빈 허용 목록, 대상 여러 개에 `azp` 없음, 허용 밖 `azp`, 단일 대상에 `azp` 없음 | 통과, 401 7종, 통과 |
 | 가입 Slack 알림 | 새 계정 생성, 기존 계정 로그인, 재가입, 같은 동의의 재제출, Slack 실패, 가입 웹훅 비어 있음 | 커밋 뒤 1건과 `🎉 가입 \| {제공자}`, 없음, `\| 재가입`, 없음, 가입 성공 유지, 없음 |
-| 알림의 요청 값 | `X-Manyak-Platform: web`과 `x-vercel-ip-country: JP`, `ios`와 국가 DB의 테스트 주소, 국가를 찾지 못하는 주소, `Accept-Language: ko-KR,en;q=0.8`, 형식 아닌 언어 | 3줄 `웹 \| JP`, `iOS \| {테스트 국가}`, 국가 생략, `ko`, 언어 생략<br>IP 주소와 공개 식별자는 본문에 없음 |
+| 알림의 요청 값 | `X-Manyak-Platform: web`과 `x-vercel-ip-country: JP`, `ios`와 국가 DB의 테스트 주소, 국가를 찾지 못하는 주소, `Accept-Language: ko-KR,en;q=0.8`, 형식 아닌 언어 | 3줄 `Web \| JP`, `iOS \| {테스트 국가}`, 국가 `-`, `ko`, 언어 `-`<br>IP 주소와 공개 식별자는 본문에 없음 |
 | Apple `nonce` | 원문 해시와 같은 `nonce`, 다른 `nonce`, 증명에 `nonce` 없음, 요청에 `nonce` 없음, Google 요청의 `nonce` | 통과, 401, 401, 400, 무시하고 통과 |
 | Apple 로그인 | 신규 Apple 신원, 이메일 없는 재로그인, 호환 로그인의 `apple` | `CONSENT_REQUIRED`와 이메일 저장, 같은 계정과 이메일 유지, 400 |
 | 소셜 인증 분기 | 동의 있는 기존 회원, 신규, 동의 없는 기존 회원, 끊긴 연동을 재사용한 재가입, 정지 회원 | `COMPLETED`, `CONSENT_REQUIRED`와 `isNewUser` true, `CONSENT_REQUIRED`와 false, `CONSENT_REQUIRED`와 true, 동의 유무에 따라 분기 |
