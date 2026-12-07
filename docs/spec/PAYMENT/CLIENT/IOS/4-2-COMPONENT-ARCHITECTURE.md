@@ -6,7 +6,7 @@
 
 | 구성 | 책임 |
 |---|---|
-| `ManyakCredit` | 출석과 내역 API, 정책과 체험 저장소 구현, 이프 충전 화면과 Store. 출석, 내역, 정책, 체험 포트를 구현<br>구매 상태 entity, App Store 결제와 상품 목록, 구매 적립 포트. 상품 목록과 App Store 구매 적립 API, 구매 앱 수명 객체 `CreditPurchases`, StoreKit 2 구현 `StoreKitBilling` |
+| `ManyakCredit` | 출석과 내역 API, 정책과 체험 저장소 구현, 이프 충전 화면과 Store. 출석, 내역, 정책, 체험 포트를 구현<br>구매 상태 entity, App Store 결제와 상품 목록, 구매 적립 포트. 상품 목록과 App Store 구매 적립 API, 구매 앱 수명 객체 `CreditPurchases`와 그 구매 분석 이벤트([I-346](DECISIONS.md#i-346)), StoreKit 2 구현 `StoreKitBilling` |
 | `ManyakCommon` | 정책, 체험, 출석, 내역 조회와 회원 잔액 및 출석 여부 포트, 내역 줄 entity. 부족 시트와 내역의 공용 절차, 내역 줄 문구, 출석 결과와 새로고침 실패 문구 |
 | `ManyakDesignSystem` | 이프 마크와 수치, 잔액 카드와 내역 버튼, 부족 시트와 그 문구, 내역 행과 목록 상태 표현 |
 | `ManyakMy` | 회원 잔액과 출석 여부 포트를 회원 정보 기준 저장소로 구현 ([I-086](DECISIONS.md#i-086)) |
