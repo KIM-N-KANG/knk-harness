@@ -440,21 +440,22 @@
 
 <a id="i-321"></a>
 <a id="i-321-apple-버튼은-시스템-버튼을-카카오와-google-사이에-같은-높이로-둠"></a>
+<a id="i-321-apple-버튼은-사용자가-준-로고로-직접-그려-카카오와-google-사이에-같은-모양으로-둠"></a>
 
-**I-321. Apple 버튼은 시스템 버튼을 카카오와 Google 사이에 같은 높이로 둠**
+**I-321. Apple 버튼은 사용자가 준 로고로 직접 그려 카카오와 Google 사이에 같은 모양으로 둠**
 
 | 항목 | 내용 |
 |---|---|
 | 날짜 | 2026-12-07 |
 | 상태 | Proposed |
 | 관계 | [I-320](#i-320)의 로그인 화면 표현. [3-3-1](3-3-LAYOUT.md#3-3-1-공통-화면의-ios-표현) |
-| 승인 근거 | 2026-12-07 KNK-2379 자율 실행 지시에서 HIG 준수, 시스템 표준 문구, 기존 버튼과 줄 맞춤을 요구했고 순서와 모양은 작업자가 정했다. 사용자 확인 전이다 |
-| 배경 | 로그인 화면은 카카오, Google 순서로 같은 높이와 모서리의 버튼을 둔다. HIG는 Apple 버튼을 다른 로그인 버튼보다 작거나 덜 눈에 띄게 두지 않도록 하고 시스템 버튼은 문구와 로고를 시스템이 그린다. 접근성 최대 글자에서는 버튼이 커져 화면 아래 버튼이 먼저 스크롤 밖으로 밀린다. |
-| 채택 | 카카오, Apple, Google 순서로 둔다. Apple은 `ASAuthorizationAppleIDButton`의 `.continue`, 흰색을 다른 버튼과 같은 높이와 모서리 18pt로 그리고 높이는 다른 버튼과 같은 글자 크기 기준으로 함께 커진다. 시스템 버튼은 받은 자리보다 위아래로 약 1pt 안쪽에 그려지므로 같은 흰 바탕을 자리 전체에 깐다. 진행 중에는 시스템 버튼을 숨기고 같은 자리에 흰 바탕과 중앙 스피너를 두며 그 덮개가 시스템 문구와 진행 값을 VoiceOver에 읽힌다. |
-| 대안 | 맨 아래 배치: 큰 글자에서 Apple이 가장 먼저 밀린다<br>Design Resources 로고로 직접 그린 버튼: 문구 글꼴을 다른 버튼과 맞출 수 있지만 로고 자산을 사람이 받아야 하고 문구 현지화를 직접 관리한다 |
-| 이유 | 카카오의 첫 자리를 유지하면서 Apple을 Google보다 먼저 보이게 하고 시스템 문구와 로고를 그대로 쓴다. |
-| 영향 | 시스템 문구 "Apple로 계속하기"는 버튼 높이에 비례하는 시스템 글꼴이라 다른 버튼의 labelLarge보다 크고 굵게 보인다. 흰 바탕과 검은 스피너는 `appleContainer`, `appleContent` 토큰이다. |
-| 근거 | [KNK-2379](https://kimandkang.atlassian.net/browse/KNK-2379), manyak-ios KNK-2379 PR의 `LoginScreen` 화면 절 캡처(라이트, 다크, 접근성 최대 글자, 진행 중) |
+| 승인 근거 | 2026-12-07 사용자 지시(직접 그린 버튼, 사용자가 준 로고): "애플 로그인에 로고는 이거 사용해주고, 로고 크기랑 폰트 같은건 다른 것들이랑 동일하게 맞춰줘. 그리고 구글 로그인 같은 경우에는 조금 더 회색으로 해도 될 것 같은데 가이드에서 색상 한 번 확인해봐." 순서(카카오, Apple, Google)는 KNK-2379에서 작업자가 정한 그대로다. 문구 크기는 아래 지침 충돌 때문에 지시와 다르게 두어 사용자 확인 전이다 |
+| 배경 | KNK-2379는 시스템 버튼(`ASAuthorizationAppleIDButton`)을 썼다. 시스템 버튼은 문구를 버튼 높이에 비례하는 시스템 글꼴로 그려 48pt 버튼에서 로고 약 11×14pt, 문구 약 20.6pt semibold가 되어 다른 버튼(로고 20pt, 문구 14pt Pretendard Medium)보다 크고 굵게 보였다. Apple HIG의 custom button 규정(2026-12-07 확인)은 직접 그린 버튼을 허용하되 문구를 Sign in with Apple, Sign up with Apple, Continue with Apple 셋으로, 로고와 문구 색을 버튼 안에서 모두 검정이나 모두 흰색으로 제한한다. 문구 글꼴, 굵기, 크기와 모서리는 바꿀 수 있지만 문구 크기와 버튼 높이는 시스템과 같은 비율(문구가 높이의 43%)이어야 하고, 문구와 오른쪽 끝 사이는 폭의 8% 이상, 최소 크기는 140×30pt이며 다른 로그인 버튼보다 작으면 안 된다. 로고는 Apple Design Resources의 그림만 쓰고 직접 만든 로고를 쓰지 말라고 하며, 로고 크기는 small, medium, large 중에서 골라 다른 로그인 버튼의 로고와 맞출 수 있다. Google 브랜드 지침은 밝은(#FFFFFF 바탕, #747775 1px 테두리, #1F1F1F 문구), 어두운(#131314 바탕, #8E918F 1px 테두리, #E3E3E3 문구), 중립(#F2F2F2 바탕, 테두리 없음, #1F1F1F 문구) 세 테마만 허용하고 기존 버튼은 이미 중립 테마다. |
+| 채택 | 카카오, Apple, Google 순서로 둔다. Apple은 다른 두 버튼과 같은 부품으로 직접 그려 높이, 모서리 18pt, 로고 칸 20pt와 로고와 문구 사이 8pt, 진행 중 스피너, 잠김 흐림, 눌림, VoiceOver 이름("Apple로 계속하기")과 버튼 특성, 접근성 큰 글자에서 함께 커지는 높이를 공유한다. 로고는 사용자가 준 SVG를 Asset Catalog에 템플릿 벡터로 두어 문구와 같은 검정으로 칠하고, 세로로 긴 모양이라 20pt 칸에 비율대로 맞춰 16.3×20pt로 그린다(카카오 20×18.7pt, Google 19.7×20pt). 바탕은 흰색이고 로고와 문구는 검정이다. 문구는 "Apple로 계속하기"이고 글꼴과 굵기는 labelLarge와 같은 Pretendard Medium, 크기는 지침의 비율대로 버튼 높이의 43%다. 접근성 큰 글자에서 그 크기가 한 줄 폭을 넘으면 좌우 8% 여백 안에 들게 줄인다. 마이 연동 칩의 Apple 로고도 같은 자산으로 바꾼다. Google은 이미 지침이 허용하는 가장 회색인 중립 테마라 바꾸지 않는다. |
+| 대안 | 문구를 다른 버튼과 같은 labelLarge 14pt로: 사용자 지시와 같은 모양이지만 문구와 높이 비율(29%)이 지침의 43%와 달라 심사 반려 위험이 있다<br>시스템 버튼 유지(KNK-2379): 로고와 문구가 다른 버튼보다 크고 굵다<br>"Apple로 시작하기": 다른 버튼 문구와 맞지만 지침이 허용하는 세 문구가 아니다<br>Google 어두운 테마: 어두운 로그인 화면에서 버튼이 바탕에 묻히고 회색 바탕이 아니다 |
+| 이유 | 지침과 사용자 지시가 부딪치는 문구 크기만 지침을 따르고, 지침이 허용하는 나머지(글꼴, 굵기, 로고 크기, 모서리)는 사용자 지시대로 다른 버튼에 맞춘다. 같은 부품을 쓰면 진행, 잠김, 접근성 동작이 세 버튼에서 갈라지지 않는다. |
+| 영향 | 사용자가 준 로고는 Apple 시스템 기호 `apple.logo`와 같은 모양(잉크 영역 겹침 99.5%, 가로세로비 0.814)이지만 Design Resources의 배포 파일 자체가 아니고 그 파일의 내장 여백 대신 앱의 20pt 칸으로 크기를 정한다. 심사가 로고 출처를 문제 삼으면 Design Resources 파일로 바꾼다. 문구 현지화는 앱 String Catalog가 맡아 기기 언어를 따르지 않는다. 흰 바탕과 검은 로고, 문구, 스피너는 `appleContainer`, `appleContent` 토큰이다. |
+| 근거 | [KNK-2381](https://kimandkang.atlassian.net/browse/KNK-2381), manyak-ios KNK-2381 PR의 `LoginScreen`, [Apple HIG Sign in with Apple](https://developer.apple.com/design/human-interface-guidelines/sign-in-with-apple)(Creating a custom Sign in with Apple button, 2026-12-07 확인), [Sign in with Google branding guidelines](https://developers.google.com/identity/branding-guidelines)(2026-12-07 확인) |
 
 <br>
 
