@@ -714,7 +714,7 @@ server 이벤트의 `error_type`은 `network`, `validation`, `server` 중 하나
 | -------------------------------------------- | -------- | ------------------------ | ------------------------------------------------ |
 | `client_creditCharge_viewed`                 | P1       | 충전 화면 진입           | 없음                                             |
 | `client_creditCharge_attendanceButton_clicked` | P0     | 출석(이프 받기) 클릭     | 없음                                             |
-| `client_creditCharge_tab_selected`           | P2       | 무료 충전 / 내역 탭 전환 | `tab` (string, 필수: `free` / `history`)         |
+| `client_creditCharge_tab_selected`           | P2       | 구매 / 무료 충전 / 내역 탭 전환 | `tab` (string, 필수: `purchase` / `free` / `history`) |
 
 **회원 탈퇴**, 웹은 `/my/account-deletion` 라우트가 있으나 이벤트가 없다.
 
