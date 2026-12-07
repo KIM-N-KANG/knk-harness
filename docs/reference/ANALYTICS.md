@@ -305,9 +305,9 @@ P0 이벤트는 출시 전에 반드시 수집한다. P1 이벤트는 P0가 안�
 | P1 `구현` | client | `client_invite_kakaoShareButton_clicked`                 |
 | P0 `구현` | client | `client_invite_codeInput_succeeded`                      |
 | P0 `구현` | client | `client_creditCharge_attendanceButton_clicked`           |
-| P1                  | client | `client_creditCharge_purchase_requested`                 |
-| P1                  | client | `client_creditCharge_purchase_requested_succeeded`       |
-| P1                  | client | `client_creditCharge_purchase_requested_failed`          |
+| P1 `구현` | client | `client_creditCharge_purchase_requested`                 |
+| P1 `구현` | client | `client_creditCharge_purchase_requested_succeeded`       |
+| P1 `구현` | client | `client_creditCharge_purchase_requested_failed`          |
 | P0 `구현` | client | `client_withdrawal_completed`                            |
 | P1                  | server | `server_feedback_submission_processed_succeeded`         |
 | P1                  | server | `server_feedback_submission_processed_failed`            |
@@ -851,7 +851,7 @@ Android [신규 가입 온보딩](../spec/STORY/CLIENT/ANDROID/2-2-REQUIREMENTS.
 
 <br>
 
-### 4-2-22 이프 구매, iOS `구현`, Android `계획`(KNK-2388)
+### 4-2-22 이프 구매, `구현`(KNK-2388)
 
 이프 충전 구매 탭의 스토어 인앱 결제(iOS App Store, Android Google Play)와 서버 구매 적립의 이벤트이다. 웹 결제는 이 정의에 들지 않고 웹은 이 이벤트를 보내지 않는다. `screen_name`은 적립이 화면 밖(앱 시작, 포그라운드 복귀의 재전송)에서 끝나도 `creditCharge`이다.
 
@@ -871,7 +871,7 @@ Android [신규 가입 온보딩](../spec/STORY/CLIENT/ANDROID/2-2-REQUIREMENTS.
 - 실패는 결제를 시작한 흐름에서만 보낸다. 재전송이 실패하면 보내지 않으므로 같은 구매가 복귀마다 다시 실패해도 늘지 않는다. 첫 적립이 실패한 뒤 재전송으로 적립되면 같은 결제에 `failed` 하나와 `source=resend`의 `succeeded` 하나가 남는다.
 - 결제 하나의 끝 이벤트는 `succeeded`(`source=purchase`)와 `failed` 중 하나다. 예외는 적립을 요청하는 사이 로그인 회원이 바뀌었거나 로그아웃한 경우로, 끝 이벤트를 보내지 않는다.
 - 결제에 넣은 계정 식별값이 지금 로그인 회원과 다르거나 없는 구매는 적립을 요청하지 않고 이벤트도 보내지 않는다. 다른 회원의 구매가 지금 회원의 `user_id`에 붙지 않게 한다. 원래 회원이 돌아와 적립되면 `source=resend`의 완료다.
-- Android 대응: 결제 결과 `USER_CANCELED`는 `canceled`, 구매 상태 `PENDING`은 `pending`, 그 밖의 결제 결과 오류는 `store_error`다. 플랫폼별 발화 위치와 재전송 계기는 각 플랫폼 문서가 정한다. iOS는 [PAYMENT iOS 4-4-3](../spec/PAYMENT/CLIENT/IOS/4-4-EXECUTION.md#4-4-3-구매와-적립)이다.
+- Android 대응: 결제 결과 `USER_CANCELED`는 `canceled`, 구매 상태 `PENDING`은 `pending`, 그 밖의 결제 결과 오류는 `store_error`다. 플랫폼별 발화 위치와 재전송 계기는 각 플랫폼 문서가 정한다. iOS는 [PAYMENT iOS 4-4-3](../spec/PAYMENT/CLIENT/IOS/4-4-EXECUTION.md#4-4-3-구매와-적립), Android는 [PAYMENT Android 4-4-3](../spec/PAYMENT/CLIENT/ANDROID/4-4-EXECUTION.md#4-4-3-구매와-재전송)(KNK-2389)이다.
 
 <br>
 
