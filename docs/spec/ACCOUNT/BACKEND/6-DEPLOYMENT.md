@@ -80,8 +80,8 @@
 
 | 이름 | 기본값 | 주입 출처 | 비고 |
 |---|---|---|---|
-| `MANYAK_LEGAL_TERMS_VERSION` | `v1.4` | 운영 `services/server.env`(2026-12-14에 `v1.6`으로 새로 추가, 그 전에는 키 없음) | 재동의가 필요한 개정에서만 올림([웹 W-043](../CLIENT/WEB/DECISIONS.md#w-043), [W-052](../CLIENT/WEB/DECISIONS.md#w-052)) |
-| `MANYAK_LEGAL_PRIVACY_VERSION` | `v1.8` | 운영 `services/server.env`(2026-12-14에 `v1.13`으로 새로 추가, 그 전에는 키 없음) | 재동의가 필요한 개정에서만 올림([웹 W-043](../CLIENT/WEB/DECISIONS.md#w-043), [W-052](../CLIENT/WEB/DECISIONS.md#w-052)) |
+| `MANYAK_LEGAL_TERMS_VERSION` | `v1.4` | 운영 `services/server.env`(2026-12-14에 `v1.6`으로 새로 추가, 그 전에는 키 없음)<br>머지 뒤 운영 호스트에서 `deploy.sh sync`, `deploy.sh server current`로 반영 | 재동의가 필요한 개정에서만 올림([웹 W-043](../CLIENT/WEB/DECISIONS.md#w-043), [W-052](../CLIENT/WEB/DECISIONS.md#w-052)) |
+| `MANYAK_LEGAL_PRIVACY_VERSION` | `v1.8` | 운영 `services/server.env`(2026-12-14에 `v1.13`으로 새로 추가, 그 전에는 키 없음)<br>머지 뒤 운영 호스트에서 `deploy.sh sync`, `deploy.sh server current`로 반영 | 재동의가 필요한 개정에서만 올림([웹 W-043](../CLIENT/WEB/DECISIONS.md#w-043), [W-052](../CLIENT/WEB/DECISIONS.md#w-052)) |
 | `MANYAK_LEGAL_GUEST_PRIVACY_VERSION` | `v1.0` | 주입 없음 | 게스트 발췌문 버전 |
 
 <br>
