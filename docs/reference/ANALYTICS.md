@@ -305,6 +305,9 @@ P0 이벤트는 출시 전에 반드시 수집한다. P1 이벤트는 P0가 안�
 | P1 `구현` | client | `client_invite_kakaoShareButton_clicked`                 |
 | P0 `구현` | client | `client_invite_codeInput_succeeded`                      |
 | P0 `구현` | client | `client_creditCharge_attendanceButton_clicked`           |
+| P1                  | client | `client_creditCharge_purchase_requested`                 |
+| P1                  | client | `client_creditCharge_purchase_requested_succeeded`       |
+| P1                  | client | `client_creditCharge_purchase_requested_failed`          |
 | P0 `구현` | client | `client_withdrawal_completed`                            |
 | P1                  | server | `server_feedback_submission_processed_succeeded`         |
 | P1                  | server | `server_feedback_submission_processed_failed`            |
@@ -716,6 +719,8 @@ server 이벤트의 `error_type`은 `network`, `validation`, `server` 중 하나
 | `client_creditCharge_attendanceButton_clicked` | P0     | 출석(이프 받기) 클릭     | 없음                                             |
 | `client_creditCharge_tab_selected`           | P2       | 구매 / 무료 충전 / 내역 탭 전환 | `tab` (string, 필수: `purchase` / `free` / `history`) |
 
+구매 탭의 결제와 적립 이벤트는 §4-2-22가 정한다.
+
 **회원 탈퇴**, 웹은 `/my/account-deletion` 라우트가 있으나 이벤트가 없다.
 
 | 이벤트                         | 우선순위 | 발생 시점                       | 고유 프로퍼티 |
@@ -843,6 +848,30 @@ Android [신규 가입 온보딩](../spec/STORY/CLIENT/ANDROID/2-2-REQUIREMENTS.
 - `notification_type`은 서버가 보낸 `type` 원문(대문자)이며 `utm_content`와 같은 정보이다.
 - iOS 앱도 같은 이름과 프로퍼티로 보낸다. 푸시 탭에서는 알림 응답 데이터 최상위의 `deepLink`와 `type` 문자열을 읽는다([NOTIFICATION iOS 4-1-1](../spec/NOTIFICATION/CLIENT/IOS/4-1-CONTRACT.md#4-1-1-서버-계약)).
 - 관리자 푸시 열람과 알림함 열람은 웹은 `[Amplitude] Page Viewed`, 앱은 `client_notification_opened`로 센다. Android 앱 열람은 이 이벤트를 처음 보내는 Android 버전의 Play 배포일을 측정 시작일로 두고 그날부터 센다. 그 버전은 아직 없다. iOS 앱은 버전 체계가 Android와 별개이고 첫 버전부터 이 이벤트를 보내므로 첫 출시일부터 센다([ADMIN 2-4 제품 제약](../spec/ADMIN/BACKEND/2-REQUIREMENTS.md#2-4-제품-제약)).
+
+<br>
+
+### 4-2-22 이프 구매, iOS `구현`, Android `계획`(KNK-2388)
+
+이프 충전 구매 탭의 스토어 인앱 결제(iOS App Store, Android Google Play)와 서버 구매 적립의 이벤트이다. 웹 결제는 이 정의에 들지 않고 웹은 이 이벤트를 보내지 않는다. `screen_name`은 적립이 화면 밖(앱 시작, 포그라운드 복귀의 재전송)에서 끝나도 `creditCharge`이다.
+
+| 이벤트 | 우선순위 | 발생 시점 | 고유 프로퍼티 |
+| --- | --- | --- | --- |
+| `client_creditCharge_purchase_requested` | P1 | 구매 탭의 가격 버튼으로 스토어 결제를 시작할 때(결제 시트를 띄우기 직전). 결제가 진행 중이라 무시한 누름과 회원 식별자를 몰라 결제를 시작하지 않은 누름은 보내지 않음 | `product_id` (string, 필수) |
+| `client_creditCharge_purchase_requested_succeeded` | P1 | 서버 구매 적립이 200으로 끝나 스토어 거래를 마칠 때. 재시도와 여러 경로가 같은 거래를 함께 기다려도 거래당 한 번 | `product_id` (string, 필수), `source` (string, 필수: `purchase` / `resend`) |
+| `client_creditCharge_purchase_requested_failed` | P1 | 결제가 적립 요청 없이 끝났을 때, 또는 결제 뒤 첫 적립 요청이 재시도까지 실패로 끝났을 때. 결제 한 번에 한 번 | `product_id` (string, 필수), `reason` (string, 필수: `canceled` / `pending` / `store_error` / `rejected` / `unconfirmed`) |
+
+- 이름은 §3-1을 따른다. 결제 시작은 스토어와 서버에 처리를 요청하는 행동이라 `requested`이고, 결과는 그 행동의 eventType `succeeded`, `failed`로 붙인다. `completed`는 결과 상태를 붙이지 않는 actionType이라 성공과 실패를 짝으로 둘 수 없다.
+- `product_id`는 서버 상품 ID이고 스토어 상품 ID와 같다(예: `if_2000`). 수량과 가격은 이 값으로 서버 상품 목록에서 찾는다.
+- 스토어 표시 가격과 통화는 보내지 않는다. 같은 상품도 스토어 국가마다 가격과 통화가 달라 합치면 해석이 어렵고, 통화는 스토어 국가를 드러내 iOS가 위치 문맥을 보내지 않는 규칙(§3-2)과 어긋난다. 매출은 서버 이프 원장과 스토어 판매 보고서가 정본이다.
+- 거래 ID, 구매 토큰, 서명된 거래, 결제에 넣는 계정 식별값(App Store `appAccountToken`, Google Play 계정 식별값)은 싣지 않는다. 서명 값과 토큰은 서버에 적립을 요청할 수 있는 값이다.
+- `source=purchase`는 이 실행에서 구매 탭이 연 결제의 첫 적립 요청에서 적립된 경우다. 그 요청이 구매 탭을 떠난 뒤 끝나도 같다. `resend`는 그 밖이다: 앱 시작, 포그라운드 복귀, 로그인 회원 변경 때의 미적립 구매 재전송, 승인 대기 뒤 승인된 구매, 앱 밖에서 생긴 구매.
+- `reason`: `canceled`는 사용자가 결제 시트를 닫음, `pending`은 보호자 승인 같은 결제 대기(승인되면 `source=resend`의 완료로 이어짐), `store_error`는 스토어가 결제를 실패로 끝냄, `rejected`는 서버가 400으로 거절, `unconfirmed`는 5xx와 응답 유실이 재시도 한도까지 이어졌거나 그 밖의 오류로 적립을 확인하지 못함이다.
+- 취소와 승인 대기는 오류가 아니지만 결제를 시작하고 그 시도에서 적립까지 가지 못한 사유라 실패 이벤트의 `reason` 값으로 둔다. §4-2-9의 `client_invite_codeInput_failed`가 사용자 원인과 시스템 원인을 한 실패 이벤트의 값으로 나누는 것과 같다. eventType `canceled`를 따로 두면 결제 한 번의 끝 이벤트가 둘로 갈린다. 오류율은 `reason`이 `store_error`, `rejected`, `unconfirmed`인 것만 센다.
+- 실패는 결제를 시작한 흐름에서만 보낸다. 재전송이 실패하면 보내지 않으므로 같은 구매가 복귀마다 다시 실패해도 늘지 않는다. 첫 적립이 실패한 뒤 재전송으로 적립되면 같은 결제에 `failed` 하나와 `source=resend`의 `succeeded` 하나가 남는다.
+- 결제 하나의 끝 이벤트는 `succeeded`(`source=purchase`)와 `failed` 중 하나다. 예외는 적립을 요청하는 사이 로그인 회원이 바뀌었거나 로그아웃한 경우로, 끝 이벤트를 보내지 않는다.
+- 결제에 넣은 계정 식별값이 지금 로그인 회원과 다르거나 없는 구매는 적립을 요청하지 않고 이벤트도 보내지 않는다. 다른 회원의 구매가 지금 회원의 `user_id`에 붙지 않게 한다. 원래 회원이 돌아와 적립되면 `source=resend`의 완료다.
+- Android 대응: 결제 결과 `USER_CANCELED`는 `canceled`, 구매 상태 `PENDING`은 `pending`, 그 밖의 결제 결과 오류는 `store_error`다. 플랫폼별 발화 위치와 재전송 계기는 각 플랫폼 문서가 정한다. iOS는 [PAYMENT iOS 4-4-3](../spec/PAYMENT/CLIENT/IOS/4-4-EXECUTION.md#4-4-3-구매와-적립)이다.
 
 <br>
 
@@ -1039,6 +1068,8 @@ flowchart TD
 | 채팅        | 선택지 사용률                  | `client_chat_choiceOption_selected` 수 / `client_chat_messageInput_submitted` 수                                                                                           |
 | 채팅        | 선택지 수정 사용률             | `client_chat_choiceFillButton_clicked` 수 / `client_chat_messageInput_submitted` 수                                                                                        |
 | 채팅        | 일반 입력 전환율               | `mode = plain` `client_chat_inputMode_selected` 사용자 수 / `client_chat_viewed` 사용자 수                                                                                 |
+| 이프 구매   | 결제 직후 적립 전환율          | `client_creditCharge_purchase_requested_succeeded`(`source = purchase`) 수 / `client_creditCharge_purchase_requested` 수 |
+| 이프 구매   | 구매 오류율                    | `client_creditCharge_purchase_requested_failed`(`reason` = `store_error`, `rejected`, `unconfirmed`) 수 / `client_creditCharge_purchase_requested` 수. 뒤늦게 적립된 수는 `source = resend`로 따로 센다 |
 | 피드백      | 피드백 제출률                  | `client_feedback_form_submitted` 사용자 수 / `client_feedback_viewed` 사용자 수                                                                                            |
 | 피드백      | 제출 성공률                    | `server_feedback_submission_processed_succeeded` 수 / `client_feedback_form_submitted` 수                                                                                  |
 | 피드백      | 제출 실패율                    | `server_feedback_submission_processed_failed` 수 / `client_feedback_form_submitted` 수                                                                                     |
