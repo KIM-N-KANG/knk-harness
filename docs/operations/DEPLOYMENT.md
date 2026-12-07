@@ -207,7 +207,7 @@ release 번들(AAB)은 CI가 만들지 않는다. 릴리스 담당자가 로컬�
 
 컨테이너 이미지가 없는 앱 저장소이다. PR 검증 CI를 두지 않는다. PR을 올리기 전에 개발 Mac에서 `scripts/verify.sh`로 swift-format 검사, SwiftLint, iOS 시뮬레이터 단위 테스트 전체와 시뮬레이터용 Debug 빌드를 통과시키고 그 출력을 PR 본문에 남긴다. XCUITest는 여기에 포함하지 않는다. ([I-184](../platform/CLIENT/IOS/DECISIONS.md#i-184))
 
-Release Archive는 Xcode Cloud 워크플로가 `main` 변경마다 만들어 TestFlight 내부 테스트 그룹에 배포한다. 워크플로와 환경 변수는 Apple Developer 계정 소유자가 Xcode에서 등록한다. ([I-193](../platform/CLIENT/IOS/DECISIONS.md#i-193))
+Release Archive는 Xcode Cloud 워크플로가 `main` 변경마다 만들어 TestFlight 내부 테스트 그룹에 배포한다. 워크플로의 Xcode는 27.2로 고정하고 다르면 `ci_post_clone.sh`가 빌드를 멈춘다. 워크플로와 환경 변수는 Apple Developer 계정 소유자가 Xcode에서 등록한다. ([I-193](../platform/CLIENT/IOS/DECISIONS.md#i-193))
 
 - **서명 자산은 저장소, 문서와 다른 실행 환경에 두지 않는다.** 서명은 Xcode Cloud의 Apple 관리 클라우드 서명이라 배포 인증서, 프로비저닝 프로파일과 App Store Connect 키를 내보내거나 보관하지 않는다. ([I-193](../platform/CLIENT/IOS/DECISIONS.md#i-193))
 - **Release 주입값**은 커밋하지 않는 비밀값 xcconfig에서 읽는다(Google iOS 클라이언트 ID, 서버 클라이언트 ID, Kakao 네이티브 앱 키, Amplitude 키). 저장소에는 예시 파일만 둔다. Xcode Cloud에서는 `App/ci_scripts/ci_post_clone.sh`가 워크플로 환경 변수(비밀)로 이 파일과 서명 팀 xcconfig를 만들고, 값이 하나라도 비면 빌드를 멈춰 빈 키로 TestFlight에 올라가지 않게 한다. 운영 서버 주소 `https://api.manyak.app/api/v1/`은 Release 구성에 고정한다. 키 값과 실제 경로는 문서에도 저장소에도 적지 않는다. ([5-1 빌드와 환경](../platform/CLIENT/IOS/5-DEPLOYMENT.md#5-1-빌드와-환경))

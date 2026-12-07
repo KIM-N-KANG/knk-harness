@@ -6,7 +6,7 @@
 
 ### 5-1 빌드와 환경
 
-현재 기준은 최소 배포 대상 iOS 26, Xcode 27 이상과 Swift 6 언어 모드다. 대상 기기와 화면 방향은 [공통 UI IOS 요구사항](../../../ui/IOS/2-2-REQUIREMENTS.md)을 따른다. 번들 ID는 `app.manyak`이며 바꾸지 않는다. 로컬 패키지가 최소 플랫폼으로 iOS 26을 선언하려면 패키지 도구 버전(`swift-tools-version`)이 6.2 이상이어야 한다(Xcode 27.2에서 확인, 2026-11-28). 라이브러리의 정확한 버전은 구현 저장소의 `Package.resolved`를 따른다.
+현재 기준은 최소 배포 대상 iOS 26, Xcode 27 이상과 Swift 6 언어 모드다. 출시 빌드를 만드는 Xcode Cloud 워크플로는 Xcode 27.2로 고정하고 다르면 빌드가 멈춘다([I-193](DECISIONS.md#i-193)). 대상 기기와 화면 방향은 [공통 UI IOS 요구사항](../../../ui/IOS/2-2-REQUIREMENTS.md)을 따른다. 번들 ID는 `app.manyak`이며 바꾸지 않는다. 로컬 패키지가 최소 플랫폼으로 iOS 26을 선언하려면 패키지 도구 버전(`swift-tools-version`)이 6.2 이상이어야 한다(Xcode 27.2에서 확인, 2026-11-28). 라이브러리의 정확한 버전은 구현 저장소의 `Package.resolved`를 따른다.
 
 | 설정 | Debug | Release |
 |---|---|---|
@@ -82,8 +82,8 @@ flowchart TD
 
 1. `release/v{버전}` 브랜치를 `origin/dev`에서 만들고 공용 xcconfig의 마케팅 버전만 커밋한다. 빌드 번호는 Xcode Cloud가 정한다.
 2. 같은 브랜치로 `main` 릴리스 PR과 `dev` 버전 동기화 PR을 낸다.
-3. `main` 병합이 Xcode Cloud 워크플로를 시작해 그 커밋을 Release로 Archive한다. `ci_post_clone.sh`가 워크플로 환경 변수로 비밀값과 서명 팀 xcconfig를 만들고, Release 값 네 개나 서명 팀이 비면 빌드를 멈춘다. Firebase 설정 파일과 앱 아이콘 원본(1024px 불투명)은 커밋돼 있어야 한다. 설정 파일이 없거나 받은 패키지에서 Crashlytics 업로드 스크립트를 찾지 못하면 dSYM 업로드 단계가 Archive를 멈춘다.
-4. Xcode Cloud가 TestFlight 내부 테스트 그룹에 배포한다. 빌드가 실패하면 Xcode Cloud 로그로 원인을 고쳐 `main`에 다시 넣는다. 같은 빌드의 dSYM이 Crashlytics에 올라갔는지 확인하고, 빌드 로그의 dSYM 업로드 단계가 성공했는데 콘솔에 없으면 Xcode Cloud 빌드 산출물의 dSYM을 콘솔에 직접 올린다.
+3. `main` 병합이 Xcode Cloud 워크플로를 시작해 그 커밋을 Release로 Archive한다. `ci_post_clone.sh`가 워크플로 환경 변수로 비밀값과 서명 팀 xcconfig를 만들고, Release 값 네 개나 서명 팀이 비면 빌드를 멈춘다. 워크플로의 Xcode가 27.2가 아니거나 `python3`가 없어도 멈춘다. Firebase 설정 파일과 앱 아이콘 원본(1024px 불투명)은 커밋돼 있어야 한다. 설정 파일이 없거나 받은 패키지에서 Crashlytics 업로드 스크립트를 찾지 못하면 dSYM 업로드 단계가 Archive를 멈춘다. 받은 패키지(`SourcePackages`)에서 라이선스 파일을 찾지 못한 의존성이 있으면 오픈소스 고지 생성 단계가 Release 빌드를 멈춘다.
+4. Xcode Cloud가 TestFlight 내부 테스트 그룹에 배포한다. 빌드가 실패하면 Xcode Cloud 로그로 원인을 고쳐 `main`에 다시 넣는다. 첫 빌드에서는 로그의 Xcode와 `python3` 버전, 오픈소스 고지 생성 단계와 dSYM 업로드 단계가 받은 패키지를 찾았는지 확인한다. 같은 빌드의 dSYM이 Crashlytics에 올라갔는지 확인하고, 빌드 로그의 dSYM 업로드 단계가 성공했는데 콘솔에 없으면 Xcode Cloud 빌드 산출물의 dSYM을 콘솔에 직접 올린다.
 5. TestFlight 내부 테스터로 실기기에서 로그인과 핵심 흐름을 완주한다.
 6. 통과하면 같은 빌드를 외부 테스터에 배포하면서 같은 빌드로 App Store 심사에 제출한다. 관문은 내부 테스터 검수뿐이며 외부 테스터 배포는 제출을 기다리게 하지 않는다. 외부 테스트에서 문제가 나오면 출시 전에 제출을 철회하고 수정한다. 단계마다 다시 빌드하지 않는다. 버전 업데이트는 제출 전에 버전 페이지에서 단계적 출시를 선택한다. 첫 제출 전에는 앱 개인정보 라벨, 개인정보 매니페스트와 심사 전용 계정의 로그인 확인을 마친다.
 7. 승인 뒤 출시하고 [중단 기준](../../../operations/DEPLOYMENT.md#9-4-ios-단계적-출시와-중단-기준)을 iOS 앱 버전별로 관찰한다. 기준을 충족하면 단계적 출시를 멈추고 수정판을 준비한다.
