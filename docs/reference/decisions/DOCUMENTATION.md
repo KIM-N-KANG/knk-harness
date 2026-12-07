@@ -328,3 +328,22 @@
 | 대안 | 다른 세트 구간의 남은 번호를 씀: 세트마다 구간을 나눠 ID의 출처를 구분하는 C-026의 규칙이 깨진다. |
 | 영향 | `docs/spec/ACCOUNT/CLIENT/IOS/DECISIONS.md`의 기록 규칙에 새 구간을 적는다. |
 | 근거 | [KNK-2379](https://kimandkang.atlassian.net/browse/KNK-2379) |
+
+<br>
+
+<a id="c-035"></a>
+<a id="c-035-ios-payment-결정-id에-i-340i-359-구간을-더함"></a>
+
+**C-035. iOS PAYMENT 결정 ID에 I-340~I-359 구간을 더함**
+
+| 항목 | 내용 |
+|---|---|
+| 날짜 | 2026-12-07 |
+| 상태 | Accepted |
+| 관계 | [C-026](#c-026)의 구간 배정을 유지하고 PAYMENT 구간만 늘린다. [C-027](#c-027)~[C-034](#c-034)와 같은 방식이다. |
+| 승인 근거 | 2026-12-07 사용자 결정으로 iOS에 App Store 인앱 결제를 넣게 되어 PAYMENT iOS의 새 결정이 필요하고, 같은 날 KNK-2380 실행 지시에서 사용자가 결정 번호를 머지 직전 origin/dev 기준으로 확인하라고 했으며 같은 키의 하네스 PR 생성과 머지를 미리 승인했다. |
+| 배경 | PAYMENT 구간 I-080~I-089를 I-089까지 모두 썼고 인앱 결제 결정에 새 ID가 필요하다. I-320~I-339는 [C-034](#c-034)가 ACCOUNT에 배정했고 I-339 다음 번호는 어느 세트에도 배정되지 않았다. |
+| 채택 | PAYMENT iOS 결정은 I-080~I-089에 이어 I-340~I-359를 쓴다. 다른 세트의 구간은 바꾸지 않는다. |
+| 대안 | 다른 세트 구간의 남은 번호를 씀: 세트마다 구간을 나눠 ID의 출처를 구분하는 C-026의 규칙이 깨진다. |
+| 영향 | `docs/spec/PAYMENT/CLIENT/IOS/DECISIONS.md`의 기록 규칙에 새 구간을 적는다. |
+| 근거 | [KNK-2380](https://kimandkang.atlassian.net/browse/KNK-2380) |
