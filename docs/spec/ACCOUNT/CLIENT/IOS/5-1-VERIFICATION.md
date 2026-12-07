@@ -29,10 +29,10 @@ HTTP는 `URLProtocol` 대역, Keychain과 저널은 저장 계약의 대역, 시
 | 09 | ACCOUNT-US-002, ACCOUNT-US-011 | [법적 문서 요구](2-2-REQUIREMENTS.md#2-2-2-편집과-법적-문서), [문서 연동](4-1-CONTRACT.md#4-1-1-서버와-문서) |
 | 10~11 | ACCOUNT-US-014 | [사업자 정보와 문서 링크](../2-2-REQUIREMENTS.md#2-2-7-사업자-정보와-문서-링크), [홈과 마이 하단 사업자 정보](../3-3-LAYOUT.md#3-3-7-홈과-마이-하단-사업자-정보), [iOS 표현](3-3-LAYOUT.md#3-3-1-공통-화면의-ios-표현) |
 | 12 | ACCOUNT-US-012 | [재설치](2-2-REQUIREMENTS.md#2-2-1-진입과-동의), [시작과 재설치 판정](4-4-EXECUTION.md#4-4-4-시작과-재설치-판정) |
-| 16 | ACCOUNT-US-001, ACCOUNT-US-010 | [진입과 동의](2-2-REQUIREMENTS.md#2-2-1-진입과-동의), [Apple 요청 값](4-1-CONTRACT.md#4-1-1-서버와-문서), [인증과 동의 실행](4-4-EXECUTION.md#4-4-1-인증과-동의) |
 | 13 | ACCOUNT-US-001 | [로그인과 동의](../2-2-REQUIREMENTS.md#2-2-2-로그인과-동의), [인증과 동의](4-4-EXECUTION.md#4-4-1-인증과-동의) |
 | 14 | ACCOUNT-US-008 | [연동과 초대](../2-2-REQUIREMENTS.md#2-2-4-연동과-초대), [인증과 동의](4-4-EXECUTION.md#4-4-1-인증과-동의) |
 | 15 | ACCOUNT-US-013 | [종료와 데이터 보호](../2-2-REQUIREMENTS.md#2-2-5-종료와-데이터-보호), [로그아웃과 탈퇴](../3-2-INTERACTION-FLOWS.md#3-2-4-로그아웃과-탈퇴) |
+| 16 | ACCOUNT-US-001, ACCOUNT-US-008 | [진입과 동의](2-2-REQUIREMENTS.md#2-2-1-진입과-동의), [Apple 요청 값](4-1-CONTRACT.md#4-1-1-서버와-문서), [인증과 동의 실행](4-4-EXECUTION.md#4-4-1-인증과-동의) |
 
 | ID | 사전조건 | 절차 | 기대 결과 | 검증 수단 |
 |---|---|---|---|---|
