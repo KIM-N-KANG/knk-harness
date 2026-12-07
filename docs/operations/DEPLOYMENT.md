@@ -205,14 +205,14 @@ release 번들(AAB)은 CI가 만들지 않는다. 릴리스 담당자가 로컬�
 
 ### 5-4 manyak-ios CI
 
-컨테이너 이미지가 없는 앱 저장소이다. CI를 두지 않는다. PR을 올리기 전에 개발 Mac에서 `scripts/verify.sh`로 swift-format 검사, SwiftLint, iOS 시뮬레이터 단위 테스트 전체와 시뮬레이터용 Debug 빌드를 통과시키고 그 출력을 PR 본문에 남긴다. XCUITest는 여기에 포함하지 않는다. ([I-184](../platform/CLIENT/IOS/DECISIONS.md#i-184))
+컨테이너 이미지가 없는 앱 저장소이다. PR 검증 CI를 두지 않는다. PR을 올리기 전에 개발 Mac에서 `scripts/verify.sh`로 swift-format 검사, SwiftLint, iOS 시뮬레이터 단위 테스트 전체와 시뮬레이터용 Debug 빌드를 통과시키고 그 출력을 PR 본문에 남긴다. XCUITest는 여기에 포함하지 않는다. ([I-184](../platform/CLIENT/IOS/DECISIONS.md#i-184))
 
-Release Archive는 릴리스 담당자가 `main` 병합 커밋에서 Xcode로 Archive하고 App Store Connect에 직접 올린다.
+Release Archive는 Xcode Cloud 워크플로가 `main` 변경마다 만들어 TestFlight 내부 테스트 그룹에 배포한다. 워크플로와 환경 변수는 Apple Developer 계정 소유자가 Xcode에서 등록한다. ([I-193](../platform/CLIENT/IOS/DECISIONS.md#i-193))
 
-- **서명 자산은 저장소와 원격 실행 환경에 두지 않는다.** 배포 인증서, 프로비저닝 프로파일과 App Store Connect 키는 릴리스 담당자의 Mac에만 둔다. 서명은 Xcode 자동 서명을 쓰고 인증서와 프로파일을 따로 보관하지 않으며 담당자의 Mac을 쓸 수 없으면 다른 Mac에서 다시 발급한다. ([I-014](../platform/CLIENT/IOS/DECISIONS.md#i-014), [I-025](../platform/CLIENT/IOS/DECISIONS.md#i-025))
-- **Release 주입값**은 커밋하지 않는 비밀값 xcconfig에서 읽는다(Google iOS 클라이언트 ID, 서버 클라이언트 ID, Kakao 네이티브 앱 키, Amplitude 키). 저장소에는 예시 파일만 둔다. 비어 있어도 빌드는 성공하고 해당 기능만 실행 시 실패하므로 Archive 전에 Release 값 네 개를 확인한다. 운영 서버 주소 `https://api.manyak.app/api/v1/`은 Release 구성에 고정한다. 키 값과 실제 경로는 문서에도 저장소에도 적지 않는다. ([5-1 빌드와 환경](../platform/CLIENT/IOS/5-DEPLOYMENT.md#5-1-빌드와-환경))
+- **서명 자산은 저장소, 문서와 다른 실행 환경에 두지 않는다.** 서명은 Xcode Cloud의 Apple 관리 클라우드 서명이라 배포 인증서, 프로비저닝 프로파일과 App Store Connect 키를 내보내거나 보관하지 않는다. ([I-193](../platform/CLIENT/IOS/DECISIONS.md#i-193))
+- **Release 주입값**은 커밋하지 않는 비밀값 xcconfig에서 읽는다(Google iOS 클라이언트 ID, 서버 클라이언트 ID, Kakao 네이티브 앱 키, Amplitude 키). 저장소에는 예시 파일만 둔다. Xcode Cloud에서는 `App/ci_scripts/ci_post_clone.sh`가 워크플로 환경 변수(비밀)로 이 파일과 서명 팀 xcconfig를 만들고, 값이 하나라도 비면 빌드를 멈춰 빈 키로 TestFlight에 올라가지 않게 한다. 운영 서버 주소 `https://api.manyak.app/api/v1/`은 Release 구성에 고정한다. 키 값과 실제 경로는 문서에도 저장소에도 적지 않는다. ([5-1 빌드와 환경](../platform/CLIENT/IOS/5-DEPLOYMENT.md#5-1-빌드와-환경))
 - **`GoogleService-Info.plist`는 저장소에 커밋한다.** 새 작업 환경이 비밀값 없이 빌드하고 테스트한다. 서버 FCM, Android와 같은 Firebase 프로젝트에 iOS 앱을 추가하며 환경별로 나누지 않는다. Debug는 Crashlytics 수집을 끈다. APNs 인증 키는 Firebase 콘솔에만 등록하고 저장소와 문서에 두지 않는다. ([I-021](../platform/CLIENT/IOS/DECISIONS.md#i-021))
-- 난독화는 적용하지 않는다. Archive마다 dSYM을 Crashlytics에 올린다.
+- 난독화는 적용하지 않는다. Archive마다 빌드 단계가 dSYM을 Crashlytics에 올린다. 빌드 단계의 SwiftLint는 같은 스크립트가 설치한다.
 
 <br>
 
@@ -332,21 +332,21 @@ flowchart LR
 | dev 반영 | 같은 브랜치를 `dev`로 PR해 그 저장소의 릴리스 역반영 방식으로 병합<br>main 병합 직후에 하고, 충돌은 `dev`의 변경을 살려 해결 |
 | 기록 | 릴리스와 같은 티켓과 태그 규칙 |
 
-Android는 hotfix도 `main` 병합 커밋에서만 AAB를 만들고 `versionCode`를 올린다([7-2](#7-2-android-앱-릴리스)). iOS도 hotfix를 `main` 병합 커밋에서만 Archive하고 마케팅 버전의 patch와 빌드 번호를 올린다([7-4](#7-4-ios-앱-릴리스)).
+Android는 hotfix도 `main` 병합 커밋에서만 AAB를 만들고 `versionCode`를 올린다([7-2](#7-2-android-앱-릴리스)). iOS도 hotfix를 `main` 병합 커밋에서만 Xcode Cloud가 Archive하고 마케팅 버전의 patch만 올린다. 빌드 번호는 Xcode Cloud가 정한다([7-4](#7-4-ios-앱-릴리스)).
 
 <br>
 
 ### 7-4 iOS 앱 릴리스
 
-브랜치 생성부터 App Store 출시까지의 순서와 단계별 확인은 [5-4 출시](../platform/CLIENT/IOS/5-DEPLOYMENT.md#5-4-출시)에 있고 운영 규칙은 아래와 같다. ([I-014](../platform/CLIENT/IOS/DECISIONS.md#i-014), [I-015](../platform/CLIENT/IOS/DECISIONS.md#i-015), [I-023](../platform/CLIENT/IOS/DECISIONS.md#i-023))
+브랜치 생성부터 App Store 출시까지의 순서와 단계별 확인은 [5-4 출시](../platform/CLIENT/IOS/5-DEPLOYMENT.md#5-4-출시)에 있고 운영 규칙은 아래와 같다. ([I-015](../platform/CLIENT/IOS/DECISIONS.md#i-015), [I-023](../platform/CLIENT/IOS/DECISIONS.md#i-023), [I-193](../platform/CLIENT/IOS/DECISIONS.md#i-193))
 
 | 항목 | 규칙 |
 |---|---|
-| 릴리스 브랜치 | `origin/dev`에서 `release/v{버전}`. 공용 xcconfig의 마케팅 버전과 빌드 번호만 커밋<br>같은 브랜치로 `main` 릴리스 PR과 `dev` 버전 동기화 PR |
-| 출시 빌드 | `main` 병합 커밋에서만 Release Archive. Archive 뒤 App Store Connect 업로드와 같은 빌드의 dSYM 업로드 확인 |
+| 릴리스 브랜치 | `origin/dev`에서 `release/v{버전}`. 공용 xcconfig의 마케팅 버전만 커밋<br>같은 브랜치로 `main` 릴리스 PR과 `dev` 버전 동기화 PR |
+| 출시 빌드 | `main` 병합 커밋에서만 Xcode Cloud가 Release Archive하고 TestFlight 내부 테스트 그룹에 배포. 같은 빌드의 dSYM 업로드 확인 |
 | 승격 | TestFlight 내부 테스터 실기기 검수를 통과한 같은 빌드를 외부 테스터에 배포하면서 App Store 심사에 제출. 관문은 내부 테스터 검수뿐. 단계마다 다시 빌드하지 않음 |
-| 심사 | 외부 테스터 배포와 App Store 제출은 Apple 심사를 거침. 반려되면 수정 후 새 빌드 번호로 다시 검증 |
-| 빌드 번호 | `CFBundleVersion`. 업로드할 때마다 1 증가, 재사용 금지. 심사 반려 뒤 같은 내용을 다시 올릴 때도 올림 |
+| 심사 | 외부 테스터 배포와 App Store 제출은 Apple 심사를 거침. 반려되면 수정을 `main`에 넣어 새 Xcode Cloud 빌드로 다시 검증 |
+| 빌드 번호 | `CFBundleVersion`. Xcode Cloud 빌드 번호(`CI_BUILD_NUMBER`). 빌드마다 자동 증가, 재사용 없음. 첫 빌드 전에 App Store Connect의 Xcode Cloud 설정에서 다음 빌드 번호를 이미 올린 빌드보다 크게 정함 |
 | 마케팅 버전 | `CFBundleShortVersionString`. 1.0.0부터 시작하고 Android 버전과 별개. 버그 수정은 patch, 기능 추가는 minor |
 | 출시 | 첫 버전은 전체 출시. 두 번째 버전부터 제출 전에 단계적 출시를 선택하고 [9-4](#9-4-ios-단계적-출시와-중단-기준)의 기준을 관찰 |
 
@@ -401,7 +401,7 @@ flowchart TD
 - 시크릿 변경은 값을 소비하는 서비스의 재배포까지 끝나야 반영으로 본다.
 - 웹 release는 GHCR release 이미지 태그가 발행된다. 호스팅 반영은 Vercel 쪽 별도 절차로 확인한다.
 - Android 릴리스는 `main` 커밋에서 만든 AAB가 내부 테스트 실기기 스모크를 통과하고 승격한 트랙에 같은 번들이 올라간다. 프로덕션은 단계적 출시를 시작한 시점이 아니라 100% 도달과 중단 기준 미발동을 확인해야 완료된다.
-- iOS 릴리스는 `main` 커밋에서 Archive한 빌드가 TestFlight 내부 테스터 실기기 스모크를 통과하고 외부 테스터와 App Store에 같은 빌드가 올라간다. App Store 출시는 단계적 출시를 시작한 시점이 아니라 전체 출시 도달과 중단 기준 미발동을 확인해야 완료된다.
+- iOS 릴리스는 `main` 커밋에서 Xcode Cloud가 Archive한 빌드가 TestFlight 내부 테스터 실기기 스모크를 통과하고 외부 테스터와 App Store에 같은 빌드가 올라간다. App Store 출시는 단계적 출시를 시작한 시점이 아니라 전체 출시 도달과 중단 기준 미발동을 확인해야 완료된다.
 - 롤백 기준 이미지 태그 또는 DB 복구 계획을 배포 전에 확인한다. Flyway 마이그레이션은 전진 전용으로 취급한다.
 
 <br>

@@ -287,7 +287,7 @@
 |---|---|
 | 날짜 | 2026-11-28 |
 | 상태 | Accepted |
-| 관계 | Android 앱의 수동 번들 업로드와 같은 방식([운영 5-3](../../../operations/DEPLOYMENT.md#5-3-manyak-android-ci)) |
+| 관계 | Android 앱의 수동 번들 업로드와 같은 방식([운영 5-3](../../../operations/DEPLOYMENT.md#5-3-manyak-android-ci)). 채택은 [I-193](#i-193)이 대체한다(2026-12-07) |
 | 승인 근거 | KNK-2154 작업 대화에서 사용자가 확정했다 |
 | 배경 | Android는 CI가 출시 번들을 만들지 않고 담당자가 `main` 병합 커밋에서 로컬로 만들어 Play Console에 올리며 CI에 서명 키를 두지 않는다. iOS는 배포 인증서와 프로비저닝 프로파일 관리가 더해진다. |
 | 채택 | 담당자가 `main` 병합 커밋에서 Xcode로 Archive한 뒤 App Store Connect에 올린다. CI에 서명 자산을 두지 않는다. |
@@ -307,7 +307,7 @@
 |---|---|
 | 날짜 | 2026-11-28 |
 | 상태 | Accepted |
-| 관계 | 중단 기준은 [운영 9-3](../../../operations/DEPLOYMENT.md#9-3-android-단계적-출시와-중단-기준)과 같다 |
+| 관계 | 중단 기준은 [운영 9-3](../../../operations/DEPLOYMENT.md#9-3-android-단계적-출시와-중단-기준)과 같다. 업로드와 TestFlight 내부 테스터 배포는 [I-193](#i-193)이 자동으로 한다(2026-12-07). 내부 테스터 검수 관문과 승격은 그대로다 |
 | 승인 근거 | KNK-2154 작업 대화에서 사용자가 확정했다 |
 | 배경 | Android는 내부 테스트, 비공개 테스트, 프로덕션 순으로 같은 번들을 승격하고 프로덕션은 20%부터 단계적으로 출시한다. 같은 빌드를 승격하는 원칙은 TestFlight에서도 성립한다. |
 | 채택 | TestFlight 내부 테스터, 외부 테스터, App Store 순으로 같은 빌드를 승격한다. App Store Connect의 단계적 출시를 쓰고 중단 기준은 Android와 같다. |
@@ -467,7 +467,7 @@
 |---|---|
 | 날짜 | 2026-11-28 |
 | 상태 | Accepted |
-| 관계 | [I-003](#i-003), [I-014](#i-014)의 절차. Android 앱 릴리스 절차([운영 7-2](../../../operations/DEPLOYMENT.md#7-2-android-앱-릴리스))와 같은 형식 |
+| 관계 | [I-003](#i-003), [I-014](#i-014)의 절차. Android 앱 릴리스 절차([운영 7-2](../../../operations/DEPLOYMENT.md#7-2-android-앱-릴리스))와 같은 형식. 빌드 번호를 올리는 방식은 [I-193](#i-193)이 대체해 릴리스 브랜치에는 마케팅 버전만 커밋한다(2026-12-07) |
 | 승인 근거 | KNK-2154 작업 대화에서 사용자가 확정했다 |
 | 배경 | 확정 결정은 `main` 병합 커밋에서 Archive하고 빌드 번호를 올릴 때마다 1 증가한다. 릴리스 브랜치와 마케팅 버전을 올리는 기준은 정하지 않았다. |
 | 채택 | `release/v{버전}`을 `origin/dev`에서 만들어 버전 두 값만 커밋하고 `main`과 `dev`에 각각 PR을 낸다. 버그 수정은 patch, 기능 추가는 minor를 올린다. |
@@ -507,7 +507,7 @@
 |---|---|
 | 날짜 | 2026-11-28 |
 | 상태 | Accepted |
-| 관계 | [I-014](#i-014)의 서명 방식 |
+| 관계 | [I-014](#i-014)의 서명 방식. [I-193](#i-193)이 대체한다(2026-12-07) |
 | 승인 근거 | KNK-2154 작업 대화에서 사용자가 확정했다 |
 | 배경 | I-014는 서명과 출시 빌드를 담당자의 Mac에서 수동으로 하기로 정했고 자동 서명 사용 여부와 인증서 보관 방식은 남겼다. |
 | 채택 | Xcode 자동 서명을 쓴다. 인증서와 프로비저닝 프로파일은 Xcode가 만들고 갱신하며 따로 내보내 보관하지 않는다. 담당자의 Mac을 쓸 수 없으면 Apple Developer 계정으로 다른 Mac에서 다시 발급한다. |
@@ -1015,3 +1015,23 @@
 | 이유 | 공개 API(`SKTestSession`)와 `xcodebuild`의 선택 실행만으로 새 설치에서도 첫 실행부터 로컬 구성 파일만 쓴다. |
 | 영향 | 앱 호스트 테스트가 앱을 한 번 더 실행해 몇 초 늘어난다. Xcode에서 테스트 전체를 한 번에 돌리면 등록이 같은 프로세스에서 일어나 새 설치의 첫 실행은 여전히 멈출 수 있다. `storekitd`의 연결 종류 판정이 바뀌면 등록 실행이 필요 없어질 수 있다 |
 | 근거 | [KNK-2383](https://kimandkang.atlassian.net/browse/KNK-2383) |
+
+<br>
+
+<a id="i-193"></a>
+<a id="i-193-출시-빌드는-xcode-cloud가-main에서-archive해-testflight-내부-테스트까지-올림"></a>
+
+**I-193. 출시 빌드는 Xcode Cloud가 main에서 Archive해 TestFlight 내부 테스트까지 올림**
+
+| 항목 | 내용 |
+|---|---|
+| 날짜 | 2026-12-07 |
+| 상태 | Accepted |
+| 관계 | [I-014](#i-014)의 수동 Archive와 업로드, [I-025](#i-025)의 담당자 Mac 자동 서명, [I-023](#i-023)의 빌드 번호 증가 방식을 대체한다. [I-015](#i-015)의 내부 테스터 검수 관문과 같은 빌드 승격, [I-184](#i-184)의 PR 전 로컬 검증은 그대로다 |
+| 승인 근거 | 2026-12-07 KNK-2390 작업 지시에서 사용자가 정했다 |
+| 배경 | 개인 개발자 계정이라 배포 서명은 계정 소유자만 할 수 있다. I-014와 I-025는 담당자가 자기 Mac에서 Archive하고 올리기로 해 계정 소유자의 Mac이 출시 빌드의 유일한 경로였다. |
+| 채택 | Xcode Cloud 워크플로가 `main` 변경마다 Release로 Archive하고 TestFlight 내부 테스트 그룹에 배포한다. 서명은 Xcode Cloud의 Apple 관리 클라우드 서명이라 인증서와 프로비저닝 프로파일을 저장소, 문서, 다른 실행 환경에 두지 않는다. 커밋하지 않는 xcconfig 두 개는 `App/ci_scripts/ci_post_clone.sh`가 워크플로 환경 변수로 만들고, Release 값 네 개나 서명 팀이 비면 빌드를 실패시킨다. 업로드하는 빌드 번호는 Xcode Cloud 빌드 번호이고 스크립트가 Archive의 빌드 번호도 같게 맞춘다. 공용 xcconfig의 빌드 번호는 로컬 빌드용으로만 남고 올리지 않는다. 빌드 단계의 SwiftLint는 스크립트가 설치한다. 워크플로와 환경 변수는 계정 소유자가 Xcode에서 등록한다. |
+| 대안 | 담당자 Mac의 수동 Archive 유지(I-014)<br>fastlane과 GitHub 러너: 배포 인증서와 App Store Connect 키를 러너 비밀값으로 두어야 한다<br>빌드 번호를 공용 xcconfig에서 계속 올림: Xcode Cloud는 업로드할 때 자기 빌드 번호로 덮어써 저장소 값과 어긋난다 |
+| 이유 | 계정 소유자의 Mac 없이 출시 빌드를 만들고, 서명 자료를 Apple 밖에 두지 않는다. |
+| 영향 | 첫 Xcode Cloud 빌드 전에 App Store Connect의 Xcode Cloud 설정에서 다음 빌드 번호를 이미 올린 빌드보다 크게 정해야 한다. 빌드 번호는 Xcode Cloud의 모든 워크플로가 함께 올리므로 업로드된 빌드 번호가 연속하지 않을 수 있다. 심사 반려나 검수 실패 뒤에는 수정한 커밋이 `main`에 들어가면 새 빌드 번호로 다시 올라간다. 비밀값은 워크플로마다 등록하므로 다른 워크플로를 더하면 같은 환경 변수가 필요하다. 의존성 고정은 커밋한 `Package.resolved`를 쓰고 Xcode Cloud가 받은 SwiftLint 버전은 로컬과 다를 수 있다. dSYM 업로드는 Archive의 빌드 단계가 그대로 한다. |
+| 근거 | [KNK-2390](https://kimandkang.atlassian.net/browse/KNK-2390), [Writing custom build scripts](https://developer.apple.com/documentation/xcode/writing-custom-build-scripts), manyak-ios KNK-2390 PR의 `App/ci_scripts/ci_post_clone.sh` |
