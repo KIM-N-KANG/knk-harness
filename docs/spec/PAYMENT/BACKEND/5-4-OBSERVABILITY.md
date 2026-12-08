@@ -167,6 +167,16 @@ Fluent Bit`"]
 | 정기 보고 | 매일 오전 10시(KST), 지난 24시간 동안 발생한 운영 Sentry 오류 요약 |
 | PAYMENT에서 수집하는 오류 | 500 예상하지 못한 예외, 게스트 체험 Redis 장애로 인한 500, Google Play 조회 실패의 502, App Store 인증서 폐기 확인 실패의 502, App Store 서버 알림과 Google Play 실시간 알림의 처리 실패 500과 미설정 503<br>4xx 거절, 웹훅 무시, 대사 보정, 정책 제외는 Sentry에 없어 보고에 포함되지 않음 |
 | 지표 기반 알림 | PAYMENT 전용 규칙 없음 |
+| 결제와 환불 Slack 알림 | 주문 상태를 바꾼 커밋 뒤 1회. 같은 주문의 재요청, 웹훅과 알림 재전송, 대사의 재처리에는 보내지 않음 ([2-2 운영 Slack 알림](../../../platform/BACKEND/2-OBSERVABILITY.md#2-2-운영-slack-알림))<br>적립: 그로블 완료 통지, Google Play 구매 적립과 구매 알림 적립, App Store 구매 적립과 구매 알림 적립<br>회수: 그로블 환불 통지, Google Play 무효 구매(실시간 알림과 대사), App Store 환불 알림<br>재적립: App Store 환불 번복 알림 |
+
+| 알림 | 1줄 | 2줄 | 3줄 |
+|---|---|---|---|
+| 결제 | `💳 결제`<br>Sandbox 주문은 `🧪 결제(테스트)`<br>채널은 3줄 플랫폼으로 드러나 1줄에 쓰지 않음 | 닉네임 \| `{기본 수량} 이프 +{보너스} 보너스`(보너스가 없으면 생략) \| `₩{주문 가격}` | 공통 3줄. 플랫폼, 언어, 버전은 주문에 저장한 요청 값(없으면 채널로 정한 플랫폼 `Web`, `Android`, `iOS`), 국가는 결제 국가, 링크는 주문 상세(`/payments/{주문 공개 식별자}`) |
+| 환불 | `↩️ 환불` | 닉네임 \| `{회수 수량} 이프 회수`, 부족분이 있으면 `(부족 {수량})` \| `₩{주문 가격}` | 공통 3줄. 주문에 저장한 요청 값(플랫폼이 없으면 채널로 정한 플랫폼), 국가는 결제 국가가 있으면 그 값 |
+| 환불 번복 | `🔁 환불 번복` | 닉네임 \| `{재적립 수량} 이프 재적립` \| `₩{주문 가격}` | 공통 3줄. 주문에 저장한 요청 값(플랫폼이 없으면 채널로 정한 플랫폼) |
+
+- 금액은 주문에 고정한 원화 가격이다. 해외 스토어에서 실제로 청구한 통화와 금액은 싣지 않는다.
+- 결제 국가는 App Store 거래와 Google Play 구매 조회에서 읽고 주문에 저장하지 않는다. 스토어 값이 없으면 주문에 저장한 요청 국가를 쓴다.
 
 <br>
 
@@ -212,7 +222,7 @@ Amplitude HTTP API로 비동기 발행한다. 분석 전송을 켜고 API 키가
 |---|---|---|
 | `server_credit_attendance_processed_succeeded` | 출석 보상 요청 처리 | `rewarded`, `amount` |
 | `server_payment_order_processed_succeeded` | 웹 충전 주문 생성 커밋 | `product_id` |
-| `server_payment_purchase_processed_succeeded` | 그로블 완료 통지, Google Play 구매 적립, App Store 구매 적립, App Store 구매 알림 적립의 커밋 | `provider`, `product_id`, `price_krw`, `credit_amount` |
+| `server_payment_purchase_processed_succeeded` | 그로블 완료 통지, Google Play 구매 적립, App Store 구매 적립, App Store 구매 알림 적립의 커밋<br>Sandbox 거래의 적립은 보내지 않음 | `provider`, `product_id`, `price_krw`, `credit_amount` |
 | `server_payment_refund_processed_succeeded` | 그로블 환불 통지, App Store 환불 알림, Google Play 무효 구매 대사의 회수 커밋<br>선도착 환불을 소비한 그로블 완료 처리 커밋<br>주문 없는 App Store 환불 알림의 환불 주문 생성 커밋 | `provider`, `product_id`, `reversal_shortfall` |
 
 | 공통 프로퍼티 | 값 |
