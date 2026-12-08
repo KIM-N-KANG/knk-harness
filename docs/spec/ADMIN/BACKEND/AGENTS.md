@@ -81,7 +81,7 @@ ADMIN 도메인 백엔드 명세를 읽고 수정할 때 필요한 문서와 코
 | 문서별 작성 기준 | [백엔드 명세 작성 가이드](../../../reference/BACKEND-SPEC-WRITING-GUIDE.md) |
 | 문체와 파일명 | [제품 Spec 작성 가이드](../../../reference/PRODUCT-SPEC-WRITING-GUIDE.md) |
 | 하네스 전체 지침 | 하네스 루트의 `AGENTS.md` |
-| 코드 규칙 | `manyak-server`의 `CLAUDE.md` |
+| 코드 규칙 | `manyak-server`의 `AGENTS.md` |
 | 문서 변경 뒤 검사 | `git diff --check` 실행<br>링크, 앵커, 참조한 절 번호 확인 |
 | 테스트 실행 | 서버 저장소에서 `./gradlew test` 실행<br>DB 제약은 `scripts/gen-db-docs.sh`로 실제 PostgreSQL에서 검증 |
 | 관리자 경로 회귀 테스트 | 등록된 핸들러 매핑을 수집하는 통합 테스트 1개<br>새 관리자 엔드포인트마다 수집 수가 늘어나는지 확인 |
