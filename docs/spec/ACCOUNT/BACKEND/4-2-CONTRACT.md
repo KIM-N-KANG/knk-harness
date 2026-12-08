@@ -42,7 +42,7 @@
 | `X-Manyak-Session-Id` | 문자열 | 클라이언트 분석 세션 식별 | 선택 |
 | `X-Manyak-Device-Id` | 문자열 | 회원 체험 스냅샷의 기기 사용량 조회, 게스트 동의의 기기 식별<br>게스트 스토리 이관의 기기 증명<br>서버 분석 이벤트의 `device_id` | 게스트 동의는 필수<br>이관은 게스트 때와 같은 값을 보내야 스토리를 이관할 수 있음 |
 | `X-Manyak-Platform` | `ios`, `android`, `web` | 요청을 보낸 클라이언트의 플랫폼<br>다른 값은 헤더가 없는 것으로 처리하고 요청을 거절하지 않음<br>로그와 Sentry의 `platform`([5-4-2 상관관계 식별자](5-4-OBSERVABILITY.md#5-4-2-상관관계-식별자)), 서버 분석 이벤트의 `platform`([5-4-9 분석 이벤트](5-4-OBSERVABILITY.md#5-4-9-분석-이벤트)) | 선택 |
-| `X-Manyak-App-Version` | 문자열 | 앱이 모든 요청에 싣는 앱 버전<br>`X-Manyak-Platform` 없이 이 헤더만 있으면 Android 요청으로 판정<br>로그, Sentry와 서버 분석 이벤트의 `app_version` | 선택 |
+| `X-Manyak-App-Version` | 문자열 | 앱이 모든 요청에 싣는 앱 버전<br>`X-Manyak-Platform` 없이 이 헤더만 있으면 Android 요청으로 판정<br>로그, Sentry와 서버 분석 이벤트의 `app_version`<br>`ios`, `android` 요청의 최소 버전 판정([4-1-18 앱 버전 정책과 요청 거절](4-1-PIPELINES.md#4-1-18-앱-버전-정책과-요청-거절)) | 선택 |
 | `X-Manyak-Consent-Token` | 문자열 | 동의 완료 전용 대기 코드 | 동의 완료는 필수 |
 | `X-Manyak-Link-Code` | 문자열 | 계정 연동 | 연동은 필수 |
 
@@ -85,6 +85,7 @@
 | 401 | `UNAUTHORIZED` | 인증 필수 경로의 토큰 누락, 만료, 위조, 주체 형식 오류, 사용자 없음<br>확인된 탈퇴 계정<br>관리자 경로의 토큰 누락, 만료, 위조, 관리자 표식 없음 |
 | 403 | `FORBIDDEN` | 정지 계정의 쓰기 요청<br>계정 상태 규칙 표의 403<br>관리자 경로의 역할 없음, 정지, 탈퇴, 회원 없음 |
 | 403 | `CONSENT_REQUIRED` | 동의 게이트가 켜진 환경에서 미동의 회원의 허용 목록 밖 요청 |
+| 426 | `APP_UPDATE_REQUIRED` | `ios`, `android` 요청의 앱 버전이 그 플랫폼의 최소 버전보다 낮음<br>앱 버전 정책 조회, 웹훅, 관리자 경로는 제외<br>인증 판정보다 먼저 응답 |
 | 500 | `INTERNAL_SERVER_ERROR` | 예상하지 못한 오류 |
 
 <br>
@@ -1664,4 +1665,85 @@ Content-Type: application/json
 | NOTIFICATION | 탈퇴 이벤트<br>구독자가 푸시 토큰과 알림 내역 삭제 | 없음 |
 | MODERATION | 탈퇴 이벤트<br>구독자가 제출본 삭제 | 없음 |
 | ADMIN | 신원 검증기, 회원 조회와 검색, 계정 상태, 회원 수와 탈퇴 수 집계 | 관리자 요청자, 관리자 역할 보유 여부, 변경 감사 기록, 관리자 판정 필터 |
-| 모든 도메인 | 인증 필터, 탈퇴 거부, 동의 게이트와 허용 목록 | 없음 |
+| 모든 도메인 | 인증 필터, 탈퇴 거부, 동의 게이트와 허용 목록, 최소 버전보다 낮은 앱의 요청 거절 | 없음 |
+
+<br>
+
+### 4-2-29 앱 버전 정책 조회
+
+| 항목 | 값 |
+|---|---|
+| 요청 | `GET /app-version-policies/{platform}` |
+| 인증 | 불필요 |
+| 성공 | 200 |
+
+앱은 시작할 때와 포그라운드로 돌아올 때 이 정책을 조회한다. 최소 버전보다 낮은 앱도 이 경로는 거절하지 않는다.
+
+**1. 경로 변수**
+
+| 이름 | 값 |
+|---|---|
+| `platform` | `ios`, `android`<br>소문자만 |
+
+<br>
+
+**2. 응답**
+
+| 필드명 | 타입 | 의미 |
+|---|---|---|
+| `platform` | `string` | 요청한 플랫폼 |
+| `minimumVersion` | `string / null` | 이보다 낮은 앱은 필수 업데이트<br>세 자리 마케팅 버전<br>`null`이면 업데이트를 요구하지 않음 |
+| `recommendedVersion` | `string / null` | 이보다 낮은 앱은 닫을 수 있는 업데이트 안내<br>`null`이면 안내하지 않음<br>값이 있으면 `minimumVersion` 이상 |
+| `storeUrl` | `string / null` | 업데이트 화면에서 여는 스토어 링크(https)<br>`minimumVersion`이나 `recommendedVersion`이 있으면 항상 있음 |
+
+<br>
+
+**3. 판정 기준**
+
+버전 비교는 [4-1-18 앱 버전 정책과 요청 거절](4-1-PIPELINES.md#4-1-18-앱-버전-정책과-요청-거절)의 규칙을 따른다.
+
+| 상황 | 결과 |
+|---|---|
+| 앱 버전이 `minimumVersion`보다 낮음 | 필수 업데이트<br>다른 요청은 426 `APP_UPDATE_REQUIRED` |
+| 앱 버전이 `minimumVersion` 이상이고 `recommendedVersion`보다 낮음 | 닫을 수 있는 업데이트 안내 |
+| 그 밖, 두 값이 `null` | 업데이트 없음 |
+| 이 조회의 실패(네트워크 오류, 404, 5xx) | 업데이트 없음으로 진행 |
+
+<br>
+
+**4. 실패 응답**
+
+| 상태 | `code` | 조건 |
+|---|---|---|
+| 400 | `BAD_REQUEST` | 지원하지 않는 플랫폼 |
+
+<details>
+<summary><b>요청, 응답 예시</b></summary>
+
+<br>
+
+**1) 200 Response body**
+
+```json
+{
+  "platform": "ios",
+  "minimumVersion": "1.0.0",
+  "recommendedVersion": "1.1.0",
+  "storeUrl": "https://apps.apple.com/app/id0000000000"
+}
+```
+
+**2) 426 Response body**
+
+```json
+{
+  "timestamp": "2026-12-08T03:00:00Z",
+  "status": 426,
+  "code": "APP_UPDATE_REQUIRED",
+  "message": "앱을 최신 버전으로 업데이트해 주세요.",
+  "path": "/api/v1/stories/home",
+  "details": []
+}
+```
+
+</details>

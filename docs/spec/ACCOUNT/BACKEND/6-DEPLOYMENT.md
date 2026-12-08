@@ -70,6 +70,7 @@
 | `MANYAK_APPLE_TOKEN_ENCRYPTION_KEY` | 빈 값 | dev 비밀값과 운영 호스트 비밀값 파일 | base64로 쓴 32바이트 키<br>비면 갱신 토큰을 저장하지 않고 탈퇴 때는 요청의 코드로만 철회<br>형식이 틀리면 기동 실패<br>바꾸면 기존 암호문을 읽지 못해 탈퇴 때 코드 경로로 넘어감 |
 | `MANYAK_APPLE_PRIVATE_KEY` | 빈 값 | dev 비밀값과 운영 호스트 비밀값 파일 | `.p8` 내용<br>머리줄과 꼬리줄, 줄바꿈, `\n` 표기는 있어도 없어도 됨 |
 | `MANYAK_AUTH_CONSENT_TOKEN_TTL` | `PT10M` | 주입 없음 | |
+| `MANYAK_SLACK_SIGNUP_WEBHOOK_URL` | 빈 값 | 운영 호스트 비밀값 파일 | 가입 Slack 알림. 비어 있으면 생략 |
 | `MANYAK_AUTH_CONSENT_GATE_ENABLED` | `false` | 주입 없음(운영은 켜지 않음, `false` 유지) | 미동의 회원 서버 게이트<br>켜면 현행 필수 동의가 없는 회원 토큰의 요청을 403 `CONSENT_REQUIRED`로 막고 허용 목록만 통과([5-1-3](5-1-SECURITY.md#5-1-3-계정-상태와-동의))<br>운영에서 켜지 않는 이유: 웹, Android v1.2.0 이상, iOS가 동의 전 회원 화면을 화면 단계에서 막는다. 켜면 클라이언트가 403 `CONSENT_REQUIRED`에 동의 화면을 다시 띄우지 않아 열린 화면이 오류가 나고, 앱 구매 적립(`POST /users/me/credits/purchases/*`)도 동의 전까지 막힌다([웹 W-052](../CLIENT/WEB/DECISIONS.md#w-052))<br>나중에 켜려면 클라이언트가 403 `CONSENT_REQUIRED`를 받으면 동의 화면을 띄우도록 먼저 고친다 |
 
 발급자, 접근 토큰과 갱신 토큰 수명, 회전 유예, 재인증 허용 범위는 설정 파일의 고정값이다. 링크 코드 수명은 코드 기본값이다. 해당 환경 변수는 없다.
@@ -106,6 +107,21 @@
 | `MANYAK_OTLP_METRICS_ENABLED` | `false` | 운영 `services/server.env`<br>전송 URL은 같은 호스트의 otel-agent(`http://otel-agent:4318/v1/metrics`), 관측 서버 인증은 otel-agent가 붙임 | 관측 서버의 Prometheus로 전송 |
 | `MANYAK_OTLP_TRACES_ENDPOINT` | 빈 값 | 추적을 켠 운영 환경에 관측 서버의 `/v1/traces` 주소 주입 | 추적을 켜면 필수 |
 | `SENTRY_DSN` | 빈 값 | dev 비밀값과 운영 호스트 비밀값 파일 | |
+
+<br>
+
+**5. 앱 버전 정책**
+
+최소 버전은 업데이트 화면이 들어간 앱(iOS 1.0.0, Android v1.11.0 다음 버전)이 충분히 배포된 뒤에 정한다. 최소 버전이나 권장 버전을 정하면 그 플랫폼의 스토어 링크가 있어야 기동한다.
+
+| 이름 | 기본값 | 주입 출처 | 비고 |
+|---|---|---|---|
+| `MANYAK_APP_VERSION_IOS_MINIMUM` | 빈 값 | 운영 `services/server.env` | 비면 iOS는 아무도 막지 않음 |
+| `MANYAK_APP_VERSION_IOS_RECOMMENDED` | 빈 값 | 운영 `services/server.env` | 최소 버전 이상 |
+| `MANYAK_APP_VERSION_IOS_STORE_URL` | 빈 값 | 운영 `services/server.env` | App Store 앱 페이지. host가 있는 https 주소 |
+| `MANYAK_APP_VERSION_ANDROID_MINIMUM` | 빈 값 | 운영 `services/server.env` | 비면 Android는 아무도 막지 않음 |
+| `MANYAK_APP_VERSION_ANDROID_RECOMMENDED` | 빈 값 | 운영 `services/server.env` | 최소 버전 이상 |
+| `MANYAK_APP_VERSION_ANDROID_STORE_URL` | `https://play.google.com/store/apps/details?id=app.manyak` | 주입 없음 | |
 
 <br>
 
