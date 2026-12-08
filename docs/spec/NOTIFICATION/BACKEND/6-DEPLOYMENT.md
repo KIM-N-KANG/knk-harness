@@ -66,7 +66,7 @@
 | 이름 | 기본값 | 주입 출처 | 비고 |
 |---|---|---|---|
 | `MANYAK_PUSH_MODE` | `local` | 운영 `services/server.env`, dev compose<br>둘 다 `remote` | `local`은 서버가 직접 발송<br>`remote`는 브로커로 알림 서비스에 넘김 |
-| `MANYAK_PUSH_BROKER` | 없음<br>local 프로필만 `kafka` | 운영 `services/server.env`, dev compose<br>둘 다 `kafka` | 원격 모드의 발행 브로커<br>원격 모드에서만 검사하며 `kafka`, `sqs` 외 값은 대소문자 무시로 비교해 기동 실패<br>로컬 모드는 값을 읽지 않음 |
+| `MANYAK_PUSH_BROKER` | 원격 모드는 없음<br>local 프로필만 `kafka` | 운영 `services/server.env`, dev compose<br>둘 다 `kafka` | 원격 모드의 발행 브로커<br>원격 모드에서 값이 없거나 `kafka`, `sqs` 외 값이면 대소문자 무시로 비교해 기동 실패<br>로컬 모드는 값을 읽지 않아 없어도 기동 |
 | `SPRING_KAFKA_BOOTSTRAP_SERVERS` | `localhost:9092` | 운영 `kafka:9092` | |
 | `MANYAK_PUSH_QUEUE_URL` | 빈 값 | 주입 없음 | 브로커가 `sqs`일 때만 필수 |
 | `AWS_REGION` | `ap-northeast-2` | 주입 없음 | 옛 AWS 경로 전용. 운영과 dev는 쓰지 않음 |
