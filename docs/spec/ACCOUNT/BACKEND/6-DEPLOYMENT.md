@@ -110,6 +110,21 @@
 
 <br>
 
+**5. 앱 버전 정책**
+
+최소 버전은 업데이트 화면이 들어간 앱(iOS 1.0.0, Android v1.11.0 다음 버전)이 충분히 배포된 뒤에 정한다. 최소 버전이나 권장 버전을 정하면 그 플랫폼의 스토어 링크가 있어야 기동한다.
+
+| 이름 | 기본값 | 주입 출처 | 비고 |
+|---|---|---|---|
+| `MANYAK_APP_VERSION_IOS_MINIMUM` | 빈 값 | 운영 `services/server.env` | 비면 iOS는 아무도 막지 않음 |
+| `MANYAK_APP_VERSION_IOS_RECOMMENDED` | 빈 값 | 운영 `services/server.env` | 최소 버전 이상 |
+| `MANYAK_APP_VERSION_IOS_STORE_URL` | 빈 값 | 운영 `services/server.env` | App Store 앱 페이지. host가 있는 https 주소 |
+| `MANYAK_APP_VERSION_ANDROID_MINIMUM` | 빈 값 | 운영 `services/server.env` | 비면 Android는 아무도 막지 않음 |
+| `MANYAK_APP_VERSION_ANDROID_RECOMMENDED` | 빈 값 | 운영 `services/server.env` | 최소 버전 이상 |
+| `MANYAK_APP_VERSION_ANDROID_STORE_URL` | `https://play.google.com/store/apps/details?id=app.manyak` | 주입 없음 | |
+
+<br>
+
 ### 6-4 배포 조건
 
 | 확인 항목 | 기준 | 자동 여부와 한계 |

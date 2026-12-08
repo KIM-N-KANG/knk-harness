@@ -54,7 +54,7 @@
 | App Store 거래와 서버 알림 | Apple 공식 App Store Server Library의 서명 검증기로 검증 ([4-1-19 App Store 구매 적립](4-1-PIPELINES.md#4-1-19-app-store-구매-적립))<br>`ES256`, 서버에 내장한 Apple 루트 인증서까지의 사슬, App Store 서명용 확장, 서명, Apple OCSP의 인증서 폐기 여부를 확인<br>검증을 통과하기 전에는 내용으로 판정하지 않음<br>번들 ID와 환경이 설정과 다르면 거래는 거절하고 알림은 무시<br>운영 환경의 알림은 앱 Apple ID도 설정과 같아야 함 |
 | Google Play 실시간 알림 | `Authorization`의 OIDC 토큰을 Google 공개 키(`https://www.googleapis.com/oauth2/v3/certs`)로 검증<br>서명 알고리즘은 `RS256`만 허용<br>발급자(`iss`)가 `accounts.google.com` 또는 `https://accounts.google.com`, 대상(`aud`)이 설정한 값, `email`이 설정한 푸시 서비스 계정이고 `email_verified`가 참이며 만료되지 않았을 때만 통과<br>알림은 회수와 적립 대상을 알려 줄 뿐이고 회수는 서버가 가진 주문 상태로, 적립은 서버가 조회한 구매 상태로 판정 |
 | App Store Server API 호출 | App Store Server Library의 API 클라이언트가 인앱 구매 키로 JWT를 만들어 붙임<br>머리글은 `ES256`, 키 ID, `JWT`. 내용은 발급자 ID, 만료, 대상 `appstoreconnect-v1`, 번들 ID이고 형식은 라이브러리를 따름<br>응답의 서명된 알림은 서버 알림과 같은 서명 검증을 거침 |
-| 테스트 구매 | Google Play 라이선스 테스트 구매와 App Store Sandbox 거래의 허용 여부는 프로파일 고정값이며 개발 환경만 허용<br>환경 변수로 열 수 없음 |
+| 테스트 구매 | Google Play 라이선스 테스트 구매는 프로파일 고정값이며 개발 환경만 허용<br>App Store Sandbox 거래는 개발 환경에서 허용<br>운영은 Sandbox 허용 회원 목록에 든 회원 본인의 거래만 허용. 서명된 거래의 계정 토큰이 인증된 요청 회원의 공개 식별자와 같고 그 식별자가 목록에 있어야 함<br>목록은 회원 공개 식별자이며 이메일 같은 다른 값으로 판정하지 않음<br>목록이 비었거나 표준 UUID가 아닌 값이 하나라도 있으면 운영 Sandbox 거래를 모두 거절<br>서명, 번들, 상품, 수량, 계정 토큰, 취소 검증은 Sandbox 거래에도 그대로 적용 |
 
 <br>
 

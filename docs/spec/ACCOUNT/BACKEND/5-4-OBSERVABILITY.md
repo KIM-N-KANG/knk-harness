@@ -103,11 +103,12 @@ Fluent Bit`"]
 
 ### 5-4-5 지표
 
-ACCOUNT 전용 지표는 없다. 요청률, 오류율, 응답 시간은 공통 HTTP 지표로 본다.
+요청률, 오류율, 응답 시간은 공통 HTTP 지표로 본다.
 
 | 지표 | 종류와 태그 | 의미 |
 |---|---|---|
 | `http.server.requests` | Timer<br>`uri`, `method`, `status`, `outcome` | 인증 경로의 요청률, 401과 403 비율, 응답 시간 |
+| `manyak.app.update.required` | Counter<br>`platform` | 최소 버전보다 낮아 426으로 거절한 앱 요청 수 |
 
 | 항목 | 기준과 제한 |
 |---|---|

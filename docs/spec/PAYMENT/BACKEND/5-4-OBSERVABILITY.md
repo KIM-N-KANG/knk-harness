@@ -222,7 +222,7 @@ Amplitude HTTP API로 비동기 발행한다. 분석 전송을 켜고 API 키가
 |---|---|---|
 | `server_credit_attendance_processed_succeeded` | 출석 보상 요청 처리 | `rewarded`, `amount` |
 | `server_payment_order_processed_succeeded` | 웹 충전 주문 생성 커밋 | `product_id` |
-| `server_payment_purchase_processed_succeeded` | 그로블 완료 통지, Google Play 구매 적립, App Store 구매 적립, App Store 구매 알림 적립의 커밋 | `provider`, `product_id`, `price_krw`, `credit_amount` |
+| `server_payment_purchase_processed_succeeded` | 그로블 완료 통지, Google Play 구매 적립, App Store 구매 적립, App Store 구매 알림 적립의 커밋<br>Sandbox 거래의 적립은 보내지 않음 | `provider`, `product_id`, `price_krw`, `credit_amount` |
 | `server_payment_refund_processed_succeeded` | 그로블 환불 통지, App Store 환불 알림, Google Play 무효 구매 대사의 회수 커밋<br>선도착 환불을 소비한 그로블 완료 처리 커밋<br>주문 없는 App Store 환불 알림의 환불 주문 생성 커밋 | `provider`, `product_id`, `reversal_shortfall` |
 
 | 공통 프로퍼티 | 값 |
