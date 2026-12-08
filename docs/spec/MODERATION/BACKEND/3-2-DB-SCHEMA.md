@@ -66,7 +66,7 @@ erDiagram
 | `hold_reason` | text | | 보류 원인 코드<br>마지막 실행 실패의 오류 코드<br>회원 응답에는 노출하지 않고 관리자 보류 목록과 관리자 제출본 목록, 상세에만 |
 | `dispatched_at` | timestamptz | | NULL은 미선점<br>값은 마지막 선점의 임대 시작 시각 |
 | `created_at` | timestamptz | NOT NULL, 기본 `now()` | 접수 시각<br>목록 정렬 기준 |
-| `request_platform`, `request_country`, `request_language`, `request_app_version` | varchar(16), varchar(2), varchar(8), varchar(50) | | 접수 요청의 플랫폼, 국가 코드, 언어 코드, 버전. 보류 알림 3줄에 씀<br>모르면 NULL. IP 주소는 저장하지 않음 |
+| `request_platform`, `request_country`, `request_language`, `request_app_version` | varchar(16), varchar(2), varchar(8), varchar(50) | | 접수 요청의 플랫폼, 국가 코드, 언어 코드, 버전. 보류 알림 메타 줄에 씀<br>모르면 NULL. IP 주소는 저장하지 않음 |
 | `updated_at` | timestamptz | NOT NULL, 기본 `now()` | |
 | `decided_at` | timestamptz | CHECK `PENDING`이면 NULL, 아니면 NOT NULL | 판정 시각 |
 
