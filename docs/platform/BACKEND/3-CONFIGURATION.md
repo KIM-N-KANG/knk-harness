@@ -63,7 +63,7 @@
 | 환경 변수 | 기본값 | 용도 |
 | --- | --- | --- |
 | `MANYAK_PUSH_MODE` | `local` | 발송 요청 전달 방식. `local`은 서버 안에서 처리, `remote`는 아웃박스를 거쳐 큐로 보내 manyak-notification이 소비 ([NOTIFICATION 3-1](../../spec/NOTIFICATION/BACKEND/3-1-SOFTWARE-ARCHITECTURE.md)) |
-| `MANYAK_PUSH_BROKER` | 없음(local 프로필은 `kafka`) | 원격 모드의 발행 브로커 ([NOTIFICATION 6-3](../../spec/NOTIFICATION/BACKEND/6-DEPLOYMENT.md#6-3-환경-변수와-시크릿)) |
+| `MANYAK_PUSH_BROKER` | 없음(local 프로필은 `kafka`, 프로필 없음은 기본 프로필 local) | 원격 모드의 발행 브로커 ([NOTIFICATION 6-3](../../spec/NOTIFICATION/BACKEND/6-DEPLOYMENT.md#6-3-환경-변수와-시크릿)) |
 | `SPRING_KAFKA_BOOTSTRAP_SERVERS` | `localhost:9092` | Kafka 주소. 운영 호스트는 `kafka:9092` |
 | `MANYAK_PUSH_QUEUE_URL` | 없음 | `broker=sqs`일 때만 쓰는 SQS 큐 URL |
 | `MANYAK_FCM_SERVICE_ACCOUNT_JSON` | 없음 | Firebase 서비스 계정 JSON 원문. 비어 있으면 FCM 빈을 만들지 않고 발송하지 않는다. 운영은 호스트 비밀값 파일에 넣고 재배포한다 |
