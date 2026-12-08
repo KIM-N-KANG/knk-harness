@@ -816,7 +816,7 @@ Content-Type: application/json
 | `appAccountToken` | 요청 회원의 공개 식별자 |
 | `transactionId` | 주문의 제공자 참조 |
 | `revocationDate` | 없음 |
-| `environment` | `Production`<br>`Sandbox`는 개발 환경에서만 허용<br>대소문자를 구분하지 않고 비교 |
+| `environment` | `Production`<br>`Sandbox`는 개발 환경, 또는 운영에서 Sandbox 허용 회원 본인의 거래만 허용<br>대소문자를 구분하지 않고 비교 |
 
 - 앱은 결제를 시작할 때 거래의 `appAccountToken`에 회원 공개 식별자를 넣는다. 서버는 이 값이 요청 회원과 다르거나 없는 거래를 거절한다.
 - 앱은 200을 받은 뒤 거래를 종료한다. 종료하지 않은 거래는 앱 시작과 복귀 때 다시 받아 같은 요청을 보낸다. 같은 거래의 본인 재요청은 적립 없이 같은 `orderId`로 200이다.

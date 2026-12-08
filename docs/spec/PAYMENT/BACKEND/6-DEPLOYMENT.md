@@ -92,8 +92,9 @@ Play Console은 앱마다 토픽 하나만 받으므로 두 환경의 구독이 
 | `MANYAK_APP_STORE_API_KEY_ID` | 빈 값 | dev 설정과 운영 `services/server.env` | 인앱 구매 키의 키 ID<br>비어 있으면 알림 이력 대사 비활성 |
 | `MANYAK_APP_STORE_API_ISSUER_ID` | 빈 값 | dev 설정과 운영 `services/server.env` | App Store Connect의 발급자 ID<br>비어 있으면 알림 이력 대사 비활성 |
 | `MANYAK_APP_STORE_API_PRIVATE_KEY` | 빈 값 | dev 비밀값과 운영 호스트 비밀값 파일 | 인앱 구매 키의 PEM 원문<br>비어 있으면 알림 이력 대사 비활성, 형식이 잘못되면 기동 실패 |
+| `MANYAK_APP_STORE_SANDBOX_ACCOUNTS` | 빈 값 | 운영 호스트 비밀값 파일 | 운영에서 App Store Sandbox 거래를 적립할 회원 공개 식별자. 콤마 구분<br>지금은 심사 계정 하나<br>비었거나 표준 UUID가 아닌 값이 섞이면 운영 Sandbox 거래를 모두 거절(기동은 정상)<br>개발 환경은 이 값과 무관하게 Sandbox 허용 |
 
-상품 6종의 수량, 웹 가격, 앱 가격, 결제창 주소는 설정 파일의 고정값이다. 해당 환경 변수는 없다. 테스트 구매 허용, 무효 구매 대사와 알림 이력 대사의 주기와 조회 구간, App Store Server API의 주소(개발은 Sandbox)도 설정 파일이나 프로파일의 고정값이다. 두 대사의 실행 여부와 첫 실행 지연은 선차감 대사의 `MANYAK_CREDIT_RECONCILIATION_ENABLED`, `MANYAK_CREDIT_RECONCILIATION_INITIAL_DELAY_MS`를 함께 쓴다. 테스트 구매는 `dev` 프로파일만 허용한다.
+상품 6종의 수량, 웹 가격, 앱 가격, 결제창 주소는 설정 파일의 고정값이다. 해당 환경 변수는 없다. Google Play 테스트 구매 허용, 개발 환경의 Sandbox 허용, 무효 구매 대사와 알림 이력 대사의 주기와 조회 구간, App Store Server API의 주소(개발은 Sandbox)도 설정 파일이나 프로파일의 고정값이다. 두 대사의 실행 여부와 첫 실행 지연은 선차감 대사의 `MANYAK_CREDIT_RECONCILIATION_ENABLED`, `MANYAK_CREDIT_RECONCILIATION_INITIAL_DELAY_MS`를 함께 쓴다. Google Play 테스트 구매는 `dev` 프로파일만 허용한다. App Store Sandbox 거래는 `dev` 프로파일에서 모두 허용하고, 운영은 `MANYAK_APP_STORE_SANDBOX_ACCOUNTS`의 회원 본인 거래만 허용한다. 운영 server의 활성 프로파일은 `prod` 하나이며 `dev`를 함께 켜지 않는다.
 
 <br>
 
