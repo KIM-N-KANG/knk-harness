@@ -70,6 +70,7 @@
 | `MANYAK_APPLE_TOKEN_ENCRYPTION_KEY` | 빈 값 | dev 비밀값과 운영 호스트 비밀값 파일 | base64로 쓴 32바이트 키<br>비면 갱신 토큰을 저장하지 않고 탈퇴 때는 요청의 코드로만 철회<br>형식이 틀리면 기동 실패<br>바꾸면 기존 암호문을 읽지 못해 탈퇴 때 코드 경로로 넘어감 |
 | `MANYAK_APPLE_PRIVATE_KEY` | 빈 값 | dev 비밀값과 운영 호스트 비밀값 파일 | `.p8` 내용<br>머리줄과 꼬리줄, 줄바꿈, `\n` 표기는 있어도 없어도 됨 |
 | `MANYAK_AUTH_CONSENT_TOKEN_TTL` | `PT10M` | 주입 없음 | |
+| `MANYAK_SLACK_SIGNUP_WEBHOOK_URL` | 빈 값 | 운영 호스트 비밀값 파일 | 가입 Slack 알림. 비어 있으면 생략 |
 | `MANYAK_AUTH_CONSENT_GATE_ENABLED` | `false` | 주입 없음 | 미동의 회원 서버 게이트 |
 
 발급자, 접근 토큰과 갱신 토큰 수명, 회전 유예, 재인증 허용 범위는 설정 파일의 고정값이다. 링크 코드 수명은 코드 기본값이다. 해당 환경 변수는 없다.

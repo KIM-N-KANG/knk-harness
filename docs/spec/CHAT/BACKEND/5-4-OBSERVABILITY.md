@@ -221,6 +221,7 @@ AI 호출 1회마다 1행을 남긴다. 호출 전 `STARTED`로 적재하고 종
 | AI 실패 급증 | `manyak.ai.call.duration`의 `failure`가 10분 안에 5건을 넘으면 알림 대상<br>턴 본문, 선택지, 대화 요약 호출이 모두 포함됨 |
 | 대화 요약 꺼짐 | `manyak.chat.compact.result`의 `disabled`가 1시간 안에 1건이라도 늘면 알림 대상<br>요약을 켜야 할 환경에서 설정 누락을 감지<br>되돌리기 절차처럼 의도해서 끈 동안에도 알림이 옴 |
 | 정기 보고 | 매일 오전 10시(KST), 지난 24시간의 운영 Sentry 오류 요약 |
+| 피드백 Slack 알림 | 접수가 커밋된 뒤 1회 ([2-2 운영 Slack 알림](../../../platform/BACKEND/2-OBSERVABILITY.md#2-2-운영-slack-알림))<br>1줄 `💬 피드백`<br>2줄 회원이면 닉네임 \| 본문 앞 30자(줄바꿈은 공백, 넘으면 `…`)<br>3줄 공통 칸. 버전은 피드백 요청의 앱 버전, 링크는 회원이면 회원 상세이고 게스트는 `-` |
 | CHAT에서 수집하는 오류 | 500 예상하지 못한 예외, 502 선택지 실패, 백그라운드 작업에서 보낸 스트림 실패<br>AI 구조화 오류, 4xx 거부, 이미지 누락, 대화 요약 실패, `STARTED` 잔존은 Sentry에 없어 보고에 포함되지 않음 |
 
 <br>
@@ -235,7 +236,7 @@ AI 호출 1회마다 1행을 남긴다. 호출 전 `STARTED`로 적재하고 종
 | 선택지 원문 | 로그에 싣지 않음 |
 | 실시간 이미지 | URL과 바이너리를 로그에 싣지 않음 |
 | 공유 토큰 | 분석 이벤트에 싣지 않음<br>요청 로그의 `endpoint`와 Sentry의 경로에는 열람 요청 경로가 그대로 남음 |
-| 피드백 본문, 이메일 | 로그에 싣지 않음<br>Slack과 Google Form에는 본문과 메타 전달 |
+| 피드백 본문, 이메일 | 로그에 싣지 않음<br>Google Form에는 본문과 메타 전달<br>Slack에는 본문 앞 30자만 전달하고 이메일은 보내지 않음 |
 | Sentry 이벤트 | 5xx와 스트림 실패를 캡처<br>기본 개인정보 수집 끔<br>`request_id`, `platform`, `app_version`은 태그, `session_id`와 `device_id_hash`는 `identity` 컨텍스트, `unknown`은 제외 |
 | JDBC 스팬 | placeholder SQL만 수집<br>바인딩 값 제외 |
 

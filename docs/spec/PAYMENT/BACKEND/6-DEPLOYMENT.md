@@ -91,6 +91,7 @@ Play Console은 앱마다 토픽 하나만 받으므로 두 환경의 구독이 
 | `MANYAK_GOOGLE_PLAY_RTDN_SERVICE_ACCOUNT_EMAIL` | 빈 값 | dev 설정과 운영 `services/server.env` | 푸시 구독의 OIDC 토큰을 서명하는 서비스 계정 이메일<br>비어 있으면 실시간 알림 비활성 |
 | `MANYAK_APP_STORE_API_KEY_ID` | 빈 값 | dev 설정과 운영 `services/server.env` | 인앱 구매 키의 키 ID<br>비어 있으면 알림 이력 대사 비활성 |
 | `MANYAK_APP_STORE_API_ISSUER_ID` | 빈 값 | dev 설정과 운영 `services/server.env` | App Store Connect의 발급자 ID<br>비어 있으면 알림 이력 대사 비활성 |
+| `MANYAK_SLACK_PAYMENT_WEBHOOK_URL` | 빈 값 | 운영 호스트 비밀값 파일 | 결제와 환불 Slack 알림. 비어 있으면 생략 |
 | `MANYAK_APP_STORE_API_PRIVATE_KEY` | 빈 값 | dev 비밀값과 운영 호스트 비밀값 파일 | 인앱 구매 키의 PEM 원문<br>비어 있으면 알림 이력 대사 비활성, 형식이 잘못되면 기동 실패 |
 | `MANYAK_APP_STORE_SANDBOX_ACCOUNTS` | 빈 값 | 운영 호스트 비밀값 파일 | 운영에서 App Store Sandbox 거래를 적립할 회원 공개 식별자. 콤마 구분<br>지금은 심사 계정 하나<br>비었거나 표준 UUID가 아닌 값이 섞이면 운영 Sandbox 거래를 모두 거절(기동은 정상)<br>개발 환경은 이 값과 무관하게 Sandbox 허용 |
 
