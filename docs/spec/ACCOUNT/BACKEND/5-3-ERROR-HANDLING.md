@@ -40,6 +40,7 @@
 | 409 | `INVITE_INVITER_UNAVAILABLE` | 초대자 정지 |
 | 409 | `INVITE_INVITER_NEWER` | 초대자가 나중에 가입 |
 | 409 | `ADMIN_ACCOUNT_PROTECTED` | 관리자 역할이 있는 회원을 정지하려는 요청 |
+| 426 | `APP_UPDATE_REQUIRED` | `ios`, `android` 앱의 버전이 그 플랫폼의 최소 버전보다 낮음. 앱은 닫을 수 없는 업데이트 화면을 띄움 |
 
 <br>
 
