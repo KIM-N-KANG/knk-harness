@@ -97,7 +97,7 @@
 | 이름 | 기본값 | 주입 출처 | 비고 |
 |---|---|---|---|
 | `SPRING_PROFILES_ACTIVE` | 기본 프로필 | 운영 `services/notification.env` | |
-| `MANYAK_PUSH_BROKER` | `sqs` | 운영 `services/notification.env`, dev compose<br>둘 다 `kafka` | 소비 브로커 |
+| `MANYAK_PUSH_BROKER` | 없음<br>local 프로필만 `kafka` | 운영 `services/notification.env`, dev compose<br>둘 다 `kafka` | 소비 브로커<br>서버의 발행 브로커와 달리 `sqs` 기본값을 두지 않음 |
 | `SPRING_KAFKA_BOOTSTRAP_SERVERS` | `localhost:9092` | 운영 `kafka:9092` | |
 | `SPRING_CLOUD_AWS_SQS_ENABLED` | `true` | 운영 `false` | Kafka 소비일 때 SQS 자동 구성을 끔 |
 | `SERVER_PORT` | `8080` | 주입 없음 | |

@@ -190,6 +190,8 @@
 | 부분 성공 | 토큰 2개 중 1개 일시 오류 | `RETRY`, 성공 기기 기록 |
 | 재전달 | 부분 성공 뒤 재수신 | 성공 기기 제외하고 1개만 발송 |
 | Kafka 재시도 | `RETRY` 5회, 잘못된 JSON | 실패 토픽 이동, `dlq` 지표 |
+| 브로커 미설정 | dev 또는 prod 프로필, `MANYAK_PUSH_BROKER` 없음 | 알림 서비스 기동 실패 |
+| local 브로커 기본값 | local 프로필, `MANYAK_PUSH_BROKER` 없음 | Kafka 리스너로 소비 |
 | 영구 오류 | 400, 401, 403, 404 응답 | `DISCARD` |
 | 속도 제한 | 429 응답 | `RETRY` |
 | 무효 토큰 | `UNREGISTERED` | 삭제 API 호출, 다음 기기에 계속 발송 |
