@@ -11,8 +11,9 @@
 | `my` | 프로필, 초대와 페르소나의 기준 저장소. 같은 DataStore에 인스턴스 중복 금지 |
 | `common`의 `PersonaAccess` | 상세가 목록과 생성 항목의 미리 선택을 관찰. 변경은 마이 저장소 |
 | `SignupOnboardingWriter` | `my`의 초대와 `onboarding`의 스토리 온보딩이 각각 등록. 신규 토큰 발급 시 `auth`가 모두 호출 |
-| `app` | 루트 내비게이션, 세션 종료 조정자와 `UserScopedStore` 목록 조립 |
-| 네트워크와 분석 | 요청 시 식별자 포트 사용. 네트워크의 분석 SDK 직접 의존 금지 |
+| `app` | 루트 내비게이션, 세션 종료 조정자와 `UserScopedStore` 목록 조립. 루트를 `AppUpdateGate`로 감싸고 프로세스 수명 관찰로 버전 정책 조회를 부름 |
+| `update` | 앱 버전 정책 조회(무인증 클라이언트), 마케팅 버전 비교, 권장 안내 닫은 기록, 판정 저장소, 업데이트 화면과 안내. `network`의 `AppUpdateRequiredSignal` 구현 ([A-106](DECISIONS.md#a-106)) |
+| 네트워크와 분석 | 요청 시 식별자 포트 사용. 네트워크의 분석 SDK 직접 의존 금지. 무인증과 인증 클라이언트 모두 426을 상태 코드로만 보고 `AppUpdateRequiredSignal`로 알리며 응답은 바꾸지 않음 |
 
 Hilt의 Singleton, ViewModel과 제작 저장소의 ActivityRetained 수명을 사용한다. 별도 사용자 세션 Component는 두지 않는다. 인증 클라이언트, 인터셉터, 토큰 관리자, 재발급 API와 무인증 클라이언트의 순환은 지연 주입과 단일 재발급으로 끊는다. ([Android 모듈 규칙](../../../../platform/CLIENT/ANDROID/1-COMPONENT-ARCHITECTURE.md#1-1-책임과-의존))
 
