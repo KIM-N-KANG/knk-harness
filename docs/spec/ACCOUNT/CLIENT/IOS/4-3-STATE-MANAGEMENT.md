@@ -104,4 +104,5 @@
 | 제작 데이터베이스 | `ManyakCreate` | 유지하고 소유 회원 ID로 격리. 탈퇴 성공은 종료 전에 그 회원의 행 삭제 시도 |
 | 기기 ID | `ManyakCommon` | Application Support의 백업 제외 파일. 로그아웃 정리에서 새 값으로 교체 |
 | 설치 표시 | `ManyakAuth` | 유지 |
+| 권장 업데이트 안내 닫은 기록 | `ManyakAuth` | 유지. 기기 suite의 `app_update_dismissed_version`(닫은 권장 버전 문자열)과 `app_update_dismissed_at`(닫은 시각, 1970년 기준 초). 출시 뒤 키를 바꾸지 않음 ([I-324](DECISIONS.md#i-324)) |
 | 종료 저널 | `ManyakAuth` | 정리 완료 때 삭제 |
