@@ -173,6 +173,12 @@
 | 전송 제한 | 배치 전체 20초 초과 | 미완료 행은 실패 처리 |
 | 스팬 안에서 기록한 행의 발행 | 요청 스팬 안에서 기록한 행을 릴레이가 발행 | 행에 기록 스팬의 추적 헤더 저장<br>메시지 속성의 `traceparent`가 저장된 값과 같고 요청과 같은 트레이스<br>릴레이 스팬이 기록 스팬에 링크 |
 | 스팬 밖에서 기록한 행의 발행 | 스케줄러 회차가 기록한 행을 릴레이가 발행 | 행의 추적 헤더 컬럼은 비어 있음<br>메시지 속성의 `traceparent`가 릴레이 스팬의 값<br>발행마다 값이 다름 |
+| 브로커 미설정 | 원격 모드, dev, prod 또는 프로필 없음, `MANYAK_PUSH_BROKER` 없음 | 기동 실패, `MANYAK_PUSH_BROKER가 필요합니다(kafka 또는 sqs). 현재 값: ''` |
+| 브로커 값 오류 | 원격 모드, prod 프로필, `kafak`, `rabbitmq` 또는 공백 | 기동 실패, 같은 메시지의 `현재 값:` 뒤에 입력값 |
+| 브로커 대소문자 | 원격 모드, prod 프로필, `KAFKA` | 기동 정상, Kafka 발행기로 발행 |
+| local 브로커 기본값 | 원격 모드, local 프로필, `MANYAK_PUSH_BROKER` 없음 | Kafka 발행기로 발행 |
+| local과 dev 동시 사용 | 원격 모드, local과 dev 프로필(순서 무관), `MANYAK_PUSH_BROKER` 없음 | Kafka 발행기로 발행 |
+| 로컬 모드의 브로커 | 로컬 모드, prod 프로필, `MANYAK_PUSH_BROKER` 없음 | 기동 정상, 발행기 없음 |
 
 <br>
 
@@ -192,7 +198,9 @@
 | Kafka 재시도 | `RETRY` 5회, 잘못된 JSON | 실패 토픽 이동, `dlq` 지표 |
 | 브로커 미설정 | dev, prod 또는 프로필 없음, `MANYAK_PUSH_BROKER` 없음 | 기동 실패, `MANYAK_PUSH_BROKER가 필요합니다(kafka 또는 sqs). 현재 값: ''` |
 | 브로커 값 오류 | prod 프로필, `kafak`, `rabbitmq` 또는 공백 | 기동 실패, 같은 메시지의 `현재 값:` 뒤에 입력값 |
+| 브로커 대소문자 | prod 프로필, `KAFKA` | 기동 정상, Kafka 리스너로 소비 |
 | local 브로커 기본값 | local 프로필, `MANYAK_PUSH_BROKER` 없음 | Kafka 리스너로 소비 |
+| local과 dev 동시 사용 | local과 dev 프로필(순서 무관), `MANYAK_PUSH_BROKER` 없음 | Kafka 리스너로 소비 |
 | 영구 오류 | 400, 401, 403, 404 응답 | `DISCARD` |
 | 속도 제한 | 429 응답 | `RETRY` |
 | 무효 토큰 | `UNREGISTERED` | 삭제 API 호출, 다음 기기에 계속 발송 |
