@@ -993,19 +993,19 @@
 <br>
 
 <a id="i-279"></a>
-<a id="i-279-original-태그-뒤에-어두운-시스템-재질과-111414-20-바탕을-깔고-표지와-함께-자름"></a>
+<a id="i-279-표지-위-흰-글자-태그와-뱃지에-어두운-시스템-재질과-111414-20-바탕을-깖"></a>
 
-**I-279. ORIGINAL 태그 뒤에 어두운 시스템 재질과 #111414 20% 바탕을 깔고 표지와 함께 자름**
+**I-279. 표지 위 흰 글자 태그와 뱃지에 어두운 시스템 재질과 #111414 20% 바탕을 깖**
 
 | 항목 | 내용 |
 |---|---|
 | 날짜 | 2026-12-09 |
-| 상태 | Proposed |
-| 관계 | 공통 [3-3-1 홈과 제작 목록](../3-3-LAYOUT.md#3-3-1-홈과-제작-목록)의 오리지널 태그 바탕. Android는 [A-073](../ANDROID/DECISIONS.md#a-073)에서 같은 색을 흐린 표지 위에 덮는다 |
-| 승인 근거 | 시스템 재질에 색을 덮는 방식, #111414 20%와 오른쪽 아래 6pt 곡률은 사용자가 KNK-2435에 정했다. 재질을 라이트에서도 어두운 모양으로 고정한 것은 구현 중 정했고 사용자 확인 전이다 |
-| 배경 | 밝은 표지에서 홈 카드와 탐색 타일의 ORIGINAL 흰 글자가 배경에 묻혀 읽기 어렵다(1.0.0 TestFlight QA). 웹은 도안의 #111414 20% 바탕에 배경 흐림을 걸고 Android는 표지를 흐린 사본 위에 같은 색을 덮지만, iOS는 태그 그림만 그렸다. iOS 시스템 재질은 라이트 모양에서 흰 막을 더한다. |
-| 채택 | `ManyakOriginalTag`가 바탕을 직접 깐다. 바탕은 `.ultraThinMaterial`을 라이트와 다크 모두 어두운 모양으로 그리고 그 위에 `backgroundOriginalTag`(#111414 20%, 라이트와 다크 같음)를 덮는다. 바탕 모양은 오른쪽 아래만 `originalTagCornerRadius` 6pt로 둥글다. 왼쪽 위는 쓰는 쪽이 태그를 표지와 함께 잘라 표지 모양을 따른다. 홈 카드는 표지 안쪽 곡률(card 22pt에서 테두리 1pt를 뺀 21pt)이고 탐색 타일은 각진 표지라 각진다. 태그 폭(홈 78pt, 탐색 72pt)과 자리는 그대로 둔다. |
-| 대안 | 재질이 화면 모양을 따름(턴 수 뱃지와 같음): 라이트에서 흰 막이 더해져 흰 글자가 다시 묻힌다<br>바탕 모양에 왼쪽 위 곡률을 따로 둠(Android `OriginalTagShape`): 표지와 같은 곡률을 두 곳에서 맞춰야 하고 어긋나면 표지 모서리 밖으로 바탕이 비친다 |
-| 이유 | 표지 위 표시는 그림 위 색처럼 화면 모양과 관계없이 같아야 읽힌다. 표지와 함께 자르면 모서리가 표지와 정확히 겹친다. |
-| 영향 | 턴 수와 공개 범위 뱃지는 지금처럼 화면 모양을 따르는 재질을 쓰고 태그 바탕만 라이트에서도 어둡다. 확인한 코드는 manyak-ios KNK-2435 브랜치의 `ManyakOriginalTag`, `HomeStoryCard.cover`, `ManyakColors.backgroundOriginalTag`다 |
-| 근거 | [KNK-2435](https://kimandkang.atlassian.net/browse/KNK-2435), manyak-android `CoverBackdrop.kt`의 `originalTagBackdrop`, manyak-web `story-card.tsx`의 ORIGINAL 태그 |
+| 상태 | Accepted |
+| 관계 | 공통 [3-3-1 홈과 제작 목록](../3-3-LAYOUT.md#3-3-1-홈과-제작-목록)의 오리지널 태그 바탕과 표지 뱃지. Android는 [A-073](../ANDROID/DECISIONS.md#a-073)에서 흐린 표지 위에 태그는 같은 색, 수 뱃지는 검정 20%를 덮는다 |
+| 승인 근거 | 시스템 재질에 색을 덮는 방식, #111414 20%와 오른쪽 아래 6pt 곡률은 사용자가 KNK-2435에 정했다. 2026-12-09 사용자가 시뮬레이터에서 라이트에서도 어두운 태그 바탕을 보고 태그 왼쪽 간격을 조금 더 주고, 턴 수와 스토리 상세 표지의 뱃지도 Android처럼 뒤를 흐리고 ORIGINAL 태그와 같은 바탕색으로 맞추라고 지시했다. 왼쪽 간격 4pt는 구현 중 spacing.inline으로 정했다 |
+| 배경 | 밝은 표지에서 홈 카드와 탐색 타일의 ORIGINAL 흰 글자가 배경에 묻혀 읽기 어렵다(1.0.0 TestFlight QA). 웹은 도안의 #111414 20% 바탕에 배경 흐림을 걸고 Android는 표지를 흐린 사본 위에 색을 덮지만, iOS는 태그 그림만 그렸다. 수 뱃지와 비공개 뱃지는 화면 모양을 따르는 시스템 재질에 흰 15%를 덮어 라이트에서 회색 막처럼 보였고 밝은 기본 표지 위에서는 거의 보이지 않았다. iOS 시스템 재질은 라이트 모양에서 흰 막을 더한다. 도안의 왼쪽 여백(홈 약 6pt)만으로는 홈 카드의 둥근 표지 모서리에 심벌이 붙어 보인다. |
+| 채택 | 흰 글자를 쓰는 표지 위 태그와 뱃지(ORIGINAL 태그, 턴 수와 좋아요 수 뱃지, 제작 탭의 비공개 뱃지)는 공용 바탕 `manyakCoverBadgeBackground(in:)`을 쓴다. 바탕은 `.ultraThinMaterial`을 라이트와 다크 모두 어두운 모양으로 그리고 그 위에 `backgroundCoverBadge`(#111414 20%, 라이트와 다크 같음)를 덮는다. 공개 뱃지는 흰 90% 바탕과 검은 글자를 그대로 둔다. ORIGINAL 태그 바탕은 오른쪽 아래만 `originalTagCornerRadius` 6pt로 둥글고, 왼쪽 위는 쓰는 쪽이 태그를 표지와 함께 잘라 표지 모양을 따른다. 홈 카드는 표지 안쪽 곡률(card 22pt에서 테두리 1pt를 뺀 21pt)이고 탐색 타일은 각진 표지라 각진다. 태그 그림 폭(홈 78pt, 탐색 72pt)과 자리는 그대로 두고 그림 왼쪽에 4pt를 더 띄워 태그가 그만큼 넓다. |
+| 대안 | 재질이 화면 모양을 따름(이전 수 뱃지와 같음): 라이트에서 흰 막이 더해져 흰 글자가 묻힌다<br>수 뱃지 덮개를 Android처럼 검정 20%로 둠: 사용자가 태그와 같은 색을 지시했다<br>태그 그림 폭을 줄여 왼쪽 여백을 만듦: ORIGINAL 글자가 작아진다<br>바탕 모양에 왼쪽 위 곡률을 따로 둠(Android `OriginalTagShape`): 표지와 같은 곡률을 두 곳에서 맞춰야 하고 어긋나면 표지 모서리 밖으로 바탕이 비친다 |
+| 이유 | 표지 위 표시는 그림 위 색처럼 화면 모양과 관계없이 같아야 읽힌다. 한 바탕을 나눠 쓰면 같은 표지 위 태그와 뱃지가 같은 결로 보인다. 표지와 함께 자르면 모서리가 표지와 정확히 겹친다. |
+| 영향 | iOS 태그는 Android보다 4pt 넓고 수 뱃지 덮개 색은 Android(검정 20%)와 조금 다르다. 탐색 타일 글 영역의 장르 뱃지는 표지가 아닌 검은 글 영역 위라 바꾸지 않는다. 확인한 코드는 manyak-ios KNK-2435 브랜치의 `ManyakOriginalTag`, `ManyakCoverCountBadge`, `manyakCoverBadgeBackground`, `StudioVisibilityBadge`, `ManyakColors.backgroundCoverBadge`다 |
+| 근거 | [KNK-2435](https://kimandkang.atlassian.net/browse/KNK-2435), manyak-android `CoverBackdrop.kt`의 `originalTagBackdrop`과 `coverBackdrop`, manyak-web `story-card.tsx`의 ORIGINAL 태그 |
