@@ -106,6 +106,7 @@ git clone <manyak-infra-repository-url>
 | `create-commit` | 로컬 변경사항을 팀 커밋 메시지 규칙에 맞게 커밋할 때 | 변경사항 diff, 브랜치의 Jira 키, 커밋 태그, 테스트 결과 |
 | `create-pr` | 현재 브랜치의 변경사항으로 Draft PR을 만들거나 기존 PR에 반영할 때 | 선택한 base(기본 `dev`), 기존 PR 재사용, PR 제목과 본문, 검증 결과 |
 | `technical-writing` | 개발자나 제품 사용자를 위한 한국어 기술 문서를 작성, 검토, 재작성할 때 | 독자, 문서 목적, 용어 일관성, 환경/버전 맥락, Markdown 형식, 검토 체크리스트 |
+| `grill-with-docs` | 계획이나 설계를 구현 전에 캐묻고 정해진 용어와 결정을 문서에 남길 때(사용자가 직접 부를 때만) | 용어집, 해당 세트의 `DECISIONS.md`, 기록 조건 세 가지, 명세 본문은 인터뷰 뒤 따로 수정 |
 
 ## 스킬 사용 전 도구 확인
 
