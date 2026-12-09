@@ -111,7 +111,7 @@
 | 웹 결제 환불 | 결제일 7일 이내, 구매 로트 미사용, 전액 환불만<br>부분 환불은 회수하지 않음 |
 | 앱 결제 환불 | 스토어가 환불한 구매는 사용 여부와 무관하게 남은 수량을 회수 |
 | 앱 구매 수량 | 구매 1건에 상품 1개 |
-| 테스트 구매 | Google Play 라이선스 테스트 구매와 App Store Sandbox 거래는 개발 환경에서 적립<br>운영은 허용 목록에 있는 회원 본인의 App Store Sandbox 거래만 적립(TestFlight와 App Review용 심사 계정)<br>그 밖의 운영 Sandbox 거래와 Google Play 테스트 구매는 거절 |
+| 테스트 구매 | Google Play 라이선스 테스트 구매와 App Store Sandbox 거래는 개발 환경에서 적립<br>운영은 허용 목록에 있는 회원 본인의 테스트 구매만 적립. App Store는 TestFlight와 App Review용 심사 계정, Google Play는 운영 앱으로 결제를 확인하는 팀 계정<br>그 밖의 운영 Sandbox 거래와 Google Play 테스트 구매는 거절 |
 
 <br>
 

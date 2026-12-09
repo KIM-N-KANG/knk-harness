@@ -171,7 +171,7 @@ Fluent Bit`"]
 
 | 알림 | 제목 | 메타 |
 |---|---|---|
-| 결제 | `*💳 결제 ₩{주문 가격} 이프 {기본 수량} +{보너스} 보너스*`(보너스가 없으면 생략)<br>Sandbox 주문은 `*🧪 결제(테스트) ₩{주문 가격} 이프 ...*`(나머지는 결제와 같음) | 닉네임, 플랫폼, 국가, 언어, 버전. 플랫폼, 언어, 버전은 주문에 저장한 요청 값(플랫폼이 없으면 채널로 정한 `Web`, `Android`, `iOS`), 국가는 결제 국가 |
+| 결제 | `*💳 결제 ₩{주문 가격} 이프 {기본 수량} +{보너스} 보너스*`(보너스가 없으면 생략)<br>Sandbox 표식이 있는 주문은 `*🧪 결제(테스트) ₩{주문 가격} 이프 ...*`(나머지는 결제와 같음) | 닉네임, 플랫폼, 국가, 언어, 버전. 플랫폼, 언어, 버전은 주문에 저장한 요청 값(플랫폼이 없으면 채널로 정한 `Web`, `Android`, `iOS`), 국가는 결제 국가 |
 | 환불 | `*↩️ 환불 ₩{주문 가격} 이프 {회수 수량} 회수*`, 부족분이 있으면 뒤에 `(부족 {수량})` | 결제와 같음. 국가는 결제 국가가 있으면 그 값 |
 | 환불 번복 | `*🔁 환불 번복 ₩{주문 가격} 이프 {재적립 수량} 재적립*` | 결제와 같음 |
 
@@ -223,7 +223,7 @@ Amplitude HTTP API로 비동기 발행한다. 분석 전송을 켜고 API 키가
 |---|---|---|
 | `server_credit_attendance_processed_succeeded` | 출석 보상 요청 처리 | `rewarded`, `amount` |
 | `server_payment_order_processed_succeeded` | 웹 충전 주문 생성 커밋 | `product_id` |
-| `server_payment_purchase_processed_succeeded` | 그로블 완료 통지, Google Play 구매 적립, App Store 구매 적립, App Store 구매 알림 적립의 커밋<br>Sandbox 거래의 적립은 보내지 않음 | `provider`, `product_id`, `price_krw`, `credit_amount` |
+| `server_payment_purchase_processed_succeeded` | 그로블 완료 통지, Google Play 구매 적립, App Store 구매 적립, App Store 구매 알림 적립의 커밋<br>Sandbox 표식이 있는 주문(App Store Sandbox 거래와 Google Play 테스트 구매)의 적립은 보내지 않음 | `provider`, `product_id`, `price_krw`, `credit_amount` |
 | `server_payment_refund_processed_succeeded` | 그로블 환불 통지, App Store 환불 알림, Google Play 무효 구매 대사의 회수 커밋<br>선도착 환불을 소비한 그로블 완료 처리 커밋<br>주문 없는 App Store 환불 알림의 환불 주문 생성 커밋 | `provider`, `product_id`, `reversal_shortfall` |
 
 | 공통 프로퍼티 | 값 |
