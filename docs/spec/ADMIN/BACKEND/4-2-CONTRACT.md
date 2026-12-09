@@ -1252,6 +1252,8 @@ Authorization: Bearer {adminToken}
 | `sort` | `string` | 선택 | `completedAt`, `refundedAt`, `priceKrw`, `creditAmount`<br>기본 `completedAt` |
 | 페이지 쿼리 | | 선택 | 공통 페이지 쿼리 |
 
+팀 계정 제외 목록(6-3의 `MANYAK_ADMIN_DASHBOARD_EXCLUDED_USER_IDS`) 회원의 주문은 `items`와 `totalElements`에서 빠진다. `memberId`로 그 회원을 지정해도 빈 목록이다. 결제 상세(4-2-16)는 제외하지 않는다. 목록이 비어 있으면 모두 보인다.
+
 <br>
 
 **2. 응답**

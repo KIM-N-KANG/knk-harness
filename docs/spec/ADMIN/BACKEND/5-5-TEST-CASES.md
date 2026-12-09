@@ -204,6 +204,7 @@
 | 출석 기록 | 서로 다른 날 출석 2건 | 날짜 내림차순 2건과 `creditAmount` |
 | 접속 기록 | 검색어 있는 목록, 상세, 이프 내역, 출석 기록 | `MEMBER_SEARCHED` 1행과 `MEMBER_VIEWED` 3행 |
 | 결제 내역 필터 | `status=REFUNDED`, `memberId`, `from`과 `to` | 조건에 맞는 주문만 |
+| 결제 내역 팀 계정 제외 | 제외 목록 회원의 완료 주문 1과 환불 주문 1, 일반 회원 완료 주문 1<br>필터 없음<br>`memberId`가 제외 목록 회원<br>그 회원 주문의 상세<br>설정값 빈 값 | 일반 회원 주문 1건, `totalElements` 1<br>빈 `items`, `totalElements` 0<br>200<br>3건 |
 | 결제 검색 | 주문 공개 식별자, 회원 공개 식별자, 닉네임 일부 | 각각 일치 |
 | 결제 상세 | 첫 완료 주문 전에 턴 2, 후에 턴 3과 환불 +20, 소모 -60 | `firstPaidAt`, `before.turns` 2, `after.turns` 3, `after.creditsSpent` 40 |
 | 결제 상세 오류 | 대기 주문<br>없는 주문<br>UUID 아님 | 404<br>404<br>400 |
