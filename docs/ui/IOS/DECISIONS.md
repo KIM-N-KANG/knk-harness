@@ -1982,7 +1982,7 @@
 | 항목 | 내용 |
 |---|---|
 | 날짜 | 2026-12-05 |
-| 상태 | Accepted |
+| 상태 | Accepted. 이미지 안내 카드의 모서리는 [CHAT IOS I-259](../../spec/CHAT/CLIENT/IOS/DECISIONS.md#i-259)가 정함 |
 | 관계 | [I-302](#i-302)와 [I-305](#i-305)의 "시트 안 상자는 역할이 달라 그대로"를 대체한다. 입력, 칩, 썸네일, 안내 상자와 내용 카드를 그대로 두는 범위는 그대로다 |
 | 승인 근거 | 2026-12-05 iOS 1.0.0 출시 전 작업 지시(KNK-2348): 채팅 설정 시트(22pt)와 채팅 시작 시트(18pt)의 회색 상자 모서리를 groupedRow(26pt)로, 바탕을 다른 묶음 회색 상자와 같은 surfaceGroupedRow로. 2026-12-05 사용자 승인(KNK-2353, “네, 권장안대로”) |
 | 배경 | 채팅 설정 묶음은 backgroundNeutralRaised와 card 22pt, 채팅 시작 시트 카드는 backgroundNeutralRaised와 control 18pt였다. 같은 시트 안 옵션 시트 묶음과 마이 탭 묶음 행은 surfaceGroupedRow와 26pt 모서리다. |

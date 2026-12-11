@@ -1009,3 +1009,23 @@
 | 이유 | 표지 위 표시는 그림 위 색처럼 화면 모양과 관계없이 같아야 읽힌다. 한 바탕을 나눠 쓰면 같은 표지 위 태그와 뱃지가 같은 결로 보인다. 표지와 함께 자르면 모서리가 표지와 정확히 겹친다. |
 | 영향 | iOS 태그는 Android보다 8pt 넓고 수 뱃지 덮개 색은 Android(검정 20%)와 조금 다르다. 탐색 타일 글 영역의 장르 뱃지는 표지가 아닌 검은 글 영역 위라 바꾸지 않는다. 확인한 코드는 manyak-ios KNK-2435 브랜치의 `ManyakOriginalTag`, `ManyakCoverCountBadge`, `manyakCoverBadgeBackground`, `StudioVisibilityBadge`, `ManyakColors.backgroundCoverBadge`다 |
 | 근거 | [KNK-2435](https://kimandkang.atlassian.net/browse/KNK-2435), manyak-android `CoverBackdrop.kt`의 `originalTagBackdrop`과 `coverBackdrop`, manyak-web `story-card.tsx`의 ORIGINAL 태그 |
+
+<br>
+
+<a id="i-280"></a>
+<a id="i-280-제작-안내-대화창의-모서리는-시스템-알림창과-같게"></a>
+
+**I-280. 제작 안내 대화창의 모서리는 시스템 알림창과 같게**
+
+| 항목 | 내용 |
+|---|---|
+| 날짜 | 2026-12-11 |
+| 상태 | Accepted |
+| 관계 | [공통 UI IOS I-216](../../../../ui/IOS/DECISIONS.md#i-216)의 iOS 시스템 부품에 맞춘다는 방향을 제작 안내 대화창에 넓힌다. 화면 전체 덮개와 VoiceOver 닫기 [I-120](#i-120)은 그대로다 |
+| 승인 근거 | 2026-12-11 사용자 지시(KNK-2440): 제작 안내 대화창은 다이얼로그처럼 곡률을 바꾼다 |
+| 배경 | 제작 안내 대화창은 Android, 웹과 같은 20pt 모서리였다. 로그아웃, 삭제와 업데이트 확인은 시스템 알림창이라 약 34pt(iOS 27.2 시뮬레이터 실측)여서, 같은 자리에 뜨는 앱의 대화창만 각져 보였다. |
+| 채택 | 모서리 토큰 dialog를 20pt에서 34pt로 바꾼다. 이 토큰은 제작 안내 대화창만 쓴다. 폭, 안쪽 여백과 버튼은 그대로다. |
+| 대안 | 떠 있는 판의 overlay 26pt: 시스템 알림창과 여전히 다르다 |
+| 이유 | 사용자 지시. 앱 안에서 가운데 뜨는 창이 모두 같은 곡률이다. |
+| 영향 | Android, 웹의 20px과 다르다. 시스템 알림창의 모서리는 iOS 버전에 따라 바뀔 수 있고 이 값은 따라가지 않는다. |
+| 근거 | [3-3-3 제작 안내](3-3-LAYOUT.md#3-3-3-제작-안내), manyak-ios KNK-2440 PR |
