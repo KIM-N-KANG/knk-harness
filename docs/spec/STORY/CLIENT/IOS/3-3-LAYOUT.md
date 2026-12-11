@@ -62,7 +62,7 @@
 
 | 요소 | 표현 |
 |---|---|
-| 창 | tourScrim 딤이 탭 바를 포함한 화면 전체를 덮고 그 위 세로 가운데에 좌우 12pt만 남긴 폭의 카드. 모서리는 시스템 알림창과 같은 34pt ([I-280](DECISIONS.md#i-280)), surface 배경, 안쪽 16pt. 다크 모드에만 border 1pt 경계 |
+| 창 | tourScrim 딤이 탭 바를 포함한 화면 전체를 덮고 그 위 세로 가운데에 좌우 12pt만 남긴 폭의 카드. 모서리는 시스템 알림창과 같은 34pt ([공통 UI IOS I-316](../../../../ui/IOS/DECISIONS.md#i-316)), surface 배경, 안쪽 16pt. 다크 모드에만 border 1pt 경계 |
 | 프로필 | 48pt 원, backgroundBrandSubtle 위 brand 마스코트. 몸은 프로필 폭의 66% |
 | 이름과 대사 | 프로필 옆 12pt. “마냑”은 labelLarge와 textBrand, 4pt 아래 대사는 bodyLarge |
 | 버튼 | 대사 아래 16pt의 오른쪽 정렬, 간격 4pt. 보이는 높이 40pt, 보조는 text 색 글자 버튼, 주 버튼은 brand 채움 |
