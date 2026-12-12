@@ -139,7 +139,7 @@ URL 설정을 빈 문자열로 두면 이 경로를 타므로 endpoint는 유효
 | 플랫폼 | 요청 플랫폼 판정([ACCOUNT 결정 22](../../spec/ACCOUNT/BACKEND/DECISIONS.md#8-관측))을 `iOS`, `Android`, `Web`으로 표시. 판정하지 못하면 뺌 |
 | 버전 | `X-Manyak-App-Version`. 앱은 마케팅 버전, 웹은 웹 BFF가 싣는 웹 릴리스 버전. 1~50자가 아니거나 없으면 뺌 |
 | 요청 국가(웹) | 플랫폼이 `web`이면 `x-vercel-ip-country` 헤더. Vercel이 붙이고 웹 BFF가 서버로 넘김 |
-| 요청 국가(앱) | 플랫폼이 `ios`, `android`이면 공개 입구(traefik)가 넘긴 `X-Forwarded-For`의 첫 주소를 서버 안의 국가 DB로 조회 |
+| 요청 국가(앱) | 플랫폼이 `ios`, `android`이면 클라이언트 주소(`remoteAddr`)를 서버 안의 국가 DB로 조회<br>클라이언트 주소는 Tomcat `RemoteIpValve`(`server.forward-headers-strategy: native`)가 공개 입구(traefik)의 `X-Forwarded-For`로 정함. 바로 앞 연결이 내부 대역일 때만 그 헤더를 믿고, 오른쪽부터 내부 대역을 건너뛴 첫 주소를 씀 |
 | 결제 국가 | App Store는 거래의 `storefront`(3글자)를 2글자로, Google Play는 구매 조회의 `regionCode`. 스토어 값이 없으면(그로블 포함) 주문에 저장한 요청 국가 |
 | 국가 형식 | 두 글자 대문자 코드만. 아니거나 찾지 못하면 뺌 |
 | 언어 | `Accept-Language` 첫 항목의 언어 부분을 소문자로(`ko-KR`은 `ko`). 없거나 형식이 아니면 뺌 |
