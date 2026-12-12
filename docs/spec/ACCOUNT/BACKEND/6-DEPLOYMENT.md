@@ -71,7 +71,7 @@
 | `MANYAK_APPLE_PRIVATE_KEY` | 빈 값 | dev 비밀값과 운영 호스트 비밀값 파일 | `.p8` 내용<br>머리줄과 꼬리줄, 줄바꿈, `\n` 표기는 있어도 없어도 됨 |
 | `MANYAK_AUTH_CONSENT_TOKEN_TTL` | `PT10M` | 주입 없음 | |
 | `MANYAK_SLACK_SIGNUP_WEBHOOK_URL` | 빈 값 | 운영 호스트 비밀값 파일 | 가입 Slack 알림. 비어 있으면 생략 |
-| `MANYAK_AUTH_CONSENT_GATE_ENABLED` | `false` | 주입 없음 | 미동의 회원 서버 게이트 |
+| `MANYAK_AUTH_CONSENT_GATE_ENABLED` | `false` | 주입 없음(운영은 켜지 않음, `false` 유지) | 미동의 회원 서버 게이트<br>켜면 현행 필수 동의가 없는 회원 토큰의 요청을 403 `CONSENT_REQUIRED`로 막고 허용 목록만 통과([5-1-3](5-1-SECURITY.md#5-1-3-계정-상태와-동의))<br>운영에서 켜지 않는 이유: 웹, Android v1.2.0 이상, iOS가 동의 전 회원 화면을 화면 단계에서 막는다. 켜면 클라이언트가 403 `CONSENT_REQUIRED`에 동의 화면을 다시 띄우지 않아 열린 화면이 오류가 나고, 앱 구매 적립(`POST /users/me/credits/purchases/*`)도 동의 전까지 막힌다([웹 W-052](../CLIENT/WEB/DECISIONS.md#w-052))<br>나중에 켜려면 클라이언트가 403 `CONSENT_REQUIRED`를 받으면 동의 화면을 띄우도록 먼저 고친다 |
 
 발급자, 접근 토큰과 갱신 토큰 수명, 회전 유예, 재인증 허용 범위는 설정 파일의 고정값이다. 링크 코드 수명은 코드 기본값이다. 해당 환경 변수는 없다.
 
@@ -81,8 +81,8 @@
 
 | 이름 | 기본값 | 주입 출처 | 비고 |
 |---|---|---|---|
-| `MANYAK_LEGAL_TERMS_VERSION` | `v1.4` | 주입 없음 | 웹 콘텐츠의 `version`과 같은 값 |
-| `MANYAK_LEGAL_PRIVACY_VERSION` | `v1.8` | 주입 없음 | 웹 콘텐츠의 `version`과 같은 값 |
+| `MANYAK_LEGAL_TERMS_VERSION` | `v1.4` | 운영 `services/server.env`(2026-12-14에 `v1.6`으로 새로 추가, 그 전에는 키 없음)<br>머지 뒤 운영 호스트에서 `deploy.sh sync`, `deploy.sh server current`로 반영 | 재동의가 필요한 개정에서만 올림([웹 W-043](../CLIENT/WEB/DECISIONS.md#w-043), [W-052](../CLIENT/WEB/DECISIONS.md#w-052)) |
+| `MANYAK_LEGAL_PRIVACY_VERSION` | `v1.8` | 운영 `services/server.env`(2026-12-14에 `v1.13`으로 새로 추가, 그 전에는 키 없음)<br>머지 뒤 운영 호스트에서 `deploy.sh sync`, `deploy.sh server current`로 반영 | 재동의가 필요한 개정에서만 올림([웹 W-043](../CLIENT/WEB/DECISIONS.md#w-043), [W-052](../CLIENT/WEB/DECISIONS.md#w-052)) |
 | `MANYAK_LEGAL_GUEST_PRIVACY_VERSION` | `v1.0` | 주입 없음 | 게스트 발췌문 버전 |
 
 <br>
