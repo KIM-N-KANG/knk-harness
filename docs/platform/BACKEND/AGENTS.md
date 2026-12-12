@@ -30,4 +30,4 @@
 
 ### 2 코드 위치
 
-[서버 안내](../../../../manyak-server/CLAUDE.md), [Flyway](../../../../manyak-server/src/main/resources/db/migration), [DB 문서](../../../../manyak-server/dbdoc)에서 코드와 스키마를 대조한다.
+[서버 안내](../../../../manyak-server/AGENTS.md), [Flyway](../../../../manyak-server/src/main/resources/db/migration), [DB 문서](../../../../manyak-server/dbdoc)에서 코드와 스키마를 대조한다.

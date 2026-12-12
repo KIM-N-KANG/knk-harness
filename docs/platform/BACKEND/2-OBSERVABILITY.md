@@ -105,7 +105,7 @@ URL 설정을 빈 문자열로 두면 이 경로를 타므로 endpoint는 유효
 
 ### 2-2 운영 Slack 알림
 
-가입, 결제, 환불, 피드백, 신고, 검수 보류와 운영 호스트의 배포, 백업 알림은 #manyak-bot 한 채널로 보낸다. 도메인별 보내는 시점과 값은 각 도메인의 관측 문서가 정한다. ([ACCOUNT 5-4-7](../../spec/ACCOUNT/BACKEND/5-4-OBSERVABILITY.md#5-4-7-알림), [PAYMENT 5-4-7](../../spec/PAYMENT/BACKEND/5-4-OBSERVABILITY.md#5-4-7-알림), [CHAT 5-4-9](../../spec/CHAT/BACKEND/5-4-OBSERVABILITY.md#5-4-9-알림), [STORY 5-4-9](../../spec/STORY/BACKEND/5-4-OBSERVABILITY.md#5-4-9-알림), [MODERATION 5-4-7](../../spec/MODERATION/BACKEND/5-4-OBSERVABILITY.md#5-4-7-알림))
+가입, 탈퇴, 결제, 환불, 피드백, 신고, 검수 보류와 운영 호스트의 배포, 백업 알림은 #manyak-bot 한 채널로 보낸다. 도메인별 보내는 시점과 값은 각 도메인의 관측 문서가 정한다. ([ACCOUNT 5-4-7](../../spec/ACCOUNT/BACKEND/5-4-OBSERVABILITY.md#5-4-7-알림), [PAYMENT 5-4-7](../../spec/PAYMENT/BACKEND/5-4-OBSERVABILITY.md#5-4-7-알림), [CHAT 5-4-9](../../spec/CHAT/BACKEND/5-4-OBSERVABILITY.md#5-4-9-알림), [STORY 5-4-9](../../spec/STORY/BACKEND/5-4-OBSERVABILITY.md#5-4-9-알림), [MODERATION 5-4-7](../../spec/MODERATION/BACKEND/5-4-OBSERVABILITY.md#5-4-7-알림))
 
 **1. 형식**
 
@@ -118,7 +118,7 @@ URL 설정을 빈 문자열로 두면 이 경로를 타므로 endpoint는 유효
 | 값이 없음 | 그 값을 뺌(`-`로 채우지 않음). 메타 값이 하나도 없으면 메타 줄을 뺌 |
 | 넣지 않는 것 | 구분자 `\|`, 확인 명령, 신고 상세, 오류 로그, 이메일, 이름, 공개 식별자 전체, IP 주소 |
 | 회원 | 닉네임 앞 12자(UTF-16 코드 유닛 기준). 탈퇴로 익명화된 닉네임도 그대로 |
-| 관리자 링크 | 관리자 화면에서 처리해야 하는 알림(신고, 검수 보류)만 Slack 링크 문법 `<주소\|관리자에서 보기>`<br>주소는 관리자 웹 기준 주소와 도메인이 정한 화면 경로<br>가입, 결제, 환불, 환불 번복, 피드백에는 두지 않음 |
+| 관리자 링크 | 관리자 화면에서 처리해야 하는 알림(신고, 검수 보류)만 Slack 링크 문법 `<주소\|관리자에서 보기>`<br>주소는 관리자 웹 기준 주소와 도메인이 정한 화면 경로<br>가입, 탈퇴, 결제, 환불, 환불 번복, 피드백에는 두지 않음 |
 | 멘션 | 손이 가야 하는 알림(신고, 검수 보류, 운영 호스트의 배포 실패, 수동 복구, 백업 실패, 호스트 점검)만 담당자 개인을 `<@{Slack 사용자 ID}>`로 멘션<br>담당자 ID는 설정값(쉼표 구분, 여러 명이면 모두). 비어 있으면 멘션 없이 보냄<br>`@channel`, `@here`와 Slack 사용자 그룹은 쓰지 않음 |
 | 이스케이프 | 사용자 입력에서 온 값은 Slack 특수 문자 `&`, `<`, `>`를 바꿔 넣음 |
 
@@ -127,7 +127,7 @@ URL 설정을 빈 문자열로 두면 이 경로를 타므로 endpoint는 유효
 | 항목 | 규칙 |
 |---|---|
 | 시점 | 원인 트랜잭션 커밋 뒤 비동기 |
-| 실패 | WARN 로그와 Sentry 경고만. 재시도하지 않고 원래 처리(가입, 적립, 회수, 접수)에 영향 없음 |
+| 실패 | WARN 로그와 Sentry 경고만. 재시도하지 않고 원래 처리(가입, 탈퇴, 적립, 회수, 접수)에 영향 없음 |
 | 시간 한도 | 연결 2초, 읽기 3초 |
 | 중복 | 사건 하나에 한 번. 멱등 재요청과 같은 사건의 재전송에는 보내지 않음 |
 | 웹훅 | 알림마다 설정 키. 비어 있으면 보내지 않음 ([3-4 알림](3-CONFIGURATION.md#3-4-알림)) |
@@ -139,7 +139,7 @@ URL 설정을 빈 문자열로 두면 이 경로를 타므로 endpoint는 유효
 | 플랫폼 | 요청 플랫폼 판정([ACCOUNT 결정 22](../../spec/ACCOUNT/BACKEND/DECISIONS.md#8-관측))을 `iOS`, `Android`, `Web`으로 표시. 판정하지 못하면 뺌 |
 | 버전 | `X-Manyak-App-Version`. 앱은 마케팅 버전, 웹은 웹 BFF가 싣는 웹 릴리스 버전. 1~50자가 아니거나 없으면 뺌 |
 | 요청 국가(웹) | 플랫폼이 `web`이면 `x-vercel-ip-country` 헤더. Vercel이 붙이고 웹 BFF가 서버로 넘김 |
-| 요청 국가(앱) | 플랫폼이 `ios`, `android`이면 공개 입구(traefik)가 넘긴 `X-Forwarded-For`의 첫 주소를 서버 안의 국가 DB로 조회 |
+| 요청 국가(앱) | 플랫폼이 `ios`, `android`이면 클라이언트 주소(`remoteAddr`)를 서버 안의 국가 DB로 조회<br>클라이언트 주소는 Tomcat `RemoteIpValve`(`server.forward-headers-strategy: native`)가 공개 입구(traefik)의 `X-Forwarded-For`로 정함. 바로 앞 연결이 내부 대역일 때만 그 헤더를 믿고, 오른쪽부터 내부 대역을 건너뛴 첫 주소를 씀 |
 | 결제 국가 | App Store는 거래의 `storefront`(3글자)를 2글자로, Google Play는 구매 조회의 `regionCode`. 스토어 값이 없으면(그로블 포함) 주문에 저장한 요청 국가 |
 | 국가 형식 | 두 글자 대문자 코드만. 아니거나 찾지 못하면 뺌 |
 | 언어 | `Accept-Language` 첫 항목의 언어 부분을 소문자로(`ko-KR`은 `ko`). 없거나 형식이 아니면 뺌 |

@@ -63,7 +63,7 @@
 | 환경 변수 | 기본값 | 용도 |
 | --- | --- | --- |
 | `MANYAK_PUSH_MODE` | `local` | 발송 요청 전달 방식. `local`은 서버 안에서 처리, `remote`는 아웃박스를 거쳐 큐로 보내 manyak-notification이 소비 ([NOTIFICATION 3-1](../../spec/NOTIFICATION/BACKEND/3-1-SOFTWARE-ARCHITECTURE.md)) |
-| `MANYAK_PUSH_BROKER` | `sqs` | 원격 모드의 발행 브로커. 운영, dev, local은 `kafka` |
+| `MANYAK_PUSH_BROKER` | 없음(local 프로필은 `kafka`, 프로필 없음은 기본 프로필 local) | 원격 모드의 발행 브로커 ([NOTIFICATION 6-3](../../spec/NOTIFICATION/BACKEND/6-DEPLOYMENT.md#6-3-환경-변수와-시크릿)) |
 | `SPRING_KAFKA_BOOTSTRAP_SERVERS` | `localhost:9092` | Kafka 주소. 운영 호스트는 `kafka:9092` |
 | `MANYAK_PUSH_QUEUE_URL` | 없음 | `broker=sqs`일 때만 쓰는 SQS 큐 URL |
 | `MANYAK_FCM_SERVICE_ACCOUNT_JSON` | 없음 | Firebase 서비스 계정 JSON 원문. 비어 있으면 FCM 빈을 만들지 않고 발송하지 않는다. 운영은 호스트 비밀값 파일에 넣고 재배포한다 |
@@ -73,7 +73,7 @@
 | `MANYAK_PUSH_PROMOTION_ENABLED`, `MANYAK_PUSH_PROMOTION_INTERVAL_MS`, `MANYAK_PUSH_CAMPAIGN_SENDING_TTL` | `true`, `60000`, `PT30M` | 관리자 캠페인 발송 회차 주기와 발송 중 상태 만료 |
 | `MANYAK_PUSH_TEMPLATE_REFRESH_ENABLED`, `MANYAK_PUSH_TEMPLATE_REFRESH_INTERVAL_MS` | `true`, `300000` | 알림 문구 오버라이드 갱신 |
 | `MANYAK_SLACK_FEEDBACK_WEBHOOK_URL`, `MANYAK_SLACK_REPORT_WEBHOOK_URL`, `MANYAK_SLACK_MODERATION_WEBHOOK_URL` | 없음 | 피드백, 신고, 검수 보류 Slack 알림. 검수 보류는 비어 있으면 신고 웹훅을 쓴다. 비어 있으면 알림만 생략 |
-| `MANYAK_SLACK_PAYMENT_WEBHOOK_URL`, `MANYAK_SLACK_SIGNUP_WEBHOOK_URL` | 없음 | 결제와 환불, 가입 Slack 알림. 비어 있으면 생략 ([2-2 운영 Slack 알림](2-OBSERVABILITY.md#2-2-운영-slack-알림)) |
+| `MANYAK_SLACK_PAYMENT_WEBHOOK_URL`, `MANYAK_SLACK_SIGNUP_WEBHOOK_URL` | 없음 | 결제와 환불, 가입과 탈퇴 Slack 알림. 비어 있으면 생략 ([2-2 운영 Slack 알림](2-OBSERVABILITY.md#2-2-운영-slack-알림)) |
 | `MANYAK_ADMIN_WEB_BASE_URL` | `https://admin.manyak.app` | Slack 알림의 관리자 링크 기준 주소 |
 | `MANYAK_SLACK_MENTION_USER_IDS` | 없음 | 손이 가야 하는 Slack 알림(신고, 검수 보류)에 멘션할 담당자 Slack 사용자 ID, 쉼표 구분. 비어 있으면 멘션 없이 보냄 ([2-2 운영 Slack 알림](2-OBSERVABILITY.md#2-2-운영-slack-알림)) |
 | `MANYAK_GOOGLE_FORM_FEEDBACK_ID`, `..._BODY_ENTRY`, `..._EMAIL_ENTRY`, `..._PLATFORM_ENTRY`, `..._APP_VERSION_ENTRY`, `MANYAK_GOOGLE_FORM_BASE_URL` | form ID는 prod만 기본값, entry ID와 base URL은 yml 기본값 | 피드백 구글 폼 적재. form ID가 비어 있으면 건너뛴다 ([CHAT 4-2-11](../../spec/CHAT/BACKEND/4-2-CONTRACT.md#4-2-11-피드백-등록)) |

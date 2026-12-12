@@ -737,7 +737,7 @@ Content-Type: application/json
 
 | 상태 | `code` | 조건 |
 |---|---|---|
-| 400 | `BAD_REQUEST` | 필드 검증 실패, 설정에 없는 상품<br>Google Play가 모르는 토큰<br>결제 완료가 아닌 구매, 상품 불일치, 수량이 1이 아님<br>계정 식별값이 요청 회원과 다르거나 없음<br>프로모션, 리워드 구매와 허용하지 않는 환경의 테스트 구매<br>다른 회원이나 다른 상품의 주문에 이미 쓰인 토큰 |
+| 400 | `BAD_REQUEST` | 필드 검증 실패, 설정에 없는 상품<br>Google Play가 모르는 토큰<br>결제 완료가 아닌 구매, 상품 불일치, 수량이 1이 아님<br>계정 식별값이 요청 회원과 다르거나 없음<br>프로모션, 리워드 구매와 허용하지 않는 테스트 구매<br>다른 회원이나 다른 상품의 주문에 이미 쓰인 토큰 |
 | 502 | `BAD_GATEWAY` | Google Play 조회 실패 |
 | 503 | `SERVICE_UNAVAILABLE` | Google Play 결제 미설정 |
 

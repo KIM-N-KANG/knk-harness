@@ -88,7 +88,7 @@ NOTIFICATION 도메인 백엔드 명세를 읽고 수정할 때 필요한 문서
 | 소비자와 멱등 | [push/consumer/](../../../../../manyak-notification/src/main/kotlin/com/knk/manyak/notification/push/consumer/) | 4-1-12, 5-2-5 |
 | 발송, 자격 조회, 결과 보고 | [push/service/](../../../../../manyak-notification/src/main/kotlin/com/knk/manyak/notification/push/service/), [push/client/](../../../../../manyak-notification/src/main/kotlin/com/knk/manyak/notification/push/client/) | 4-1-12~4-1-14 |
 | API와 필터 | [push/controller/](../../../../../manyak-notification/src/main/kotlin/com/knk/manyak/notification/push/controller/), [global/](../../../../../manyak-notification/src/main/kotlin/com/knk/manyak/notification/global/) | 4-2-8, 5-1-6 |
-| 메시지 큐와 운영 배치 | [envs/dev/sqs.tf](../../../../../manyak-terraform/terraform/envs/dev/sqs.tf), [envs/prod/sqs.tf](../../../../../manyak-terraform/terraform/envs/prod/sqs.tf), [envs/prod/notification.tf](../../../../../manyak-terraform/terraform/envs/prod/notification.tf) | 3-2-10, 6 배포 |
+| 메시지 큐와 운영 배치 | Kafka 브로커는 운영 [oci/prod/compose.yaml](../../../../../manyak-terraform/oci/prod/compose.yaml), dev [homeserver/dev/compose.yaml](../../../../../manyak-terraform/homeserver/dev/compose.yaml)<br>운영 토픽 생성은 [oci/prod/deploy.sh](../../../../../manyak-terraform/oci/prod/deploy.sh)<br>알림 서비스 배치는 [oci/prod/k8s/notification.yaml](../../../../../manyak-terraform/oci/prod/k8s/notification.yaml), [oci/prod/services/notification.env](../../../../../manyak-terraform/oci/prod/services/notification.env) | 3-2-10, 6 배포 |
 | 테스트 | [src/test/kotlin/com/knk/manyak/notification/](../../../../../manyak-notification/src/test/kotlin/com/knk/manyak/notification/), [http/notifications.http](../../../../../manyak-notification/http/notifications.http) | 5-5 테스트 케이스 |
 | 배포 | [docker-image.yml](../../../../../manyak-notification/.github/workflows/docker-image.yml), [Dockerfile](../../../../../manyak-notification/Dockerfile) | 6 배포 |
 
@@ -101,7 +101,7 @@ NOTIFICATION 도메인 백엔드 명세를 읽고 수정할 때 필요한 문서
 | 문서별 작성 기준 | [백엔드 명세 작성 가이드](../../../reference/BACKEND-SPEC-WRITING-GUIDE.md) |
 | 문체와 파일명 | [제품 Spec 작성 가이드](../../../reference/PRODUCT-SPEC-WRITING-GUIDE.md) |
 | 하네스 전체 지침 | 하네스 루트의 `AGENTS.md` |
-| 코드 규칙 | `manyak-server`와 `manyak-notification`의 `CLAUDE.md` |
+| 코드 규칙 | `manyak-server`와 `manyak-notification`의 `AGENTS.md` |
 | 문서 변경 후 검사 | `git diff --check` 실행<br>링크, 앵커, 참조한 절 번호 확인 |
 | 테스트 실행 | 두 저장소에서 각각 `./gradlew test` 실행<br>알림 서비스 통합 테스트는 Docker 필요<br>DB 제약은 서버 저장소의 `scripts/gen-db-docs.sh`로 실제 PostgreSQL에서 검증 |
 | 원격 모드 수동 확인 | `http/push/push-mode-remote.http`의 절차 |

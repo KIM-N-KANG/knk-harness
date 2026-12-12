@@ -29,7 +29,7 @@ Terraform에서 관리하지 않는 웹 호스팅 설정, Play 배포 트랙이�
 | --- | --- | --- |
 | 선언 위치 | `oci/prod`(호스트 구성), `terraform/envs/prod`(DNS, OCI 자원) | manyak-infra Compose |
 | 컴퓨트 | OCI 오사카 VM 한 대(Arm 2 OCPU, 12 GB). server, ai, notification은 그 VM의 k3s(단일 노드)에서 파드로 돌고 서비스마다 따로 배포 | Docker Compose |
-| 호스트 구성 | docker: 공개 프록시(kamal-proxy, TLS), PostgreSQL, Redis, Kafka, 호스트 수집기(otel-agent), tailnet 출구(ts-egress)<br>k3s: 앱 파드, 입구(traefik), 로그 수집(fluent-bit), 파드 지표 수집(pod-metrics) | 독립 Compose 서비스 |
+| 호스트 구성 | docker: PostgreSQL, Redis, Kafka, 호스트 수집기(otel-agent), tailnet 출구(ts-egress)<br>k3s: 앱 파드, 공개 입구(traefik, 80/443, Let's Encrypt TLS), 로그 수집(fluent-bit), 파드 지표 수집(pod-metrics) | 독립 Compose 서비스 |
 | DB | 호스트의 PostgreSQL 16 컨테이너(docker). 데이터는 블록 볼륨 `/data/postgres` | PostgreSQL 컨테이너 |
 | Redis | 호스트의 Redis 컨테이너. 데이터 볼륨에 AOF로 영속 | 비영속 Redis 컨테이너 |
 | 큐 | 호스트의 Kafka(KRaft 단일 노드) | Kafka 컨테이너 |
@@ -51,11 +51,10 @@ Terraform에서 관리하지 않는 웹 호스팅 설정, Play 배포 트랙이�
 ```mermaid
 flowchart TD
     subgraph H["운영 호스트(OCI 오사카 VM)"]
-        P["공개 프록시 80, 443"]
         S["서버"]
         AI["AI"]
         N["알림"]
-        G["입구(traefik)"]
+        G["공개 입구(traefik)<br>80, 443<br>TLS/Let's Encrypt"]
         X["404 응답"]
         subgraph DN["내부 전용 네트워크"]
             D["PostgreSQL"]
@@ -65,9 +64,8 @@ flowchart TD
         O["otel-agent"]
         T["ts-egress"]
     end
-    U["클라이언트"] -->|HTTPS| P
-    P -->|api.manyak.app| G
-    G --> S
+    U["클라이언트"] -->|HTTPS| G
+    G -->|api.manyak.app| S
     G -->|/internal| X
     S -->|Service ai| AI
     N -->|Service server| S
@@ -90,9 +88,9 @@ flowchart TD
 
 호스트는 OCI VCN의 퍼블릭 서브넷에 있고 예약 공인 IP로 외부와 통신하며 NAT는 두지 않는다. 보안 목록은 80, 443과 ICMP만 연다. 호스트가 한 대이고 DB도 같은 호스트에 있으므로 호스트가 멈추면 서비스가 멈춘다.
 
-공개 프록시(kamal-proxy)는 80, 443을 받아 Let's Encrypt 인증서로 TLS를 처리하고 k3s의 입구(traefik)로 넘긴다. traefik은 `api.manyak.app`의 요청을 server Service로 보낸다. `api.manyak.app`은 호스트 레코드(Cloudflare DNS only, 프록시 없음)를 가리키고, 그 레코드가 예약 공인 IP를 가리킨다. 서버 상태 검사 경로는 `/actuator/health`다. 공개 호스트의 `/internal` 경로는 traefik 경로 규칙에서 빠져 있어 server에 닿지 않고 404가 된다. 관리 접속은 마냑 tailnet으로만 하며 22번 포트는 열지 않는다.
+`api.manyak.app`은 호스트 레코드(Cloudflare DNS only, 프록시 없음)를 가리키고, 그 레코드가 예약 공인 IP를 가리킨다. OCI 호스트 k3s의 traefik이 공개 입구로 80, 443을 받고 Let's Encrypt 인증서로 TLS를 종료한다. traefik은 `api.manyak.app`의 요청을 server Service로 보낸다. 서버 상태 검사 경로는 `/actuator/health`다. 공개 호스트의 `/internal` 경로는 traefik 경로 규칙에서 빠져 있어 server에 닿지 않고 404가 된다. 관리 접속은 마냑 tailnet으로만 하며 22번 포트는 열지 않는다.
 
-알림은 들어오는 요청이 없어 공개 프록시를 거치지 않는다. 분리 배포의 결정 근거는 BE-051에 있다. ([BE-051](../reference/decisions/BACKEND.md#be-051))
+알림은 들어오는 요청이 없어 공개 입구를 거치지 않는다. 분리 배포의 결정 근거는 BE-051에 있다. ([BE-051](../reference/decisions/BACKEND.md#be-051))
 
 | 항목 | 운영 선언 |
 | --- | --- |
@@ -260,7 +258,7 @@ flowchart TD
 1. 작업 코드, 현재 명세, 결정 기록과 대상 환경을 확인한다. 새 설정은 호스트 비밀값 파일의 키 존재, 공급자 모델 호환성을 먼저 점검한다.
 2. 비밀 아닌 설정은 `oci/prod/services/<서비스>.env`를 머지한 뒤 호스트에서 `deploy.sh sync`로 반영한다. DNS나 OCI 자원을 바꾸는 Terraform 변경은 저장소의 `scripts/tf-apply.sh`가 요구하는 최신 dev, 작업트리, plan 검사를 통과한 뒤 적용한다. 오래된 브랜치의 plan을 현재 운영 변경으로 사용하지 않는다. plan의 replace, destroy 범위를 개별 리소스로 검토한다.
 3. 설정이 준비된 환경에 호환되는 서비스 이미지를 배포한다(main 릴리스로 `:prod` 승격). 설정만 바꿨으면 `deploy.sh <서비스> current`로 다시 배포한다.
-4. 운영 `/actuator/info`의 커밋, 호스트의 `/data/state/<서비스>.image`, 파드와 API 상태를 확인한다. 기능 설정을 켜거나 끄는 배포는 실행 중인 파드의 해당 환경 변수가 의도한 값인지 `k3s kubectl -n manyak exec deploy/<서비스> -- env`와 호스트의 `services/<서비스>.env`로 확인한다(값은 출력하지 않고 키와 비밀 아닌 값만 본다). AI 변경은 실제 생성, 채팅 검수 결과를 따로 남긴다.
+4. 운영 `/actuator/info`의 커밋, 호스트의 `/data/state/<서비스>.image`, 파드와 API 상태를 확인한다. 기능 설정을 켜거나 끄는 배포는 실행 중인 server 파드의 환경 변수가 의도한 값인지 manyak-terraform `services/server.env`와 대조한다. 키 이름만 볼 때는 `sudo k3s kubectl -n manyak exec deploy/server -- sh -c 'env | cut -d= -f1 | sort'`를, 비밀이 아닌 특정 키 값만 볼 때는 `sudo k3s kubectl -n manyak exec deploy/server -- printenv <키>`를 사용한다. 전체 `env`를 출력하지 않는다. AI 변경은 실제 생성, 채팅 검수 결과를 따로 남긴다.
 5. 실행 시각(KST), 코드 SHA, 이미지 digest, 설정 변경 범위, 검수, 복구 결과를 배포 기록에 남긴다. 합의된 현재 구성은 이 문서에 반영한다.
 
 릴리스 PR과 릴리스 티켓에는 포함한 PR 목록과 별도로 코드 외 할 일 칸을 둔다. 설정 켜기, `deploy.sh sync`, Terraform 적용처럼 이미지 배포만으로 끝나지 않는 작업과 다음 릴리스에 묶기로 한 설정 변경을 적고, 없으면 "없음"이라고 적는다. ([DPL-D07](DECISIONS.md#dpl-d07))
