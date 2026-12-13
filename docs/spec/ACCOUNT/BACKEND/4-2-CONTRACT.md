@@ -46,7 +46,7 @@
 | `X-Manyak-Consent-Token` | 문자열 | 동의 완료 전용 대기 코드 | 동의 완료는 필수 |
 | `X-Manyak-Link-Code` | 문자열 | 계정 연동 | 연동은 필수 |
 | `X-Manyak-Bff-Secret` | 문자열 | 웹 BFF가 보낸 요청임을 확인<br>서버 설정의 BFF 공유 비밀과 같을 때만 `X-Manyak-Client-Ip`를 요청자 주소로 씀([요청 제한](../../../platform/BACKEND/1-ARCHITECTURE.md#1-8-요청-제한))<br>로그, 오류 보고와 응답에 넣지 않음 | 웹 BFF만 보냄 |
-| `X-Manyak-Client-Ip` | IPv4 또는 IPv6 주소 | 웹 BFF가 Vercel이 정한 브라우저 주소를 실음<br>브라우저가 보낸 같은 이름의 헤더는 BFF가 넘기지 않음 | 웹 BFF만 보냄 |
+| `X-Manyak-Client-Ip` | IPv4 또는 IPv6 주소 | 웹 BFF가 Vercel이 정한 브라우저 주소를 실음<br>브라우저가 보낸 같은 이름의 헤더는 BFF가 넘기지 않음<br>`X-Manyak-Bff-Secret`이 맞는데 이 헤더가 없거나 IP 형식이 아니면 주소 불명 BFF 묶음 하나로 세어 요청 제한을 적용 | 웹 BFF는 모든 요청에 보냄 |
 
 <br>
 
