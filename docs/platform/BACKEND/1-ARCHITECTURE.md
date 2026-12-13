@@ -169,7 +169,7 @@ graph LR
 | 서버 | A1, A3 초과 | 429 | 공통 오류 형식, `code` `TOO_MANY_REQUESTS` | `Retry-After`. 창이 끝날 때까지 남은 초를 올림 |
 | 서버 | A2 초과 | 402 | 체험 소진과 같은 `GUEST_TRIAL_LIMIT_EXCEEDED` | 없음 |
 | 서버 | A4 초과 | 413 | 공통 오류 형식, `code` `PAYLOAD_TOO_LARGE` | 없음 |
-| 서버 | 게스트 허용 경로의 무효 토큰 | 401 | 공통 오류 형식, `code` `UNAUTHORIZED` | 없음 |
+| 서버 | 게스트 허용 경로의 무효 토큰 | 401 | 공통 오류 형식, `code` `UNAUTHORIZED` | `WWW-Authenticate: Bearer` |
 
 - 클라이언트는 상태로 판정하고 본문 형식에 기대지 않는다. 입구의 429는 JSON이 아니다.
 - 클라이언트는 `Retry-After`가 지나기 전에 같은 요청을 자동으로 다시 보내지 않는다.
