@@ -35,6 +35,7 @@
 | `MANYAK_CREDIT_POLICY_REFRESH_ENABLED`, `MANYAK_CREDIT_POLICY_REFRESH_INTERVAL_MS` | `true`, `60000` | 정책 오버라이드 갱신 |
 | `MANYAK_CREDIT_RECONCILIATION_ENABLED`, `..._INTERVAL_MS`, `..._INITIAL_DELAY_MS`, `..._CHARGE_AGE_THRESHOLD` | `true`, `900000`, `60000`, `PT15M` | 선차감 대사 배치 ([PAYMENT 4-1-15](../../spec/PAYMENT/BACKEND/4-1-PIPELINES.md#4-1-15-선차감-대사)) |
 | `MANYAK_GUEST_TRIAL_STORYLINE_LIMIT`, `..._STORY_CREATION_LIMIT`, `..._CHAT_TURN_LIMIT`, `..._CHAT_IMAGE_LIMIT` | `5`, `1`, `5`, `5` | 게스트 체험 한도 |
+| `MANYAK_GUEST_TRIAL_ENABLED` | `true` | 게스트 체험을 여는지 여부. `false`면 게스트 체험 예약 4종을 모두 체험 소진으로 거절하고 체험 조회를 소진 상태로 응답한다. 운영은 `false` ([PAYMENT 4-1-4](../../spec/PAYMENT/BACKEND/4-1-PIPELINES.md#4-1-4-체험-예약-복원-스냅샷)) |
 | `MANYAK_GROBLE_WEBHOOK_SECRET` | 없음 | 그로블 웹훅 HMAC 검증. 비어 있으면 주문 생성과 웹훅이 503 |
 
 <br>
@@ -121,7 +122,7 @@
 | 상한별 횟수와 창 길이 | 1-8 표의 값 | A1, A2, A3의 횟수와 창 길이, A4의 본문 크기 |
 | 주소 불명 BFF 묶음의 횟수 | 주소별 상한과 같음 | 주소 헤더가 빠진 BFF 요청 묶음에 쓰는 A1, A2, A3의 횟수 |
 | 무효 토큰 거절 | 켬 | 게스트 허용 경로에서 유효하지 않은 토큰을 거절. 끄면 익명으로 처리 |
-| BFF 공유 비밀 | 없음 | 웹 BFF와 같은 값. 비어 있으면 모든 요청을 연결 주소로 판정. 비밀값이라 배포 파이프라인이 주입 |
+| BFF 공유 비밀 | 없음 | 웹 BFF와 같은 값. 비어 있으면 모든 요청을 연결 주소로 판정. 비밀값이라 배포 파이프라인이 주입<br>운영은 비워 둠. 웹 BFF가 두 헤더를 보내지 않음 |
 
 <br>
 

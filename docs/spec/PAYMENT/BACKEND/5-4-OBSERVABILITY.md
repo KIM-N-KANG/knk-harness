@@ -124,7 +124,7 @@ Fluent Bit`"]
 | 선차감과 환불 | 대사 로그 `credit_reconciliation_refunded`가 반복되면 호출 도메인의 환불 경로 점검<br>간편 제작의 혼합 단가 WARN<br>채팅 턴은 `credit_reconciliation_charge_failed` |
 | 정책값 | 기동 로그 `credit_policy_effective`, 변경 로그, 오버라이드 제외 WARN<br>누가 바꿨는지는 관리자 도메인의 감사 로그 |
 | 관리자 지급과 회수 | 감사 로그 조회<br>요청 로그의 `/api/v1/admin/credits/adjustments` 상태 분포 |
-| 체험 | Redis 장애 WARN<br>요청 로그의 `/api/v1/users/me/trials` 500 비율 |
+| 체험 | Redis 장애 WARN<br>요청 로그의 `/api/v1/users/me/trials` 500 비율<br>게스트 체험 닫힘 거절은 일반 체험 소진과 구분되는 로그와 지표 |
 | 잔액과 내역 | 요청 로그의 `/api/v1/users/me/credits/transactions` 400 비율 |
 
 <br>
