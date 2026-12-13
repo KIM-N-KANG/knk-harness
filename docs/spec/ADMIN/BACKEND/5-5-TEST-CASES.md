@@ -88,6 +88,8 @@
 |---|---|---|
 | 누적 가입자 수 | 활성 2, 정지 1, 탈퇴 1, 팀 계정 제외 목록의 회원 1 | `members.total` 4, `active` 3, `withdrawn` 1<br>`total`이 `active`와 `withdrawn`의 합 |
 | 오늘 경계 | KST 23:59에 가입한 회원과 00:01에 가입한 회원<br>00:30 조회 | `joinedToday` 1 |
+| 재가입 예전 계정 | 10-20 구글로 가입한 회원 A가 탈퇴<br>10-22 같은 구글 계정으로 재가입해 회원 B 생성, A의 연동 행이 B로 옮겨짐<br>10-22에 요약과 `from=2026-10-20&to=2026-10-22` 차트 조회 | `members.total` 2, `withdrawn` 1, `joinedToday` 1<br>`daily`의 10-20 `joined` 0, 10-22 `joined` 1, `totals.joined` 1<br>재가입 전 같은 범위를 조회했을 때 10-20 `joined` 1 |
+| 재가입 직전 기간 경계 | 10-20 구글로 가입한 회원 A가 탈퇴<br>10-22 같은 구글 계정으로 재가입해 회원 B 생성, A의 연동 행이 B로 옮겨짐<br>10-24에 `from=2026-10-22&to=2026-10-24` 차트 조회 | `previous.from` 10-19, `previous.to` 10-21, `previous.totals.joined` 0<br>`totals.joined` 1 |
 | 턴 수 | AI 응답 메시지 3개<br>그중 하나에 판본 2개 | `turnsTotal` 3 |
 | 이프 적립과 소모 | 출석 250, 구매 5000, 관리자 지급 100, 채팅 턴 -20, 만료 -30, 환불 +20 | `grantedTotal` 5350<br>`spentTotal` 20 |
 | 결제 | 완료 1건 4800<br>환불 1건 2000 | `completedTotal` 2, `amountKrwTotal` 6800 |

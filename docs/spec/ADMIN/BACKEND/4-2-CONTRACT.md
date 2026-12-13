@@ -242,10 +242,10 @@ Content-Type: application/json
 | `asOf` | `string` | 집계 기준 시각 |
 | `todayStartsAt` | `string` | 오늘 범위의 시작인 KST 자정 |
 | `members` | `object` | 회원 |
-| `members.total` | `integer` | 누적 가입자 수<br>탈퇴 회원을 포함한 전체 회원 수 |
+| `members.total` | `integer` | 누적 가입자 수<br>탈퇴 회원을 포함한 전체 회원 수<br>재가입으로 연동을 넘긴 예전 계정 행도 셈 |
 | `members.active` | `integer` | 현재 회원 수<br>탈퇴하지 않은 회원 수이며 정지 회원 포함 |
 | `members.withdrawn` | `integer` | 누적 탈퇴 수<br>`status`가 `DELETED`인 회원 수 |
-| `members.joinedToday` | `integer` | 오늘 가입 |
+| `members.joinedToday` | `integer` | 오늘 생성된 회원 수<br>재가입으로 연동을 넘긴 예전 계정 행은 뺌 |
 | `chats` | `object` | 채팅 |
 | `chats.startedTotal` | `integer` | 채팅 시작 누적 |
 | `chats.startedToday` | `integer` | 오늘 채팅 시작 |
@@ -268,7 +268,7 @@ Content-Type: application/json
 <br>
 
 - `members.total`은 `members.active`와 `members.withdrawn`의 합이다. 세 값 모두 팀 계정 제외 목록을 뺀다.
-- 관리자 페이지는 가입자 카드를 탈퇴 회원을 포함한 회원 목록(`excludeDeleted` 없음)에 잇는다. 회원 목록은 팀 계정을 제외하지 않아 건수가 카드와 다를 수 있다.
+- 관리자 페이지는 가입자 카드를 탈퇴 회원을 포함한 회원 목록(`excludeDeleted` 없음)에 잇는다. 회원 목록은 팀 계정과 재가입으로 연동을 넘긴 예전 계정 행을 제외하지 않아 건수가 카드와 다를 수 있다.
 - 관리자 페이지는 이프 적립 카드는 `direction=granted`로, 이프 소모 카드는 `direction=spent`로 이프 내역에 잇는다. ([4-2-14 이프 내역](#4-2-14-이프-내역))
 
 <br>
@@ -337,7 +337,7 @@ Authorization: Bearer {adminToken}
 | `to` | `string` | 범위 마지막 날의 KST 날짜 |
 | `daily` | `object[]` | 날짜 오름차순<br>범위의 모든 날짜가 한 항목씩 있고 없는 날은 0 |
 | `daily[].date` | `string` | KST 날짜 |
-| `daily[].joined` | `integer` | 가입 |
+| `daily[].joined` | `integer` | 그날 생성된 회원 수<br>재가입으로 연동을 넘긴 예전 계정 행은 뺌 |
 | `daily[].chats` | `integer` | 채팅 시작 |
 | `daily[].turns` | `integer` | 턴 |
 | `daily[].stories` | `integer` | 스토리 생성 |
