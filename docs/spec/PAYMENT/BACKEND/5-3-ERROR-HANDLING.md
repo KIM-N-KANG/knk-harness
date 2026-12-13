@@ -31,7 +31,7 @@
 | 상태 | `code` | 의미 |
 |---|---|---|
 | 402 | `INSUFFICIENT_CREDIT` | 회원의 활성 잔액이 소모액 미만 |
-| 402 | `GUEST_TRIAL_LIMIT_EXCEEDED` | 게스트 카운터가 한도에 도달<br>요청자 주소의 새 기기 상한 초과 |
+| 402 | `GUEST_TRIAL_LIMIT_EXCEEDED` | 게스트 카운터가 한도에 도달<br>요청자 주소의 새 기기 상한 초과<br>게스트 체험이 닫힘 |
 
 <br>
 

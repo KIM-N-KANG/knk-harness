@@ -129,6 +129,7 @@ Play Console은 앱마다 토픽 하나만 받으므로 두 환경의 구독이 
 | `MANYAK_GUEST_TRIAL_STORY_CREATION_LIMIT` | `1` | 주입 없음 | |
 | `MANYAK_GUEST_TRIAL_CHAT_TURN_LIMIT` | `5` | 주입 없음 | |
 | `MANYAK_GUEST_TRIAL_CHAT_IMAGE_LIMIT` | `5` | 주입 없음 | |
+| `MANYAK_GUEST_TRIAL_ENABLED` | `true` | 운영 `services/server.env` | `false`면 게스트 체험 예약 4종을 모두 체험 소진으로 거절하고 체험 조회를 소진 상태로 응답<br>운영은 `false` |
 
 <br>
 
@@ -189,6 +190,7 @@ Play Console은 앱마다 토픽 하나만 받으므로 두 환경의 구독이 
 | Google Play 서비스 계정 키 | 새 키를 발급해 호스트 비밀값 파일 변경 후 서비스 재배포<br>확인 뒤 이전 키 삭제 | Google Play 구매 지표의 `error`가 늘지 않음 |
 | 상품 수량과 가격 | 설정 파일 변경 후 재빌드<br>그로블 결제창 금액, Play Console과 App Store Connect의 상품 가격도 함께 변경 | 상품 목록의 값<br>이미 생성된 대기 주문은 생성 시점의 값 유지<br>앱 주문의 가격은 적립 시점의 설정값 |
 | 체험 한도 | 환경 변수 변경 후 서비스 재배포<br>카운터는 리셋하지 않음 | 새 한도 이상 쓴 기기는 즉시 소진 상태 |
+| 게스트 체험 닫기와 다시 열기 | 운영 `services/server.env`의 `MANYAK_GUEST_TRIAL_ENABLED`를 바꾼 뒤 `deploy.sh sync`와 서비스 재배포<br>되돌리기는 `true`로 바꾸고 재배포<br>카운터를 건드리지 않아 기존 게스트 사용량이 그대로 이어짐 | 닫으면 게스트 체험 조회가 4종 모두 소진 상태이고 게스트의 AI 요청은 402<br>닫힘 거절 로그와 지표가 일반 체험 소진과 따로 늘어남<br>회원 체험 사용량은 그대로 |
 | 배치 주기와 활성화 | 환경 변수 변경 후 서비스 재배포 | 대사 로그 |
 | 지표 전송 | `services/<서비스>.env` 변경 후 `deploy.sh sync`와 재배포 | |
 
@@ -265,6 +267,7 @@ Play Console은 앱마다 토픽 하나만 받으므로 두 환경의 구독이 
 | 소모와 환불 | 대사 로그 | 보정이 급증하지 않음 |
 | 출석과 결제 | 출석, 구매, 환불 이벤트 | 배포 전과 같은 수준 |
 | 체험 | 요청 로그의 `/api/v1/users/me/trials` 서버 오류 비율 | 배포 전과 같은 수준 |
+| 게스트 체험 닫힘 | 실행 중인 서버 컨테이너의 `MANYAK_GUEST_TRIAL_ENABLED`, 기기 헤더만 단 체험 조회 | 운영값이 `false`이면 4종 모두 `used`가 `limit`과 같음 |
 
 <br>
 
