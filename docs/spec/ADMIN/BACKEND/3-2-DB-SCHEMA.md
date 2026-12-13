@@ -216,7 +216,7 @@ Amplitude에서 받은 지표 값과 Langfuse에서 받은 AI 비용(`metric` `l
 | 테이블 | 컬럼 | ADMIN이 하는 일 |
 |---|---|---|
 | `users` | `id`, `public_id`, `nickname`, `status`, `created_at`, `deleted_at`, `migrated_at` | 관리자 판정, 회원 목록과 상세, 회원 수 집계, 팀 계정 제외 판정, 소유자 요약 |
-| `social_accounts` | `user_id`, `email`, `provider`, `connected_at`, `deleted_at` | 회원 목록의 이메일 정확 일치 검색<br>신규 가입자의 가입 경로와 연동 행 없는 예전 계정 제외 |
+| `social_accounts` | `user_id`, `email`, `provider`, `connected_at`, `deleted_at` | 회원 목록의 이메일 정확 일치 검색<br>신규 가입자의 가입 경로<br>대시보드 가입 수와 신규 가입자에서 연동 행 없는 예전 계정 제외 |
 | `story_chats` | `id`, `public_id`, `story_id`, `user_id`, `current_turn`, `forked_from_turn`, `persona_name_snapshot`, `model_code`, `created_at`, `updated_at`, `deleted_at` | 채팅 시작 수, 채팅 목록과 상세, 턴 분포, 기준 턴 도달률, 턴 도달률과 게스트 이관 비율, 페르소나와 모델 비중, 회원의 채팅 수와 최근 활동, 회원 목록과 상세의 누적 턴 수<br>관리자 조회용 인덱스 `(user_id, created_at)`은 삭제된 채팅도 포함 |
 | `story_chat_summaries` | `through_turn`, `invalidated_at` | 채팅 목록과 상세의 요약 끝 턴은 유효한 행의 최대 `through_turn`<br>`summary`는 읽지 않음 |
 | `story_message_versions` | `message_id`, `created_at` | 날짜별 성공 재생성 수<br>`content`와 `choices`는 읽지 않음 |
