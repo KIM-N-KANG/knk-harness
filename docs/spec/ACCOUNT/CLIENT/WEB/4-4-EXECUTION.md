@@ -6,7 +6,7 @@
 
 | 단계 또는 결과 | 실행 |
 |---|---|
-| 기본 로그인 | 공급자 인증 → Auth.js `signIn`의 서버 소셜 인증 → 회원 조회 검증 → 토큰 쿠키 확정 |
+| 기본 로그인 | 공급자 인증 → Auth.js `signIn`의 서버 소셜 인증 → 회원 조회 검증 → 토큰 쿠키 확정. 서버 소셜 인증과 가입 완료는 쿠키의 `device_id`와 요청 국가, 언어를 헤더로 직접 실음([4-1-1 인증과 게스트 API](4-1-CONTRACT.md#4-1-1-인증과-게스트-api)) |
 | `COMPLETED` | 토큰 기록, 같은 `account` 객체를 키로 `WeakMap`에 프로필 전달, `jwt` 콜백에서 사용 |
 | `CONSENT_REQUIRED` | 세션 생성 없이 대기 쿠키 저장. 이전 BFF와 Auth.js 쿠키 정리 후 Auth.js `callbackUrl`로 복귀 |
 | 가입 완료 | `signup-consent` Credentials에서 대기 코드를 `X-Manyak-Consent-Token`으로 전달 → 회원 검증 → 토큰 기록 → 대기 삭제 → 세션 생성 |
