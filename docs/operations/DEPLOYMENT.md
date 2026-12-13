@@ -88,7 +88,7 @@ flowchart TD
 
 호스트는 OCI VCN의 퍼블릭 서브넷에 있고 예약 공인 IP로 외부와 통신하며 NAT는 두지 않는다. 보안 목록은 80, 443과 ICMP만 연다. 호스트가 한 대이고 DB도 같은 호스트에 있으므로 호스트가 멈추면 서비스가 멈춘다.
 
-`api.manyak.app`은 호스트 레코드(Cloudflare DNS only, 프록시 없음)를 가리키고, 그 레코드가 예약 공인 IP를 가리킨다. OCI 호스트 k3s의 traefik이 공개 입구로 80, 443을 받고 Let's Encrypt 인증서로 TLS를 종료한다. traefik은 `api.manyak.app`의 요청을 server Service로 보낸다. 서버 상태 검사 경로는 `/actuator/health`다. 공개 호스트의 `/internal` 경로는 traefik 경로 규칙에서 빠져 있어 server에 닿지 않고 404가 된다. 관리 접속은 마냑 tailnet으로만 하며 22번 포트는 열지 않는다.
+`api.manyak.app`은 호스트 레코드(Cloudflare DNS only, 프록시 없음)를 가리키고, 그 레코드가 예약 공인 IP를 가리킨다. OCI 호스트 k3s의 traefik이 공개 입구로 80, 443을 받고 Let's Encrypt 인증서로 TLS를 종료한다. traefik은 `api.manyak.app`의 요청을 server Service로 보낸다. 서버 상태 검사 경로는 `/actuator/health`다. 공개 호스트의 `/internal` 경로는 traefik 경로 규칙에서 빠져 있어 server에 닿지 않고 404가 된다. 게스트 AI 경로의 입구 요청 제한(E1)은 이 라우트에 붙는 미들웨어로 두며 상한과 롤백은 [백엔드 요청 제한](../platform/BACKEND/1-ARCHITECTURE.md#1-8-요청-제한)에 있다. 관리 접속은 마냑 tailnet으로만 하며 22번 포트는 열지 않는다.
 
 알림은 들어오는 요청이 없어 공개 입구를 거치지 않는다. 분리 배포의 결정 근거는 BE-051에 있다. ([BE-051](../reference/decisions/BACKEND.md#be-051))
 
