@@ -129,7 +129,7 @@
 
 | 공식 용어 | 영문 식별자 | 정의 | 지양 표기 |
 | --- | --- | --- | --- |
-| 게스트 | guest | 로그인 없이 서비스를 쓰는 사용자. 웹은 공개 콘텐츠 열람과 이용 동의 후 체험을 제공한다. Android와 iOS는 로그인 후 사용한다. ([웹 게스트 요구사항](../spec/ACCOUNT/CLIENT/WEB/2-2-REQUIREMENTS.md#2-2-1-게스트와-회원)) | "비로그인 사용자"는 설명문에서 허용 |
+| 게스트 | guest | 로그인 없이 서비스를 쓰는 사용자. 웹은 공개 콘텐츠 열람을 제공하고 게스트 체험은 서버 설정으로 열어 두었을 때만 이용 동의 후 제공한다. 운영은 게스트 체험을 닫아 둔다. Android와 iOS는 로그인 후 사용한다. ([BE-063](decisions/BACKEND.md#be-063), [웹 게스트 요구사항](../spec/ACCOUNT/CLIENT/WEB/2-2-REQUIREMENTS.md#2-2-1-게스트와-회원)) | "비로그인 사용자"는 설명문에서 허용 |
 | 익명 사용자 | anonymous user | 분석에서 로그인 계정과 연결되지 않은 사용자 단위. `device_id`로 식별하며 제품의 이용 권한은 플랫폼별 게스트 계약을 따른다 | 없음 |
 | 디바이스 ID | `device_id` / `device_id_hash` | 기기 또는 브라우저 단위 식별자. 웹은 Amplitude Browser SDK 값, Android와 iOS는 앱이 생성하고 영속화한 UUID를 SDK에 주입하며 로그아웃 때 새 값으로 바꾼다. API 헤더와 SDK가 같은 값을 사용하고 서버 저장에는 해시를 사용한다. ([식별자 정책](ANALYTICS.md#2-식별자-정책)) | `anonymous_id`(레거시, V17에서 정리 완료) |
 | 세션 | `session_id` | **분석 세션 전용 예약어**(Amplitude). 한 번의 방문 단위 | 채팅, 간편 제작 진행 단위를 "세션"으로 부르는 것(§5) |
@@ -146,7 +146,7 @@
 
 ### 3-5 이프
 
-이프는 회원 전용 재화다. 웹 게스트 체험은 이프 잔액과 별도로 판정한다. 계약과 수치는 PAYMENT에서 관리한다. ([PAYMENT 계약](../spec/PAYMENT/BACKEND/4-2-CONTRACT.md))
+이프는 회원 전용 재화다. 웹 게스트 체험은 열려 있을 때 이프 잔액과 별도로 판정한다. 계약과 수치는 PAYMENT에서 관리한다. ([PAYMENT 계약](../spec/PAYMENT/BACKEND/4-2-CONTRACT.md))
 
 | 공식 용어 | 영문 식별자 | 정의 | 지양 표기 |
 | --- | --- | --- | --- |
@@ -164,7 +164,7 @@
 | 회수 | `PURCHASE_REVERSAL` | 결제 환불에 따라 구매 로트 잔여를 줄이는 음수 원장 사유. AI 실패에 따른 재적립인 `REFUND`와 구분한다. 잔액과 이용내역 분류는 PAYMENT 계약을 따른다. ([그로블 웹훅](../spec/PAYMENT/BACKEND/4-2-CONTRACT.md#4-2-10-그로블-웹훅-수신)) | AI 실패 후 재적립인 `REFUND`와 혼용 금지 |
 | 출석체크 | attendance | KST 자정 기준 하루 1회 접속 보상을 받는 행위 | "데일리 체크인" |
 | 초대 코드 | invite code, `invite_code` | 다른 회원의 초대 관계와 보상을 등록하는 코드. 등록 자격은 ACCOUNT, 보상액과 초대자 월 상한은 PAYMENT에서 정의한다. ([계정 요구사항](../spec/ACCOUNT/CLIENT/2-2-REQUIREMENTS.md#2-2-4-연동과-초대), [보상과 내역](../spec/PAYMENT/CLIENT/2-2-REQUIREMENTS.md#2-2-4-보상과-내역)) | "초대 링크"(링크 어트리뷰션 방식은 KNK-567로 폐기), "추천인 코드" |
-| 체험 한도 | trial limit | 이프 없이 사용할 수 있는 기능별 사용량 상한. 웹 게스트 체험과 회원의 적용 비용 표시를 구분하며 실제 한도와 사용량은 서버 응답을 따른다. Android와 iOS에는 게스트 체험이 없다. ([체험 사용량](../spec/PAYMENT/BACKEND/4-2-CONTRACT.md#4-2-4-체험-사용량-조회), [플랫폼 범위](../spec/PAYMENT/CLIENT/2-2-REQUIREMENTS.md#2-2-1-적용-범위)) | "무료 이프"(게스트는 이프가 없음) |
+| 체험 한도 | trial limit | 이프 없이 사용할 수 있는 기능별 사용량 상한. 웹 게스트 체험과 회원의 적용 비용 표시를 구분하며 실제 한도와 사용량은 서버 응답을 따른다. 웹 게스트 체험은 서버 설정으로 닫을 수 있고 닫히면 서버가 게스트 사용량을 한도와 같게 응답한다. 회원 체험은 닫힘과 무관하다. Android와 iOS에는 게스트 체험이 없다. ([체험 사용량](../spec/PAYMENT/BACKEND/4-2-CONTRACT.md#4-2-4-체험-사용량-조회), [플랫폼 범위](../spec/PAYMENT/CLIENT/2-2-REQUIREMENTS.md#2-2-1-적용-범위)) | "무료 이프"(게스트는 이프가 없음) |
 
 <br>
 

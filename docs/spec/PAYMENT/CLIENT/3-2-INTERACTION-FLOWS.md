@@ -19,12 +19,13 @@
 
 ```mermaid
 flowchart TD
-    Action["유료 동작"] --> Check{"잔액 부족 선검사"}
-    Check -->|부족| Sheet["부족 시트"]
+    Action["유료 동작"] --> Check{"선검사"}
+    Check -->|회원 잔액 부족| Sheet["부족 시트"]
+    Check -->|웹 게스트 체험 잔여 0| Login["입력 유지와 로그인 안내"]
     Check -->|요청 진행| Server{"서버 응답"}
     Server -->|현재 화면의 회원 잔액 부족| Restore["입력 복구"]
     Restore --> Sheet
-    Server -->|웹 게스트 체험 소진| Login["입력 유지와 로그인 안내"]
+    Server -->|웹 게스트 체험 소진| Login
     Server -->|제작 탭 이동 후 완성 실패| Error["플랫폼별 실패 안내"]
     Sheet -->|닫기| Keep["입력 유지"]
     Sheet -->|출석| Attendance{"출석 결과"}
