@@ -108,6 +108,21 @@
 | `MANYAK_ADMIN_INFRA_PROMETHEUS_URL`, `..._USERNAME`, `..._PASSWORD`, `..._ACCESS_CLIENT_ID`, `..._ACCESS_CLIENT_SECRET` | 없음 | 운영 인프라 지표의 관측 서버 Prometheus 조회 주소, 읽기 계정, Cloudflare Access 서비스 토큰. 운영 주소는 `http://obs-home`(tailnet 출구)이고 Access 토큰은 쓰지 않는다. 주소가 비면 Prometheus 묶음을 응답하지 않는다 |
 | `MANYAK_PLAY_STATS_BUCKET`, `MANYAK_PLAY_STATS_PACKAGE_NAME`, `MANYAK_PLAY_STATS_SA_KEY_BASE64` | yml 버킷, `app.manyak`, 없음 | Google Play 설치 보고서(GCS) 조회. 키가 없으면 앱 설치 지표가 비어 있다 |
 
+
+<br>
+
+### 3-7 요청 제한
+
+설정 이름은 서버 구현이 정한다. 상한의 의미와 후보값은 [1-8 요청 제한](1-ARCHITECTURE.md#1-8-요청-제한)에 있다.
+
+| 설정값 | 기본값 | 용도 |
+| --- | --- | --- |
+| 상한별 단계 | 끔 | A1~A4 각각 끔, 관측, 막기 |
+| 상한별 횟수와 창 길이 | 1-8의 후보값 | A1, A2, A3의 횟수와 창 길이, A4의 본문 크기 |
+| 주소 불명 BFF 묶음의 횟수 | 주소별 상한과 같음 | 주소 헤더가 빠진 BFF 요청 묶음에 쓰는 A1, A2, A3의 횟수 |
+| 무효 토큰 거절 | 켬 | 게스트 허용 경로에서 유효하지 않은 토큰을 거절. 끄면 익명으로 처리 |
+| BFF 공유 비밀 | 없음 | 웹 BFF와 같은 값. 비어 있으면 모든 요청을 연결 주소로 판정. 비밀값이라 배포 파이프라인이 주입 |
+
 <br>
 
 환경별 비밀값 위치와 재배포는 [배포 설계](../../operations/DEPLOYMENT.md#6-런타임-설정과-시크릿)를 따른다.
