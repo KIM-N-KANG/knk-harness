@@ -43,7 +43,7 @@ MVP 분석은 스토리 제작과 채팅 활성화에 필요한 최소 신호를
 
 ### 2 식별자 정책
 
-웹은 동의한 게스트의 체험과 회원 이용을 지원하고 Android와 iOS는 로그인 후 이용한다. 익명 기기 단위는 `device_id`, 로그인한 회원은 `user_id`로 구분한다. 로그인과 로그아웃 때의 식별자 연결은 아래 플랫폼별 규칙을 따른다.
+웹은 게스트의 공개 열람과 채팅방 생성, 회원 이용을 지원하고 Android와 iOS는 로그인 후 이용한다. 익명 기기 단위는 `device_id`, 로그인한 회원은 `user_id`로 구분한다. 로그인과 로그아웃 때의 식별자 연결은 아래 플랫폼별 규칙을 따른다.
 
 **식별자의 논리적 의미, 타입, 금지 데이터, 서버 상관관계는 플랫폼 공통 계약**이고, 그 값을 어떤 SDK로 생성, 보관, 복원하는지는 플랫폼 매핑이다. 웹은 Amplitude Browser SDK가 채우는 값에 매핑하고, **Android는 앱이 첫 실행 시 생성한 UUID를 `device_id`로 쓰며 API 헤더와 분석 SDK가 같은 값을 공유한다**(로그아웃 시 재발급, [4-1-2 식별 정보](../spec/ACCOUNT/CLIENT/ANDROID/4-1-CONTRACT.md#4-1-2-식별-정보)). Android도 **동일한 논리적 `device_id`(익명 사용자 단위, string), `session_id`(방문 흐름, number), `user_id`(로그인 사용자, string) 의미와 API 헤더 계약(§6-2)을 충족해야 한다.** 게스트 체험 한도, 자동 이관은 앱에 게스트가 없어 비적용이다([2-2-1 진입과 동의](../spec/ACCOUNT/CLIENT/ANDROID/2-2-REQUIREMENTS.md#2-2-1-진입과-동의)). **iOS도 앱이 생성하고 영속화한 UUID를 `device_id`로 쓰며 API 헤더와 분석 SDK가 같은 값을 공유하고 로그아웃 때 교체한다.** 같은 논리적 식별자 의미와 API 헤더 계약을 충족하며 게스트 체험 한도와 자동 이관은 비적용이다([3-5 관측](../platform/CLIENT/IOS/3-EXECUTION.md#3-5-관측)).
 
@@ -589,7 +589,7 @@ server 이벤트의 `error_type`은 `network`, `validation`, `server` 중 하나
 - `creditShortageDialog` 노출은 회원 잔액 부족으로 유료 동작이 중단된 시점을 기록한다. 이프 충전과 재시도 전환을 분석할 때 사용한다.
 - `trigger=story_create`는 웹만 제작 탭으로 떠난 뒤 확정된 완성 402의 토스트에서도 보낸다. Android와 iOS는 추가 정보 단계의 선검사가 시트를 열 때만 보낸다. iOS는 제출 뒤 확정된 완성 402를 "스토리를 완성하지 못했어요" 일반 실패로 보이고 이 이벤트를 보내지 않는다(2026-12-05 각 저장소 `origin/dev` 확인, [PAYMENT iOS 2-2-2](../spec/PAYMENT/CLIENT/IOS/2-2-REQUIREMENTS.md#2-2-2-부족-안내와-수명)). 앱의 제작 이프 부족 수는 선검사를 통과한 뒤 서버가 거절한 경우를 세지 않는다.
 - **폐기(2026-09-19).** `client_guestLimitDialog_shown`, `client_guestLimitDialog_loginButton_clicked`, `client_guestLimitDialog_dismissed`는 웹 게스트 제작, 채팅 체험이 신규 경로에서 사라지면서 더 이상 발화하지 않는다(코드 정의도 제거). 이전 시계열은 대시보드에 남지만 새 값은 들어오지 않는다. 게스트가 보호 기능(제작, 채팅)에서 보는 로그인 필요 바텀 시트와 로그인 직후 필수 동의 시트는 별도 이벤트를 두지 않는다, 가입 전환은 `client_login_*`, `client_loginContinue_*`와 서버 로그인 이벤트로, 동의 완료는 서버 기록으로 본다. 로그인 필요 시트 노출 이벤트 추가 여부는 후속 결정 사항이다.
-- 게스트 동의 후 체험을 복원한 현재 경로에서도 위 한도 이벤트 3개는 재도입하지 않는다. 체험 소진 시 로그인 필요 시트를 표시하며 게스트 동의 완료는 서버 기록으로 확인한다.
+- 웹 게스트가 생성 요청과 제작 진입 전에 로그인 필요 시트를 받는 현재 경로([W-053](../spec/ACCOUNT/CLIENT/WEB/DECISIONS.md#w-053))에서도 위 한도 이벤트 3개는 재도입하지 않는다. 게스트 이용 동의는 2026-12-14(KNK-2473)에 웹에서 없앴다.
 - 회원 이프 부족은 KNK-1045부터 토스트만 표시하다가 KNK-1844부터 화면에 머문 경우 바텀 시트로 안내한다. `client_creditShortageDialog_*` 이름은 시계열을 끊지 않기 위해 유지하고 `trigger`는 실제 유료 동작인 `story_create`, `chat_turn`만 허용한다. KNK-1045 전 다이얼로그의 출석 버튼 이벤트 이름(`attendanceButton_clicked`)은 다시 쓰고, 친구 초대 버튼(`earnButton_clicked`)과 닫기(`dismissed`)는 재도입하지 않는다.
 - 초대 이벤트는 원래 마이 페이지 복사 버튼 기준으로 `client_account_inviteLinkButton_clicked` 하나였으나, 친구 초대가 전용 페이지(`/my/invite`)로 분리되며 화면 관례에 맞춰 `client_invite_*` 3개로 대체했다. 초대 방식 개편(KNK-567, 링크 어트리뷰션 → 코드 입력, [이프 처리 흐름](../spec/PAYMENT/BACKEND/4-1-PIPELINES.md) 결정 기록)으로 코드 입력 3종(`codeInput_*`)과 온보딩 2종(`inviteOnboarding_*`)을 추가하고, 복사 버튼의 복사 대상을 링크에서 코드로 재정의했다.
 - `client_invite_codeInput_failed`의 `error_type`은 redeem 오류 계약의 사유(404 `not_found`, 409 `INVITE_SELF_CODE` → `self_code`, 409 `INVITE_ALREADY_REDEEMED` → `already_redeemed`)와 네트워크 실패를 구분하고, 앱은 그 밖의 서버 실패를 `server`로 보낸다, 링크 방식과 달리 코드 입력은 타이핑 실패가 전환 손실의 주 요인이라 실패 사유 분포가 개편 효과 판정의 핵심 지표이다.

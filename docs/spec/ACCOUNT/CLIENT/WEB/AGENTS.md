@@ -37,7 +37,7 @@
 |---|---|
 | 인증, 가입과 프로필 세션 갱신 | [backend-session](../../../../../../manyak-web/src/lib/auth/backend-session.ts), [가입 쿠키](../../../../../../manyak-web/src/lib/auth/signup-consent-cookie.ts) |
 | 회원 동의 | [consent-gate](../../../../../../manyak-web/src/features/auth/_shared/components/consent-gate.tsx), [consent-sheet](../../../../../../manyak-web/src/features/auth/_shared/components/consent-sheet.tsx) |
-| 게스트 동의 | [provider](../../../../../../manyak-web/src/features/auth/_shared/components/guest-consent-provider.tsx), [응답 검증](../../../../../../manyak-web/src/features/auth/_shared/utils/guest-consent-status.ts) |
+| 게스트 로그인 요구 | [회원 판정](../../../../../../manyak-web/src/features/auth/_shared/hooks/use-member-access.ts), [로그인 필요 시트](../../../../../../manyak-web/src/features/auth/_shared/components/login-required-sheet.tsx), [간편 제작 게이트](../../../../../../manyak-web/src/features/stories/new/components/story-create-gate.tsx) |
 | 인증 팝업 | [start-popup-login](../../../../../../manyak-web/src/features/auth/_shared/utils/start-popup-login.ts), [start-social-login](../../../../../../manyak-web/src/features/auth/_shared/utils/start-social-login.ts) |
 | 재발급 | [session-refresh-gate](../../../../../../manyak-web/src/lib/auth/session-refresh-gate.ts), [refresh-dedup](../../../../../../manyak-web/src/lib/auth/refresh-dedup.ts) |
 | 이관과 정리 | [use-auto-migration](../../../../../../manyak-web/src/features/auth/_shared/hooks/use-auto-migration.ts), [clear-local-member-state](../../../../../../manyak-web/src/features/auth/_shared/utils/clear-local-member-state.ts) |

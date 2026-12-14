@@ -16,7 +16,7 @@
 | STORY-LIST-25, STORY-DETAIL-33 | 소유 회원은 수정하기가 맨 위에 추가된다. 기존 신고와 삭제 조건은 유지 |
 | STORY-DETAIL-51 | 공개 초기값 단계의 좋아요는 [공통 상세 요구](../2-2-REQUIREMENTS.md#2-2-3-상세와-플레이-시작)에 따라 비활성 자리 유지 |
 | STORY-RECOVER-08 | 완성 표지는 [마스코트 표현](3-3-LAYOUT.md#3-3-4-제작-안내와-대기) 적용 |
-| STORY-FINAL-05, STORY-RECOVER-06 | 간편 제작은 게스트도 가능하며 자동 채팅을 만들지 않는다. 원 요청의 종류에 필요한 부수효과만 적용 |
+| STORY-FINAL-05, STORY-RECOVER-06 | 웹 간편 제작은 회원만 연다([W-053](../../../ACCOUNT/CLIENT/WEB/DECISIONS.md#w-053)). 게스트 복구는 예전에 시작한 완성 요청에만 남으며 자동 채팅을 만들지 않는다. 원 요청의 종류에 필요한 부수효과만 적용 |
 | STORY-RECOVER-01, STORY-RECOVER-03, STORY-DRAFT-02 | 복원은 제작 카드의 이어서 만들기로 진입한다. 직접 URL과 새로고침은 새 세션 |
 | STORY-TUTORIAL-08 | 초대 시트는 홈에서 열리므로 제작 안내와 보통 겹치지 않는다. 실제 열린 모달이 있으면 안내를 미룬다 |
 
@@ -212,7 +212,7 @@
 | STORY-INFO-12 | P0 | 추가 정보 단계에서 `NONE`이 아닌 화풍 선택 | "스토리 완성하기" 탭 후 요청 페이로드 확인 | 완성 요청 `artStyle`에 고른 화풍 코드가 실림 | ✅ e2e `stories/story-create` | [2-2 요구사항](../2-2-REQUIREMENTS.md) 추가 정보, KNK-1468 |
 | STORY-INFO-13 | P0 | 추가 정보 단계, 이미지 스타일 미선택 | "스토리 완성하기" 탭 → 화풍 칸 탭 | 버튼은 선택 전에도 활성. 누르면 완성 요청 없이 머물고 푸터에 "이미지 스타일을 선택해주세요" 표시. 화풍을 고르면 안내가 사라짐 | ✅ e2e `stories/story-create` | [2-2 요구사항](../2-2-REQUIREMENTS.md) 추가 정보 진입, KNK-1468 |
 | STORY-INFO-14 | P1 | 제공 화풍 목록 조회 실패(5xx), 추가 정보 단계 진입 | "이미지 스타일" 아래 확인 → "다시 불러오기" 탭 | 그리드 대신 "이미지 스타일 목록을 불러오지 못했어요" 안내가 가운데 정렬로 보이고, 그 아래 가운데에 높이 48px 테두리 버튼 "다시 불러오기"가 보임(앱과 같은 배치). 누르면 목록을 다시 요청하고, 성공하면 안내가 사라지고 화풍 그리드가 보임 | ✅ e2e `stories/story-create` | [2-2 요구사항](../2-2-REQUIREMENTS.md) 추가 정보 진입, KNK-1640 |
-| STORY-INFO-15 | P0 | 회원 또는 게스트, 추가 정보 단계 | 이미지 스타일 아래 확인 → 화풍 고르고 "스토리 완성하기" 탭. 다른 제작에서는 스위치를 끄고 같은 순서로 완성 | 이미지 스타일 아래에 "공개" 스위치와 설명 "누구나 스토리를 찾아보고 플레이할 수 있어요"가 켜진 채 보임. 완성 요청 `visibility`가 켜면 `PUBLIC`, 끄면 `PRIVATE` | ✅ e2e `stories/story-create` | [2-2 요구사항](../2-2-REQUIREMENTS.md) 추가 정보 진입, [2-2 요구사항](../2-2-REQUIREMENTS.md) 추가 정보, KNK-1900 |
+| STORY-INFO-15 | P0 | 회원, 추가 정보 단계 | 이미지 스타일 아래 확인 → 화풍 고르고 "스토리 완성하기" 탭. 다른 제작에서는 스위치를 끄고 같은 순서로 완성 | 이미지 스타일 아래에 "공개" 스위치와 설명 "누구나 스토리를 찾아보고 플레이할 수 있어요"가 켜진 채 보임. 완성 요청 `visibility`가 켜면 `PUBLIC`, 끄면 `PRIVATE` | ✅ e2e `stories/story-create` | [2-2 요구사항](../2-2-REQUIREMENTS.md) 추가 정보 진입, [2-2 요구사항](../2-2-REQUIREMENTS.md) 추가 정보, KNK-1900 |
 | STORY-INFO-16 | P1 | 회원, 추가 정보 단계에서 스위치를 끈 채 임시 저장 | 다른 기기나 새 탭에서 제작 탭의 초안으로 이어서 만들기 | 스위치가 꺼진 채 열림. 스위치 도입 전에 저장한 초안은 켜진 채 열림 | 수동 (단위 테스트 `simple-draft-payload`) | [2-2 요구사항](../2-2-REQUIREMENTS.md) 임시 저장, KNK-1900 |
 
 <a id="story-final--생성-퍼널-4단계-완성완료"></a>
@@ -312,7 +312,7 @@
 | STORY-DRAFT-07 | P1  | 저장하지 않은 입력 있음                  | 문서 hidden, `pagehide`                        | 알림 없이 저장을 시작하지만 강제 종료 시 완료를 보장하지 않음. 헤더 X로 나가기를 확정하면 저장하지 않음 | ✅ e2e `stories/story-create-draft`(hidden) | [웹 제작 계약](2-2-REQUIREMENTS.md), KNK-994, 1455 |
 | STORY-DRAFT-13 | P0 | 구 localStorage 단일 객체 또는 배열, 최초 시각 및 입력 보유 | 제작 진입 후 저장소 확인, 삭제 후 새로고침 | 검증한 데이터와 순서 보존, 커밋 후 원본 제거, 삭제본 재삽입 없음. 손상 항목 포함 원문 또는 커밋 실패 시 원문 보존 | ✅ e2e `stories/story-creation-storage.spec.ts`, unit `creation-request-storage` | STORY-US-008, [웹 제작](AGENTS.md) |
 | STORY-DRAFT-14 | P0 | IndexedDB 열기 실패 | 퍼널 진입 후 재시도 | 조회 실패와 빈 저장소를 구분. Spec의 오류 및 재시도 표시, 복원 전 편집 차단 | ✅ e2e `stories/story-creation-storage.spec.ts` | STORY-US-008, [웹 제작](AGENTS.md) |
-| STORY-DRAFT-15 | P0 | 게스트(기기 안 세션), 입력 후 IndexedDB 쓰기 용량 초과 | "임시 저장", 헤더 닫기, 생성 제출 | 입력과 화면 유지, 저장 토스트 없이 Spec의 저장 실패 안내, 닫기는 임시 저장하지 않은 입력 경고, 생성 API 전송 없음 | ✅ e2e `stories/story-creation-storage.spec.ts` | STORY-US-008, [웹 제작](AGENTS.md) |
+| STORY-DRAFT-15 | P0 | 회원이 서버 연결 없는 기기 안 초안을 이어서 만듦(기기 안 세션), 입력 후 IndexedDB 쓰기 용량 초과 | "임시 저장", 헤더 닫기, 생성 제출 | 입력과 화면 유지, 저장 토스트 없이 Spec의 저장 실패 안내, 닫기는 임시 저장하지 않은 입력 경고, 생성 API 전송 없음 | ✅ e2e `stories/story-creation-storage.spec.ts` | STORY-US-008, [웹 제작](AGENTS.md) |
 | STORY-DRAFT-16 | P0 | 같은 origin의 두 탭, 초안 보유 | 한 탭에서 초안 삭제 | 다른 탭 목록도 갱신. 삭제 후 늦은 편집 저장이나 중복 성공 응답으로 초안 부활 또는 중복 전환 없음 | ✅ e2e `stories/story-creation-storage.spec.ts`, unit `creation-request-storage` | STORY-US-008, [웹 제작](AGENTS.md) |
 | STORY-DRAFT-17 | P0 | 다른 탭에 제작 편집기 또는 지연 쓰기 보유 | 세션 종료 후 이전 탭 조작 | 이전 저장 세대의 입력 및 결과 반영 차단. DB 정리 실패 시 다음 접근에서 정리 재시도 | ◐ e2e `stories/story-creation-storage.spec.ts`(세대 변경), unit `creation-request-storage`. 실제 로그아웃은 AUTH-LOGOUT-08 | STORY-US-008, [웹 제작](AGENTS.md) |
 | STORY-DRAFT-18 | P0 | 생성 POST 성공 직후 IndexedDB 초안 승격 1회 실패 | 생성 요청 후 결과 대기 | 진행 기록을 유지하고 복구 GET으로 결과를 다시 받아 초안 저장 및 선택 화면 표시. API 성공만으로 복구를 중지하지 않음 | ✅ e2e `stories/story-create-recovery.spec.ts` | STORY-US-008, [웹 제작](AGENTS.md) |
@@ -323,7 +323,7 @@
 | STORY-DRAFT-23 | P0 | 회원, 새 세션 키워드 단계 | 키워드 선택 → "임시 저장" | 서버 초안에 `mode: SIMPLE`, `stage: KEYWORD_DRAFT`, `schemaVersion: 1`로 저장. 기기 안 편집 초안은 남지 않음 | ✅ e2e `stories/story-create-draft-server` | [간편 제작 임시 저장](../4-1-CONTRACT.md#4-1-4-공통-초안-봉투와-버전), KNK-1667 |
 | STORY-DRAFT-24 | P0 | 회원, 키워드 임시 저장 뒤 스토리라인 생성 201 | 다른 스토리라인 탭 → "임시 저장" → "선택하기" → "임시 저장" → 제작 탭에서 다시 열어 "다시 선택하기" → "다시 만들기" | 같은 초안 ID에 `STORY_DRAFT`로 덮어쓰고 `generationRequestId` 연결, 생성 결과 원문 없음, `oneLineIntro`는 고른 스토리라인 본문. 연달아 저장해도 충돌 다이얼로그 없음. 승격본은 기기에서 지워짐. 다시 열어 재생성해도 저장 실패 없이 생성 요청 | ✅ e2e `stories/story-create-draft-server` | [간편 제작 임시 저장](../4-1-CONTRACT.md#4-1-4-공통-초안-봉투와-버전), KNK-1667 |
 | STORY-DRAFT-25 | P0 | 회원, 서버 세션에서 추가 정보까지 입력 | 화풍 선택 → "스토리 완성하기" | 완성 요청 본문의 `draftId`가 세션 초안 ID와 같음. 서버가 초안을 지워 제작 탭에 서버 초안 카드가 남지 않음 | ✅ e2e `stories/story-create-draft-server` | [간편 제작 임시 저장](../4-1-CONTRACT.md#4-1-4-공통-초안-봉투와-버전), KNK-1667 |
-| STORY-DRAFT-26 | P0 | 게스트 새 세션 / 회원이 서버 연결 없는 기존 기기 안 초안을 이어서 만듦 | "임시 저장" | 서버 PUT 없이 IndexedDB에 저장. 기존 기기 안 초안은 서버로 옮겨지지 않고 그 기기 카드로 남음 | ✅ e2e `stories/story-create-draft-server` | [간편 제작 임시 저장](../4-1-CONTRACT.md#4-1-4-공통-초안-봉투와-버전), KNK-1667 |
+| STORY-DRAFT-26 | P0 | 회원이 서버 연결 없는 기존 기기 안 초안을 이어서 만듦 | "임시 저장" | 서버 PUT 없이 IndexedDB에 저장. 기존 기기 안 초안은 서버로 옮겨지지 않고 그 기기 카드로 남음 | ✅ e2e `stories/story-create-draft-server` | [간편 제작 임시 저장](../4-1-CONTRACT.md#4-1-4-공통-초안-봉투와-버전), KNK-1667 |
 | STORY-DRAFT-27 | P1 | 회원, 키워드 임시 저장 뒤 스토리라인 생성 중 | 제작 탭 진입 | 같은 제작의 서버 키워드 초안 카드는 숨기고 "스토리라인을 만들고 있어요" 카드 한 장만 표시 | ✅ e2e `stories/story-create-draft-server` | [간편 제작 임시 저장](../4-1-CONTRACT.md#4-1-4-공통-초안-봉투와-버전), KNK-1667 |
 | STORY-DRAFT-28 | P1 | 회원, 키워드 임시 저장 뒤 생성 결과가 기기 안 카드로 남음 | 더보기 → "삭제하기" → 확인 | 기기 안 기록과 같은 제작의 서버 초안을 함께 지워 카드가 사라짐. 서버 삭제가 실패하면 삭제 실패 토스트 | ✅ e2e `stories/story-create-draft-server` | [간편 제작 임시 저장](../4-1-CONTRACT.md#4-1-4-공통-초안-봉투와-버전), KNK-1667 |
 | STORY-DRAFT-29 | P0 | 회원, 키워드 임시 저장 뒤 스토리라인 생성 201, 다시 만들기가 서버 오류로 실패 | 다른 스토리라인 탭 → "임시 저장" → 제작 탭에서 `이어서 만들기` | 서버 초안의 `generationRequestId`와 `payload.generationRequest`가 보이던 결과를 만든 첫 생성 요청을 가리킴. 이어서 만들면 그 결과로 스토리라인 선택 단계가 열리고 "만들던 스토리를 찾지 못했어요"가 뜨지 않음 | ✅ e2e `stories/story-create-draft-server` | [간편 제작 임시 저장](../4-1-CONTRACT.md#4-1-4-공통-초안-봉투와-버전), KNK-1667 |
@@ -335,34 +335,35 @@
 | STORY-DRAFT-35 | P1 | 회원, 서버 초안 5개 | 간편 제작 주소로 바로 진입 | 같은 토스트 뒤 제작 탭으로 이동. 서버 PUT 없음 | ✅ e2e `stories/story-create-draft-server` | [제작 카드와 다중 완성 진행](../2-2-REQUIREMENTS.md#2-2-2-탐색과-제작-목록), KNK-1667 |
 | STORY-DRAFT-36 | P1 | 회원, 서버 초안 4개 | 간편 제작 주소로 바로 진입 | 키워드 단계가 열리고 상한 토스트 없음 | ✅ e2e `stories/story-create-draft-server` | [제작 카드와 다중 완성 진행](../2-2-REQUIREMENTS.md#2-2-2-탐색과-제작-목록), KNK-1667 |
 | STORY-DRAFT-37 | P1 | 회원, 서버 초안 5개 | 제작 탭 카드 `이어서 만들기` | 막지 않고 키워드 입력을 복원 | ✅ e2e `stories/story-create-draft-server` | [제작 카드와 다중 완성 진행](../2-2-REQUIREMENTS.md#2-2-2-탐색과-제작-목록), KNK-1667 |
-| STORY-DRAFT-38 | P2 | 게스트, 기기 안 초안 5개 | 제작 탭 FAB | 막지 않고 제작 방식 선택으로 이동 | ✅ e2e `stories/story-create-draft-server` | [제작 카드와 다중 완성 진행](../2-2-REQUIREMENTS.md#2-2-2-탐색과-제작-목록), KNK-1667 |
+| STORY-DRAFT-38 | 없음 | (폐기, KNK-2473) 게스트의 제작 FAB는 초안 개수와 상관없이 로그인 필요 시트를 열어(STORY-GATE-01) 초안 한도 검사에 닿지 않음 | 없음 | 없음 | 없음 | [제작 카드와 다중 완성 진행](../2-2-REQUIREMENTS.md#2-2-2-탐색과-제작-목록), KNK-1667 |
 | STORY-DRAFT-39 | P2 | 회원, 기기 안 초안 1개와 서버 초안 1개, 서버 초안 목록 응답이 늦음 | 제작 탭 진입 | 목록이 다 준비될 때까지 스켈레톤만 보이고 기기 안 초안 카드가 먼저 뜨지 않음. 준비되면 카드 두 장이 함께 보임 | ✅ e2e `stories/story-create-draft-server` | [2-2-2 탐색과 제작 목록](../2-2-REQUIREMENTS.md#2-2-2-탐색과-제작-목록), KNK-1667 |
 
 ### 5-1-12 STORY-GATE
 
-기준: [웹 사용자 모델](../../../ACCOUNT/CLIENT/WEB/2-2-REQUIREMENTS.md#2-2-1-게스트와-회원), [동의 모델](../../../ACCOUNT/CLIENT/3-2-INTERACTION-FLOWS.md#3-2-1-로그인과-필수-동의). 게스트는 제작 화면 진입과 입력은 바로 하고 스토리라인 생성 요청 직전에 동의한다. 채팅방 생성도 동의 전 가능하다. 시트의 공통 계약과 검수는 AUTH-GUEST가 소유한다. 로그인 뒤 절차는 [AUTH-LOGIN-07 및 AUTH-CONSENT](../../../ACCOUNT/CLIENT/WEB/5-1-VERIFICATION.md)를 따른다.
+기준: [웹 사용자 모델](../../../ACCOUNT/CLIENT/WEB/2-2-REQUIREMENTS.md#2-2-1-게스트와-회원), [웹 게스트 로그인 요구](../../../ACCOUNT/CLIENT/WEB/3-2-INTERACTION-FLOWS.md#3-2-1-게스트-로그인-요구). 게스트는 스토리 제작 화면에 들어가지 않고 로그인을 먼저 한다. 상세 열람과 채팅방 생성은 게스트도 가능하다. 서버 게스트 체험 설정과 상관없다. 로그인 뒤 절차는 [AUTH-LOGIN-07 및 AUTH-CONSENT](../../../ACCOUNT/CLIENT/WEB/5-1-VERIFICATION.md)를 따른다.
 
 | ID | P | 사전조건 | 절차 | 기대 결과 | 자동화 | 근거 |
 | --- | --- | --- | --- | --- | --- | --- |
-| STORY-GATE-01 | P0 | 미동의 게스트, 제작 목록 있음 | 제작 FAB 탭 → 간편 제작 | 동의 시트 없이 제작 입력 화면 진입 | ✅ e2e `stories/story-login-gate` | ACCOUNT-US-004, 웹 게스트 이용 동의 |
-| STORY-GATE-02 | P0 | 게스트, 제작 목록 비어 있음 | FAB 탭(빈 상태에도 별도 CTA 없음, KNK-1355) → 간편 제작 | 동의 시트 없이 제작 입력 화면 진입 | ✅ e2e `stories/story-login-gate` | ACCOUNT-US-004 |
-| STORY-GATE-03 | P0 | 미동의 게스트 | 제작 URL 직접 진입, 키워드 입력 후 생성 버튼 탭, 취소 후 재시도 및 동의 | 진입 시 태그 조회와 입력 화면 표시. 생성 버튼에서만 동의 시트 표시. 취소 시 입력 및 단계 유지, 동의 후 같은 키워드로 한 번만 생성 요청 | ✅ e2e `stories/story-login-gate`, `auth/guest-consent` | 웹 게스트 이용 동의 |
+| STORY-GATE-01 | P0 | 게스트, 제작 탭 | 제작 FAB 탭 | 제작 방식 선택으로 이동하지 않고 제작 탭에서 로그인 필요 시트. 로그인 뒤 제작 탭으로 복귀 | ✅ e2e `stories/story-login-gate` | ACCOUNT-US-004, [W-053](../../../ACCOUNT/CLIENT/WEB/DECISIONS.md#w-053) |
+| STORY-GATE-02 | P0 | 게스트, 제작 방식 선택(`/studio/story`) | 간편 제작 또는 일반 제작 카드 탭 | 이동하지 않고 선택 화면 위에 로그인 필요 시트. 로그인 뒤 선택 화면으로 복귀 | ✅ e2e `stories/story-login-gate` | W-053 |
+| STORY-GATE-03 | P0 | 게스트 | 간편 제작 URL(`/studio/story/simple`) 직접 진입 | 제작 화면과 태그 조회 없이 `/login?callbackUrl=/studio/story/simple`로 대체 이동. 판정 중에는 스피너 | ✅ e2e `stories/story-login-gate` | W-053 |
 | STORY-GATE-04 | P0 | 게스트, 스토리 상세 | "새 채팅 시작하기" → 시트의 "채팅 시작하기" 탭 | 게스트도 `POST /chats`로 채팅방을 만들어 진입한다. 그 채팅 ID는 localStorage 서재에 기록되어 게스트 채팅 목록에서 다시 볼 수 있다. 전송은 CHAT-GATE-01 | ✅ e2e `stories/story-login-gate` | [웹 사용자 모델](../../../ACCOUNT/CLIENT/WEB/2-2-REQUIREMENTS.md#2-2-1-게스트와-회원), 구현(`use-start-chat`) |
 | STORY-GATE-05 | 없음 | (폐기, KNK-1355) 채팅 빈 상태의 "스토리 만들기" CTA를 없애 진입 경로가 사라짐. 제작 진입은 STORY-GATE-01, 02로 검증 | 없음 | 없음 | 없음 | 없음 |
-| STORY-GATE-06 | P1 | 게스트, 예전 초안 카드 있음 | "이어서 만들기" 탭 | 동의 시트 없이 초안을 복원해 제작 재개 | ✅ e2e `stories/story-login-gate` | ACCOUNT-US-004 |
-| STORY-GATE-07 | P1 | 게스트, 공유 열람 화면 | 하단 제작 CTA 탭 | 동의 시트 없이 제작 입력 화면으로 이동 | ✅ e2e `share/shared-chat` | ACCOUNT-US-004, 웹 문서 열람 |
-| STORY-GATE-08 | P1 | 세션 판정 또는 회원 동의 조회 중 | 제작 URL 진입 | 판정 전 스피너. 미동의 회원은 회원 동의 게이트가 차단하고, 게스트로 확정되면 동의 시트 없이 입력 화면 표시 | 수동 | [동의 게이트](../../../ACCOUNT/CLIENT/WEB/4-3-STATE-MANAGEMENT.md#4-3-3-회원-동의-상태) |
+| STORY-GATE-06 | P1 | 게스트, 예전에 만든 기기 안 초안 카드 있음 | "이어서 만들기" 탭 → 같은 탭에서 로그인 완료. 다른 경우로 로그인 화면에서 나간 뒤 회원으로 제작 FAB 탭 | 로그인 화면으로 이동하고 복귀 경로는 간편 제작. 로그인 뒤 간편 제작에서 그 초안을 이어 엶. 로그인을 그만두고 나중에 제작 FAB로 새로 만들면 그 초안을 열지 않고 새 제작 | ◐ e2e `stories/story-login-gate`(로그인 뒤 재개), FAB의 재개 의도 정리는 수동 | W-053 |
+| STORY-GATE-07 | P1 | 게스트, 공유 열람 화면 | 하단 제작 CTA 탭 | 로그인 화면으로 이동하고 복귀 경로는 간편 제작 | ✅ e2e `share/shared-chat` | W-053, 웹 문서 열람 |
+| STORY-GATE-08 | P1 | 세션 판정 또는 회원 동의 조회 중 | 간편 제작 URL 진입 | 판정 전 스피너. 동의가 남은 회원은 회원 동의 게이트가 막고, 회원이면 입력 화면, 게스트로 확정되면 STORY-GATE-03 | 수동 | [동의 게이트](../../../ACCOUNT/CLIENT/WEB/4-3-STATE-MANAGEMENT.md#4-3-3-회원-동의-상태) |
+| STORY-GATE-09 | P1 | 회원, 간편 제작 입력 중 | 창 복귀 때 세션 재조회가 게스트로 응답 | 제작 화면과 입력을 유지하고 저장 위치는 진입 때 그대로. 생성 버튼은 요청 없이 로그인 필요 시트 | ◐ e2e `stories/story-create-draft-server`(STORY-DRAFT-30, 화면 유지와 저장 위치), 생성 버튼의 시트는 수동 | W-053 |
 
 ### 5-1-13 STORY-LIMIT
 
-기준: [2-2-4 간편 제작 입력](../2-2-REQUIREMENTS.md#2-2-4-간편-제작-입력). 과거 폐기한 번호(STORY-LIMIT-01~05, 07~09)는 재사용하지 않는다. 게스트 체험 복원 검수는 STORY-LIMIT-11에서 다룬다.
+기준: [2-2-4 간편 제작 입력](../2-2-REQUIREMENTS.md#2-2-4-간편-제작-입력). 과거 폐기한 번호(STORY-LIMIT-01~05, 07~09, 11)는 재사용하지 않는다. 게스트의 제작 차단은 STORY-GATE가 검증한다.
 
 | ID             | P   | 사전조건                                      | 절차                                                 | 기대 결과                                                                                                                                                         | 자동화                                                                | 근거                                                |
 | -------------- | --- | --------------------------------------------- | ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | --------------------------------------------------- |
 | STORY-LIMIT-06 | P0  | 회원, 완성 API의 이프 부족 402 응답을 준비                          | "스토리 완성하기" 탭(서버 402 `INSUFFICIENT_CREDIT`) | 제작 탭에 "이프가 부족해요" 오류 토스트만 표시(시트 없음), 완성 중 카드가 초안 카드로 전환. "이어서 만들기" 탭 시 추가 정보 단계 복귀, 입력 유지| ✅ e2e `stories/story-create-limit`                                    | PAYMENT-US-004, [2-2 요구사항](../2-2-REQUIREMENTS.md) 완성 402, KNK-1045                  |
 | STORY-LIMIT-10 | P2  | 회원, 체험이 남은 상태에서 스토리라인 생성, 스토리 완성 | 비용 표시 확인                                       | 스토리라인 201 성공, 스토리 완성 뒤 `GET /users/me/trials`를 다시 조회해 취소선 정가, 적용가를 갱신(실패는 서버가 복원). 브라우저 카운터 없음 | ◐ e2e `stories/story-create`(비용 표시) | [2-2 요구사항: 웹](../../../ACCOUNT/CLIENT/WEB/2-2-REQUIREMENTS.md), 구현(`creation-side-effects`)             |
 
-| STORY-LIMIT-11 | P0 | 게스트 동의 완료, 소모할 항목의 서버 잔여 0 또는 서버 402 | 스토리라인 생성, 재생성, 완성 시도 | 잔여 0이면 요청 없이 로그인 시트. 서버 402도 사유에 맞게 안내하며 초안 보존. 이미 제작 탭으로 나간 완성 실패는 시트 없이 초안 복원 및 토스트 | 수동 | PAYMENT-US-005, 웹 사용자 모델 |
+| STORY-LIMIT-11 | 없음 | (폐기, KNK-2473) 게스트는 제작 화면에 들어가지 않아(STORY-GATE) 체험 소진 안내 경로가 없음. 서버 402 `GUEST_TRIAL_LIMIT_EXCEEDED`의 안내와 초안 보존은 방어로 남음 | 없음 | 없음 | 없음 | [W-053](../../../ACCOUNT/CLIENT/WEB/DECISIONS.md#w-053) |
 | STORY-LIMIT-12 | P1 | 회원, 스토리 제작 체험 소진, `creditBalance`가 `storyCreationCost`보다 작음 | 추가 정보 입력 → "스토리 완성하기" → 시트의 "이프 충전하기" | 완성 요청 없이 퍼널에 이프 부족 시트. 충전은 지금 입력을 초안으로 저장한 뒤 퍼널 칸을 `/my/credits`로 교체(뒤로가기로 퍼널에 돌아오지 않음). 제작 탭 초안 카드로 이어서 만들면 입력 유지. 잔액, 정책, 체험 중 하나라도 모르거나 체험이 남았으면 막지 않음(STORY-LIMIT-06) | ◐ e2e `stories/story-create-limit`(시트, 저장, 이동) | [3-3 화면 배치](../3-3-LAYOUT.md) [이프 부족 시트](../../../PAYMENT/CLIENT/3-3-LAYOUT.md#3-3-3-부족-시트) 이프 부족 처리, [웹 화면 전환](../../../../ui/WEB/3-2-INTERACTION-FLOWS.md#3-2-1-기록과-뒤로가기), KNK-1844 |
 
 ### 5-1-14 STORY-GENERAL
