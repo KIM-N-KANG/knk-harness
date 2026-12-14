@@ -125,6 +125,10 @@ Play Console은 앱마다 토픽 하나만 받으므로 두 환경의 구독이 
 | `MANYAK_CREDIT_RECONCILIATION_INTERVAL_MS` | `900000` | 주입 없음 | |
 | `MANYAK_CREDIT_RECONCILIATION_INITIAL_DELAY_MS` | `60000` | 주입 없음 | |
 | `MANYAK_CREDIT_RECONCILIATION_CHARGE_AGE_THRESHOLD` | `PT15M` | 주입 없음 | 진행 중 요청과의 경쟁을 피하는 기준 |
+| `MANYAK_CREDIT_EXPIRY_CLEANUP_ENABLED` | `true` | 주입 없음 | 기본 활성 |
+| `MANYAK_CREDIT_EXPIRY_CLEANUP_INTERVAL_MS` | `5000` | 주입 없음 | 고정 지연 주기 |
+| `MANYAK_CREDIT_EXPIRY_CLEANUP_INITIAL_DELAY_MS` | `5000` | 주입 없음 | 기동 뒤 첫 실행 지연 |
+| `MANYAK_CREDIT_EXPIRY_CLEANUP_BATCH_SIZE` | `1000` | 주입 없음 | 후보 조회와 회차 전체 처리의 최대 만료 로트 행 수 |
 | `MANYAK_GUEST_TRIAL_STORYLINE_LIMIT` | `5` | 주입 없음 | |
 | `MANYAK_GUEST_TRIAL_STORY_CREATION_LIMIT` | `1` | 주입 없음 | |
 | `MANYAK_GUEST_TRIAL_CHAT_TURN_LIMIT` | `5` | 주입 없음 | |
@@ -164,11 +168,13 @@ Play Console은 앱마다 토픽 하나만 받으므로 두 환경의 구독이 
 | 스토어 상품 | Play Console과 App Store Connect의 상품 ID 6종이 설정의 상품 ID와 같고 소모성이며 가격이 설정의 앱 가격과 같음<br>Play Console은 한 번에 여러 개 구매를 허용하지 않음<br>Play Console의 일회성 제품은 결제 권한이 든 빌드를 테스트 트랙에 올린 뒤 등록 | 수동 검토<br>서버는 스토어의 가격을 확인하지 않음 |
 | Google Play 서비스 계정 | Play Console 개발자 계정의 사용자로 초대돼 있고 Google 문서가 결제 API에 요구하는 두 권한(View financial data, orders, and cancellation survey responses와 Manage orders and subscriptions)이 있음 | 수동 검토<br>배포 뒤 dev에서 라이선스 테스트 구매 1건으로 확인 |
 | App Store 서버 알림 | App Store Connect에 운영과 Sandbox URL을 각각 버전 2로 등록<br>수신 주소는 TLS 1.2 이상<br>Sandbox 결제는 유료 앱 계약과 은행, 세금 정보가 모두 활성인 뒤에 됨(Apple TN3186) | 수동 검토<br>배포 뒤 서버 알림 지표의 `invalid`가 늘지 않는지 확인<br>Sandbox 구매에서 구매 알림 지표의 `completed`나 `duplicate`가 느는지 확인 |
+| 만료 로트 자동 정리 | 기본 활성화, 앱 내 고정 지연 작업과 만료 후보 인덱스 사용<br>기본 주기 5초, 회차 전체 최대 1,000개 로트 행을 회원별 트랜잭션으로 처리 | 배포 뒤 `credit_expiry_cleanup_completed`의 `duration_ms`와 `failed_wallets` 확인<br>배치가 5초 안에 끝나면 분당 6,000행 이상 처리 가능<br>그보다 많은 만료 유입, DB 장애나 반복 실패 때는 60초 SLA를 보장하지 않음 |
 | Google Play 실시간 알림 | Pub/Sub 토픽에 `google-play-developer-notifications@system.gserviceaccount.com`의 게시자 권한<br>환경마다 푸시 구독을 만들고 인증에 전용 서비스 계정과 위 대상 지정<br>Play Console의 수익 창출 설정에서 토픽을 지정하고 정기 결제와 일회성 상품의 모든 알림을 선택한 뒤 시험 알림 전송 | 수동 검토<br>시험 알림의 INFO 로그와 지표 `test` 확인 |
 | App Store 인앱 구매 키 | App Store Connect의 사용자 및 액세스, 통합, 인앱 구매에서 발급<br>키 ID, 발급자 ID, 개인 키를 환경 변수로 주입 | 수동 검토<br>배포 뒤 1시간 안에 알림 이력 대사 완료 로그 확인 |
 | 약관과 처리방침 | 이용약관 제8조의2의 구매 채널과 앱 구매분의 가격, 환불 절차, 처리방침의 결제 플랫폼 항목을 개정<br>개정은 적용일 30일 전에 공지하고 회원에게 서비스 화면으로 알림<br>인앱 결제가 든 앱은 적용일 이후 출시 | 수동 검토 |
 | 채팅 턴 대사의 행 단위 전환 | CHAT의 차감 연결 컬럼 마이그레이션과 행 단위 대사 코드를 같은 릴리스에 포함<br>새 코드의 채팅 턴 차감은 참조 종류 `CHAT_TURN`으로 기록하고 참조 종류 `CHAT`인 차감(배포 전, 혼재 배포 중 구버전, 롤백 이미지)은 그룹 규칙으로 계속 처리하므로 시각 설정이나 전환 장치 없음 | 수동 검토<br>`ref_type`은 제약 없는 문자열 컬럼이라 구버전 이미지가 새 값을 읽어도 오류 없음 |
 | 원장 부분 인덱스 생성 | `credit_transactions`의 행 수를 확인하고 마이그레이션 트랜잭션 안의 일반 `CREATE INDEX`로 적용<br>현재 운영 규모에서는 잠금 시간이 짧음 | 수동 검토<br>행 수가 수백만을 넘으면 `lock_timeout`을 두고 배포 시간대 조정 |
+| 만료 후보 부분 인덱스 | `idx_credit_lots_expiry_due`는 만료시각, 회원 ID 순서로 `remaining > 0` 행을 찾음<br>V135 마이그레이션으로 생성하고 DB 문서 생성 스크립트로 검증 | 수동 검토<br>EXPLAIN 계획과 배치 로그의 실행 시간으로 처리량 확인 |
 | 채팅 턴 가격의 모델 표 이관 | 운영 `credit_policies`에 `chat_turn_cost` 행이 있으면 배포 전 삭제<br>남아 있으면 갱신마다 모르는 키 경고만 남고 가격에는 영향 없음<br>정책값 응답의 `chatTurnCost`는 웹이 모델 목록으로 옮긴 뒤 다음 릴리스에서 제거 | 수동 검토 |
 | 원장 사유 추가 | 저장소 CHECK 제약, 이용내역 분류, 대사 대상 여부를 같은 릴리스에서 반영 | 분류 매핑 누락은 컴파일 시 탐지<br>제약은 수동 검토 |
 | 컬럼 제거 | 그 컬럼을 읽는 구버전 컨테이너가 사라진 다음 릴리스에서 제거 | 수동 검토 |
@@ -192,6 +198,7 @@ Play Console은 앱마다 토픽 하나만 받으므로 두 환경의 구독이 
 | 체험 한도 | 환경 변수 변경 후 서비스 재배포<br>카운터는 리셋하지 않음 | 새 한도 이상 쓴 기기는 즉시 소진 상태 |
 | 게스트 체험 닫기와 다시 열기 | 스위치를 열거나 닫기 전에 웹 공지사항에 제공 여부와 한도를 먼저 게시한다. 이용약관 v1.8 제6조(2027-01-15 시행)는 제공 여부를 공지사항 등 서비스 화면으로 알리도록 정한다.<br>운영 `services/server.env`의 `MANYAK_GUEST_TRIAL_ENABLED`를 바꾼 뒤 `deploy.sh sync`와 서비스 재배포<br>되돌리기는 `true`로 바꾸고 재배포<br>카운터를 건드리지 않아 기존 게스트 사용량이 그대로 이어짐 | 닫으면 게스트 체험 조회가 4종 모두 소진 상태이고 게스트의 AI 요청은 402<br>닫힘 거절 로그와 지표가 일반 체험 소진과 따로 늘어남<br>회원 체험 사용량은 그대로 |
 | 배치 주기와 활성화 | 환경 변수 변경 후 서비스 재배포 | 대사 로그 |
+| 만료 정리 배치 설정 | `MANYAK_CREDIT_EXPIRY_CLEANUP_ENABLED`, 주기, 초기 지연 또는 배치 크기를 변경한 뒤 서비스 재배포 | 설정을 바꾸지 않아도 기본 켬, 5초 고정 지연과 회차 총 1,000행 한도 적용<br>`credit_expiry_cleanup_completed`의 처리량과 `duration_ms`, `failed_wallets` 확인<br>값을 조정할 때 60초 안에 도착하는 만료 로트 양을 처리할 여유를 유지 |
 | 지표 전송 | `services/<서비스>.env` 변경 후 `deploy.sh sync`와 재배포 | |
 
 <br>

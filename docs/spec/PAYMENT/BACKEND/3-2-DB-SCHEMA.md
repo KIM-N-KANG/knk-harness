@@ -162,6 +162,7 @@ erDiagram
 | 인덱스 | 컬럼 |
 |---|---|
 | `idx_credit_lots_user_active` | `user_id`, `expires_at` WHERE `remaining > 0` |
+| `idx_credit_lots_expiry_due` | `expires_at`, `user_id` WHERE `remaining > 0 AND expires_at IS NOT NULL` |
 | `idx_credit_lots_transaction` | `transaction_id` |
 
 <br>
