@@ -74,7 +74,7 @@ Fluent Bit`"]
 | 정책 오버라이드 제외 | 갱신마다 한 번<br>평문 WARN `credit_policy_override_unknown_key`, `credit_policy_override_rejected` | `key`, `amount`, 유효한 키 목록 또는 `minimum`과 기본값 |
 | 대사 보정 | 환불을 발행한 실행<br>`credit_reconciliation_refunded` | `groups_scanned`, `charges_scanned`, `refunds_emitted`<br>`charges_scanned`는 후보 조회로 읽은 `CHAT_TURN` 참조 차감 수 |
 | 대사 실행 실패 | 실행 전체 예외<br>`credit_reconciliation_failed` | `error` |
-| 만료 정리 완료 | 만료 후보가 있던 실행<br>`credit_expiry_cleanup_completed` | `wallets_scanned`, `lots_expired`, `amount_expired`, `failed_wallets`, `batch_size`, `duration_ms` |
+| 만료 정리 완료 | 만료 후보가 있던 실행<br>`credit_expiry_cleanup_completed` | `wallets_scanned`, `lots_expired`, `amount_expired`, `failed_wallets`, `batch_size`, `duration_ms`<br>6,000행 버스트의 SLA 근거가 유지되려면 `duration_ms ≤ 4900` |
 | 만료 정리 회원 실패 | 지갑 단위 트랜잭션 예외<br>`credit_expiry_cleanup_wallet_failed` | `user_id`, `error`<br>트랜잭션 롤백 뒤 다음 실행에서 재시도 |
 | 만료 정리 조회 실패 | 후보 조회 등 실행 전체 예외<br>`credit_expiry_cleanup_failed` | `error`<br>다음 고정 지연 회차에서 재시도 |
 | 대사 그룹 실패 | 그룹 처리 예외<br>`credit_reconciliation_group_failed` | `user_id`, `ref_type`, `ref_id`, `error` |

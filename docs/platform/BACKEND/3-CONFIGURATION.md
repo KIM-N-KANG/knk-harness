@@ -34,7 +34,7 @@
 | `MANYAK_CREDIT_STORY_CREATION_COST`, `MANYAK_CREDIT_CHAT_IMAGE_COST` | `250`, `0` | 간편 제작과 채팅 이미지 단가. 채팅 턴 단가는 모델별 가격이 정하며 별도 환경 변수가 없다 ([PAYMENT 4-1](../../spec/PAYMENT/BACKEND/4-1-PIPELINES.md)) |
 | `MANYAK_CREDIT_POLICY_REFRESH_ENABLED`, `MANYAK_CREDIT_POLICY_REFRESH_INTERVAL_MS` | `true`, `60000` | 정책 오버라이드 갱신 |
 | `MANYAK_CREDIT_RECONCILIATION_ENABLED`, `..._INTERVAL_MS`, `..._INITIAL_DELAY_MS`, `..._CHARGE_AGE_THRESHOLD` | `true`, `900000`, `60000`, `PT15M` | 선차감 대사 배치 ([PAYMENT 4-1-15](../../spec/PAYMENT/BACKEND/4-1-PIPELINES.md#4-1-15-선차감-대사)) |
-| `MANYAK_CREDIT_EXPIRY_CLEANUP_ENABLED`, `..._INTERVAL_MS`, `..._INITIAL_DELAY_MS`, `..._BATCH_SIZE` | `true`, `5000`, `5000`, `1000` | 만료 로트 자동 정리의 활성화, 고정 지연 주기, 첫 실행 지연과 회차 최대 처리 행 수 ([PAYMENT 4-1-24](../../spec/PAYMENT/BACKEND/4-1-PIPELINES.md#4-1-24-만료-로트-대사)) |
+| `MANYAK_CREDIT_EXPIRY_CLEANUP_ENABLED`, `..._INTERVAL_MS`, `..._INITIAL_DELAY_MS`, `..._BATCH_SIZE` | `true`, `1000`, `1000`, `1000` | 만료 로트 자동 정리의 활성화, 고정 지연 주기, 첫 실행 지연과 회차 최대 처리 행 수. 6,000행 SLA 지원 기준은 PAYMENT 4-1-24 참고 |
 | `MANYAK_GUEST_TRIAL_STORYLINE_LIMIT`, `..._STORY_CREATION_LIMIT`, `..._CHAT_TURN_LIMIT`, `..._CHAT_IMAGE_LIMIT` | `5`, `1`, `5`, `5` | 게스트 체험 한도 |
 | `MANYAK_GUEST_TRIAL_ENABLED` | `true` | 게스트 체험을 여는지 여부. `false`면 게스트 체험 예약 4종을 모두 체험 소진으로 거절하고 체험 조회를 소진 상태로 응답한다. 운영은 `false` ([PAYMENT 4-1-4](../../spec/PAYMENT/BACKEND/4-1-PIPELINES.md#4-1-4-체험-예약-복원-스냅샷)) |
 | `MANYAK_GROBLE_WEBHOOK_SECRET` | 없음 | 그로블 웹훅 HMAC 검증. 비어 있으면 주문 생성과 웹훅이 503 |
