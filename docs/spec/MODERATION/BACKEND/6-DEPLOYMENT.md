@@ -219,7 +219,7 @@ AI 클라이언트의 스텁 여부는 환경 변수 없이 설정 파일이 정
 
 <br>
 
-운영 쓰기이므로 대표님 승인 뒤 SRE가 실행한다. 일괄 검수와 공개 검수를 먼저 끄고 재배포해 새 행이 생기지 않게 한다. 운영 DB는 `manyak-postgres` 컨테이너 안에서만 접속한다. 1)과 2)는 읽기 전용 역할로 실행하고, 3)과 4)의 삭제와 정리는 읽기 전용 역할로 할 수 없으므로 쓰기 역할(앱 계정)로 실행한다.
+운영 쓰기이므로 대표님 승인 뒤 SRE가 실행한다. 일괄 검수와 공개 검수를 먼저 끄고 재배포해 새 행이 생기지 않게 한다. 운영 DB는 `manyak-postgres` 컨테이너 안에서만 접속한다. 1)과 2)는 읽기 전용 역할로 실행하고, 3)과 4)의 삭제와 정리는 읽기 전용 역할로 할 수 없으므로 쓰기 역할(앱 계정)로 실행한다. 기대 건수를 넣는 삭제는 `DO` 블록 하나로 실행한다. 블록은 한 트랜잭션이라 `RAISE EXCEPTION`이 나면 그 안의 변경이 모두 롤백되고, 기대 건수 자리를 채우지 않으면 구문 오류로 아무것도 바뀌지 않는다.
 
 ```sql
 -- 1) 삭제 전 건수
@@ -238,12 +238,26 @@ sudo docker exec -i manyak-postgres psql -X -U manyak_readonly -d manyak \
 ```
 
 ```sql
--- 3) 한 트랜잭션에서 삭제와 표시 정리, 1)의 건수와 영향 행 수가 같을 때만 COMMIT
-BEGIN;
-DELETE FROM story_submissions WHERE kind = 'PUBLISH';
-UPDATE stories SET publish_review_status = NULL
-WHERE publish_review_status IN ('REQUIRED', 'REJECTED');
-COMMIT;
+-- 3) 삭제와 표시 정리. 기대 건수 두 개를 1)의 결과로 채운다.
+--    영향 행 수가 하나라도 다르면 예외로 블록 전체가 롤백된다.
+DO $$
+DECLARE
+  expected_rows  bigint := <1)의 PUBLISH 행 합계>;
+  expected_flags bigint := <1)의 REQUIRED와 REJECTED 건수 합>;
+  affected       bigint;
+BEGIN
+  DELETE FROM story_submissions WHERE kind = 'PUBLISH';
+  GET DIAGNOSTICS affected = ROW_COUNT;
+  IF affected <> expected_rows THEN
+    RAISE EXCEPTION 'PUBLISH 행 삭제 % 건, 기대 % 건', affected, expected_rows;
+  END IF;
+  UPDATE stories SET publish_review_status = NULL
+  WHERE publish_review_status IN ('REQUIRED', 'REJECTED');
+  GET DIAGNOSTICS affected = ROW_COUNT;
+  IF affected <> expected_flags THEN
+    RAISE EXCEPTION '표시 정리 % 건, 기대 % 건', affected, expected_flags;
+  END IF;
+END $$;
 ```
 
 이전 이미지는 `PENDING` 표시를 읽지 않으므로 남겨 둔다. 다시 새 이미지로 올릴 때는 행이 없는 `PENDING` 표시를 지워 일괄 검수 대상으로 돌린다. `REQUIRED`는 마이그레이션 4의 조건으로 다시 채운다.
@@ -271,7 +285,7 @@ COMMIT;
 
 <br>
 
-운영 쓰기이므로 대표님 승인 뒤 SRE가 실행한다. 이전 이미지 컨테이너가 모두 없어진 뒤 한 번 실행하고, 다시 이전 이미지로 되돌렸다면 새 이미지로 올린 뒤 다시 실행한다. 탈퇴 판정은 manyak-server 코드와 같이 `users.status = 'DELETED'`로 한다(`auth/service/UserWithdrawalService.kt`가 탈퇴 때 `status`를 `DELETED`로 바꾸고 `users` 행은 남김). 운영 DB는 `manyak-postgres` 컨테이너 안에서만 접속한다. 1)은 읽기 전용 역할로 실행하고, 2)의 삭제는 읽기 전용 역할로 할 수 없으므로 쓰기 역할(앱 계정)로 실행한다.
+운영 쓰기이므로 대표님 승인 뒤 SRE가 실행한다. 이전 이미지 컨테이너가 모두 없어진 뒤 한 번 실행하고, 다시 이전 이미지로 되돌렸다면 새 이미지로 올린 뒤 다시 실행한다. 탈퇴 판정은 manyak-server 코드와 같이 `users.status = 'DELETED'`로 한다(`auth/service/UserWithdrawalService.kt`가 탈퇴 때 `status`를 `DELETED`로 바꾸고 `users` 행은 남김). 운영 DB는 `manyak-postgres` 컨테이너 안에서만 접속한다. 1)은 읽기 전용 역할로 실행하고, 2)의 삭제는 읽기 전용 역할로 할 수 없으므로 쓰기 역할(앱 계정)로 실행한다. 기대 건수를 넣는 삭제는 `DO` 블록 하나로 실행한다. 블록은 한 트랜잭션이라 `RAISE EXCEPTION`이 나면 그 안의 변경이 모두 롤백되고, 기대 건수 자리를 채우지 않으면 구문 오류로 아무것도 바뀌지 않는다.
 
 ```sql
 -- 1) 삭제 전 건수(차단한 쪽이나 차단된 쪽이 탈퇴 회원인 행)
@@ -281,12 +295,20 @@ WHERE EXISTS (SELECT 1 FROM users u
 ```
 
 ```sql
--- 2) 1)의 건수와 영향 행 수가 같을 때만 COMMIT
-BEGIN;
-DELETE FROM user_blocks b
-WHERE EXISTS (SELECT 1 FROM users u
-              WHERE u.id IN (b.blocker_user_id, b.blocked_user_id) AND u.status = 'DELETED');
-COMMIT;
+-- 2) 삭제. 기대 건수를 1)의 결과로 채운다. 영향 행 수가 다르면 예외로 롤백된다.
+DO $$
+DECLARE
+  expected bigint := <1)의 건수>;
+  affected bigint;
+BEGIN
+  DELETE FROM user_blocks b
+  WHERE EXISTS (SELECT 1 FROM users u
+                WHERE u.id IN (b.blocker_user_id, b.blocked_user_id) AND u.status = 'DELETED');
+  GET DIAGNOSTICS affected = ROW_COUNT;
+  IF affected <> expected THEN
+    RAISE EXCEPTION '차단 행 삭제 % 건, 기대 % 건', affected, expected;
+  END IF;
+END $$;
 ```
 
 새 이미지의 탈퇴는 같은 트랜잭션에서 그 회원의 차단 행을 지우고, 탈퇴한 회원은 새로 차단하거나 차단될 수 없으므로 다시 실행해도 지울 행이 없으면 0건이다.
