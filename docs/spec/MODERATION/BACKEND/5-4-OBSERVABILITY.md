@@ -24,7 +24,7 @@ Fluent Bit`"]
     C -->|지표| G["`**Prometheus**`"]
     S -->|5xx| SE["`**Sentry**`"]
     SE -->|일일 요약| SL["`**Slack**`"]
-    S -->|보류 알림| SL
+    S -->|보류 알림, 차단 알림| SL
     S -->|헤더 전달| AI["`**AI 서버**`"]
     AI --> LF["`**Langfuse**`"]
     classDef comp fill:#E8F2E8,stroke:#527A59,color:#182D1D
@@ -72,6 +72,12 @@ Fluent Bit`"]
 | 보류 | 웹훅 미설정으로 전송하지 않을 때<br>평문 WARN `moderation_held` | 제출본 공개 식별자, 종류, 사유 코드, 시도 횟수 |
 | 보류 알림 실패 | Slack 전송 실패<br>평문 WARN `moderation_hold_notification_failed` | 제출본 공개 식별자, 예외 클래스 |
 | 공개 중단 | 공개 중단 커밋 뒤<br>`story_taken_down` | `story_public_id`, `reason_code`<br>`previous_visibility` = 공개 중단 전 공개 범위<br>`failed_submission_public_id` = 실패로 끝낸 대기 중 제출본, 없으면 `null`<br>`notified` = 공개 중단 이벤트를 발행했는지이며 소유 회원이 탈퇴했으면 `false`<br>입력 사유, 메모, 제목은 기록하지 않음 |
+| 공개 검수 접수 | 간편 제작 완성이나 공개 전환이 공개 검수 행을 저장한 커밋 뒤<br>`story_publish_review_requested` | `story_public_id`, `submission_public_id`<br>`trigger` = `COMPLETION`, `VISIBILITY_CHANGE` |
+| 공개 검수 종료 | 공개 검수 결과를 반영한 커밋 뒤<br>`story_publish_review_completed` | `story_public_id`, `submission_public_id`, `status`<br>`backfill` = 반영 전 표시가 없었는지<br>`visibility` = 반영 뒤 공개 범위 |
+| 일괄 검수 채우기 | 행을 넣은 주기마다<br>`story_publish_backfill_enqueued`, 대상이 없으면 `story_publish_backfill_exhausted` | `inserted`, `skipped_conflict`, `pending_before` |
+| 작성자 차단 | 새 차단 행 커밋 뒤<br>`author_blocked` | `block_public_id`, `story_public_id`<br>차단한 회원과 작성자 식별자, 닉네임은 기록하지 않음 |
+| 작성자 차단 해제 | 행을 지운 커밋 뒤<br>`author_unblocked` | `block_public_id`, `by` = `BLOCK_ID`, `STORY` |
+| 차단 알림 실패 | Slack 전송 실패나 웹훅 미설정<br>평문 WARN `author_block_notification_failed` | 차단 공개 식별자, 예외 클래스 |
 | 공개 중단 해제 | 공개 중단 표시를 지운 승인 커밋 뒤<br>`story_takedown_cleared` | `story_public_id`, `submission_public_id`<br>`visibility` = 승인 적용 뒤 공개 범위 |
 
 - 판정 결과 자체는 로그에 남기지 않는다. 결과는 제출본 행과 AI 서버의 Langfuse 기록에 있다.
@@ -89,6 +95,9 @@ Fluent Bit`"]
 | 재시도와 보류 | 관리자 보류 목록<br>제출본 행의 재시도 횟수와 다음 시도 시각<br>보류 알림 Slack 메시지<br>해제 이력은 관리자 도메인의 감사 로그 |
 | 임대 복구 | 제출본 행의 임대 시작 시각과 회차<br>로그 `moderation_execution_deferred`, `moderation_dispatch_deferred` |
 | 승인 적용 실패 | 제출본 `errorCode` `APPLY_FAILED` |
+| 공개 검수 | 로그 `story_publish_review_requested`, `story_publish_review_completed`<br>관리자 보류 목록의 종류 `PUBLISH`<br>제출본 테이블의 종류 `PUBLISH` 상태 분포 |
+| 일괄 검수 | 로그 `story_publish_backfill_enqueued`, `story_publish_backfill_exhausted`<br>남은 대상 수는 4-1-15의 운영 집계 쿼리 |
+| 작성자 차단 | 요청 로그의 `/api/v1/stories/{storyId}/author-block`, `/api/v1/users/me/blocks` 상태 분포<br>로그 `author_blocked`, `author_unblocked`, `author_block_notification_failed`<br>운영 Slack 차단 알림 |
 | 공개 중단 | 관리자 도메인 감사 로그의 `STORY_TAKEN_DOWN`<br>로그 `story_taken_down`, `story_takedown_cleared`<br>요청 로그의 `/api/v1/admin/moderation/stories/{storyId}/takedown` 상태 분포<br>공개 중단으로 끝낸 제출본은 `errorCode` `STORY_TAKEN_DOWN` |
 
 <br>
@@ -97,7 +106,8 @@ Fluent Bit`"]
 
 | 지표 | 종류와 태그 | 의미 |
 |---|---|---|
-| `story.moderation.run` | 관측 스팬<br>`attempt` = 회차 | 선점 1회의 실행 시간<br>이미지 복사, AI 호출, 결과 기록 포함 |
+| `story.moderation.run` | 관측 스팬<br>`attempt` = 회차, `kind` = 제출 종류 | 선점 1회의 실행 시간<br>이미지 복사, AI 호출, 결과 기록 포함<br>종류별로 공개 검수의 실행 시간과 건수를 나눠 봄 |
+| `story.author_block.requests` | Counter<br>`outcome` = `created`, `existing`, `self`, `not_blockable`, `not_found` | 차단 요청 결과 분포 |
 | `http.server.requests` | Timer<br>`uri`, `method`, `status`, `outcome` | 접수와 제출본 API의 요청률과 오류율 |
 
 | 항목 | 기준과 제한 |
@@ -105,7 +115,8 @@ Fluent Bit`"]
 | 전송 여부 | 지표 전송을 켠 환경에서만 관측 서버 Prometheus로 전송 |
 | 전송 주기 | 60초 간격 |
 | 인스턴스 | 리소스 속성 `service.instance.id`가 기동마다 바뀜<br>여러 태스크의 누적 건수는 인스턴스별로 합산 |
-| 결과 분포 | 승인, 반려, 실패의 건수 지표는 없음<br>제출본 테이블의 상태로 집계 |
+| 결과 분포 | 승인, 반려, 실패의 건수 지표는 없음<br>제출본 테이블의 종류와 상태로 집계 |
+| 차단 수 | 현재 차단 행 수와 작성자별 받은 차단 수는 지표로 내지 않음<br>운영자가 `user_blocks`를 집계 |
 | 스텁 환경 | AI를 호출하지 않아 실행 시간이 실제와 다름 |
 
 <br>
@@ -126,6 +137,7 @@ Fluent Bit`"]
 | 항목 | 기준 |
 |---|---|
 | 보류 알림 | 보류 전환 커밋 후 Slack Incoming Webhook으로 1회<br>전용 웹훅을 설정하지 않으면 신고 웹훅 사용, 둘 다 없으면 경고 로그 ([2-2 운영 Slack 알림](../../../platform/BACKEND/2-OBSERVABILITY.md#2-2-운영-slack-알림))<br>제목 `*⏸️ 검수 보류 {제출 종류} {보류 사유}*` 뒤에 담당자 멘션<br>메타 `시도 {횟수}회`, 이어서 제출본에 저장한 접수 요청의 플랫폼, 국가, 언어, 버전, 끝에 제출본 상세 링크(`/moderation/submissions/{제출본 공개 식별자}`) |
+| 차단 알림 | 새 차단 커밋 후 비동기로 신고 웹훅에 1회<br>제목 `*작성자 차단 "{기준 스토리 제목 앞 20자}"*`, 관리자 스토리 상세 링크<br>멘션 없음, 차단한 회원의 닉네임과 요청 메타는 싣지 않음 |
 | 정기 보고 | 매일 오전 10시(KST), 지난 24시간 동안 발생한 운영 Sentry 오류 요약 |
 | MODERATION에서 수집하는 오류 | 500 예상하지 못한 예외, 503 이미지 저장소 미설정<br>4xx 거절, 반려, 실행 실패, 재시도와 보류는 Sentry에 없어 보고에 포함되지 않음 |
 | 지표 기반 알림 | MODERATION 전용 알림 규칙 없음 |
@@ -141,6 +153,8 @@ Fluent Bit`"]
 | 입력 원문, 검수 입력, AI 응답 본문 | 로그와 Sentry에 싣지 않음<br>원문과 판정은 AI 서버의 Langfuse에서 관리 |
 | 이미지 URL과 객체 키 | 로그에 싣지 않음 |
 | 보류 알림 | 제출본 공개 식별자, 종류, 사유 코드, 시도 횟수만 |
+| 차단 알림 | 기준 스토리 제목 앞 20자와 관리자 링크만 |
+| 차단 로그 | 차단과 기준 스토리의 공개 식별자만 |
 | 공개 중단 메모와 입력 사유 | 로그와 Sentry에 싣지 않음<br>메모는 감사 로그에만, 입력 사유는 스토리 행과 감사 로그와 알림에 있음 |
 | 웹훅 주소와 응답 | 로그에 싣지 않음 |
 | Sentry 요청 필드 | 기본 수집 |
@@ -156,4 +170,5 @@ Fluent Bit`"]
 | 지표 전송 실패 | SDK로 배치 전송<br>전송에 실패한 지표는 유실 |
 | Sentry 캡처 실패 | SDK 내부에서 처리<br>DSN 없는 환경은 no-op |
 | 보류 알림 전송 실패 | 경고 로그만<br>재전송 없음 |
+| 차단 알림 전송 실패 | 경고 로그만<br>재전송 없음 |
 | 실행 로그 부재 | 성공한 실행은 WARN을 남기지 않음<br>기록이 없다는 이유만으로 실행되지 않았다고 판단하지 않음 |

@@ -31,6 +31,7 @@
 | 402 | `INSUFFICIENT_CREDIT` | 회원의 이프 부족, 완성 경로 |
 | 402 | `GUEST_TRIAL_LIMIT_EXCEEDED` | 게스트 체험 한도 소진, 스토리라인 생성과 완성 |
 | 403 | `CONSENT_REQUIRED` | 동의 게이트가 켜진 환경에서 미동의 회원의 허용 목록 밖 요청 |
+| 404 | `AUTHOR_BLOCKED` | 상세에서 요청 회원이 차단한 작성자의 스토리 |
 | 400 | `DRAFT_PAYLOAD_TOO_LARGE` | 초안 payload 직렬화 크기 64KB 초과 |
 | 400 | `DRAFT_LIMIT_EXCEEDED` | 회원의 6번째 신규 초안 |
 | 409 | `DRAFT_VERSION_CONFLICT` | 초안 내용이 다른데 `baseVersion` 불일치<br>`details`에 현재 `version`과 `updatedAt` |

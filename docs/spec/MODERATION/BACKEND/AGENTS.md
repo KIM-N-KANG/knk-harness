@@ -15,8 +15,8 @@ MODERATION 도메인 백엔드 명세를 읽고 수정할 때 필요한 문서�
 | [3-1-SOFTWARE-ARCHITECTURE.md](3-1-SOFTWARE-ARCHITECTURE.md) | 개요, 배경과 목표, 품질 속성, 배포 단위, 모듈 구조, 의존 방향, 도메인 모델 |
 | [3-2-DB-SCHEMA.md](3-2-DB-SCHEMA.md) | 테이블, 컬럼, 제약, 인덱스, 데이터 수명 |
 | [3-3-CONVENTIONS.md](3-3-CONVENTIONS.md) | 이름, 계층 책임, 검증, 이벤트, 테스트 규칙 |
-| [4-1-PIPELINES.md](4-1-PIPELINES.md) | 공통 처리, 접수, 조회, 재제출, 취소, 선점과 실행, 검수 입력과 이미지 복사, AI 호출, 결과 반영, 재시도와 보류, 보류 목록과 해제, 관리자 제출본 조회, 공개 중단 |
-| [4-2-CONTRACT.md](4-2-CONTRACT.md) | 클라이언트, 관리자 페이지, 다른 도메인과의 계약, 제출본 응답 구조 |
+| [4-1-PIPELINES.md](4-1-PIPELINES.md) | 공통 처리, 접수, 조회, 재제출, 취소, 선점과 실행, 검수 입력과 이미지 복사, AI 호출, 결과 반영, 재시도와 보류, 보류 목록과 해제, 관리자 제출본 조회, 공개 중단, 간편 제작 공개 검수, 일괄 검수, 작성자 차단 |
+| [4-2-CONTRACT.md](4-2-CONTRACT.md) | 클라이언트, 관리자 페이지, 다른 도메인과의 계약, 제출본 응답 구조, 작성자 차단 API |
 | [5-1-SECURITY.md](5-1-SECURITY.md) | 인증 수준, 소유권과 접근 판정, 계정 상태와 동의, 입력 검증, 이미지 보호, 재시도 범위, 식별자와 개인정보, 수용한 한계 |
 | [5-2-CONCURRENCY.md](5-2-CONCURRENCY.md) | 행 잠금, 회차와 1회 반영, 유니크 위반, 선점과 임대, 수용한 경쟁 |
 | [5-3-ERROR-HANDLING.md](5-3-ERROR-HANDLING.md) | 응답 규칙, 앱 코드, 오류 분류, 복구, 시간 한도 |
@@ -27,9 +27,9 @@ MODERATION 도메인 백엔드 명세를 읽고 수정할 때 필요한 문서�
 
 - 앞 단계의 결정이 뒤 단계의 기준이다. 구현에 맞추기 위해 앞 단계의 결정을 임의로 바꾸지 않는다.
 - 미정으로 표시된 항목을 추측으로 채우지 않는다.
-- 등록과 수정 요청의 본문과 실패 조건은 STORY 세트가 정한다. 검수 기준과 응답 의미는 AI 서버가 정한다. 검수 완료 알림과 공개 중단 알림은 NOTIFICATION 세트가 정한다. 공개 중단 표시 컬럼은 STORY 세트의 스토리 테이블에 있다.
+- 등록과 수정 요청의 본문과 실패 조건은 STORY 세트가 정한다. 검수 기준과 응답 의미는 AI 서버가 정한다. 검수 완료 알림과 공개 중단 알림은 NOTIFICATION 세트가 정한다. 공개 중단 표시와 공개 검수 표시 컬럼은 STORY 세트의 스토리 테이블에 있다. 차단한 작성자의 스토리를 조회에서 빼는 경로별 규칙은 STORY 세트가 정한다.
 - 관리자 인증 수준과 토큰은 ADMIN 세트가 정한다.
-- 다른 도메인과의 경계는 계약 문서의 마지막 절에 있다. ([4-2-11 다른 도메인과의 경계](4-2-CONTRACT.md#4-2-11-다른-도메인과의-경계))
+- 다른 도메인과의 경계는 계약 문서의 마지막 절에 있다. ([4-2-15 다른 도메인과의 경계](4-2-CONTRACT.md#4-2-15-다른-도메인과의-경계))
 
 <br>
 
@@ -45,6 +45,8 @@ MODERATION 도메인 백엔드 명세를 읽고 수정할 때 필요한 문서�
 | 보류 처리 | [4-1-11 보류 목록과 해제](4-1-PIPELINES.md#4-1-11-보류-목록과-해제) | [4-2-7 보류 해제](4-2-CONTRACT.md#4-2-7-보류-해제), [6-6 적용과 복구](6-DEPLOYMENT.md#6-6-적용과-복구), [ADMIN 4-2-1 공통 규칙과 헤더](../../ADMIN/BACKEND/4-2-CONTRACT.md#4-2-1-공통-규칙과-헤더) |
 | 공개 중단 변경 | [4-1-13 공개 중단](4-1-PIPELINES.md#4-1-13-공개-중단) | [4-2-10 공개 중단](4-2-CONTRACT.md#4-2-10-공개-중단), [4-1-9 결과 반영](4-1-PIPELINES.md#4-1-9-결과-반영), [STORY 4-2-17 스토리 수정](../../STORY/BACKEND/4-2-CONTRACT.md#4-2-17-스토리-수정), [NOTIFICATION 4-1-21 공개 중단 알림](../../NOTIFICATION/BACKEND/4-1-PIPELINES.md#4-1-21-공개-중단-알림), [ADMIN 3-2-4 감사 로그](../../ADMIN/BACKEND/3-2-DB-SCHEMA.md#3-2-4-감사-로그) |
 | 관리자 제출본 조회 변경 | [4-1-12 관리자 제출본 조회](4-1-PIPELINES.md#4-1-12-관리자-제출본-조회) | [4-2-8 관리자 제출본 목록](4-2-CONTRACT.md#4-2-8-관리자-제출본-목록), [4-2-9 관리자 제출본 상세](4-2-CONTRACT.md#4-2-9-관리자-제출본-상세), [5-1-7 식별자와 개인정보](5-1-SECURITY.md#5-1-7-식별자와-개인정보) |
+| 간편 제작 공개 검수 변경 | [4-1-14 간편 제작 공개 검수](4-1-PIPELINES.md#4-1-14-간편-제작-공개-검수) | [4-1-15 일괄 검수](4-1-PIPELINES.md#4-1-15-일괄-검수), [3-2-3 제출본](3-2-DB-SCHEMA.md#3-2-3-제출본), [STORY 4-2-12 간편 제작 완성](../../STORY/BACKEND/4-2-CONTRACT.md#4-2-12-간편-제작-완성), [6-6 적용과 복구](6-DEPLOYMENT.md#6-6-적용과-복구) |
+| 작성자 차단 변경 | [4-1-16 작성자 차단](4-1-PIPELINES.md#4-1-16-작성자-차단) | [4-2-11 작성자 차단](4-2-CONTRACT.md#4-2-11-작성자-차단), [3-2-4 작성자 차단](3-2-DB-SCHEMA.md#3-2-4-작성자-차단), [STORY 4-1-1 공통 처리](../../STORY/BACKEND/4-1-PIPELINES.md#4-1-1-공통-처리) |
 | 용량 예산 변경 | [4-1-2 접수](4-1-PIPELINES.md#4-1-2-접수) | [2-4 제품 제약](2-REQUIREMENTS.md#2-4-제품-제약) |
 | 오류 코드 추가 | [5-3-2 앱 코드](5-3-ERROR-HANDLING.md#5-3-2-앱-코드) | [4-2-1 공통 규칙과 헤더](4-2-CONTRACT.md#4-2-1-공통-규칙과-헤더) |
 | 동시 요청 문제 | [5-2 동시성](5-2-CONCURRENCY.md) | [4-1 처리 흐름](4-1-PIPELINES.md) |
@@ -68,6 +70,7 @@ MODERATION 도메인 백엔드 명세를 읽고 수정할 때 필요한 문서�
 | 이미지 복사, AI 클라이언트 | [story/submission/SubmissionImages.kt](../../../../../manyak-server/src/main/kotlin/com/knk/manyak/story/submission/SubmissionImages.kt), [story/submission/StoryModerationClient.kt](../../../../../manyak-server/src/main/kotlin/com/knk/manyak/story/submission/StoryModerationClient.kt) | 4-1-7, 4-1-8 |
 | 보류 알림 | [story/submission/SlackSubmissionHeldNotifier.kt](../../../../../manyak-server/src/main/kotlin/com/knk/manyak/story/submission/SlackSubmissionHeldNotifier.kt) | 4-1-10, 5-4-7 |
 | 모델 | [story/submission/StorySubmission.kt](../../../../../manyak-server/src/main/kotlin/com/knk/manyak/story/submission/StorySubmission.kt) | 3-2 DB 스키마, 3-1-7 도메인 모델 |
+| 공개 검수 접수, 일괄 검수 채우기, 작성자 차단 서비스와 API, 차단 알림 | 미구현 | 4-1-14~4-1-16, 4-2-11~4-2-14 |
 | 설정 | [application.yml](../../../../../manyak-server/src/main/resources/application.yml) | 6-3 |
 | 오류 | [global/error/](../../../../../manyak-server/src/main/kotlin/com/knk/manyak/global/error/) | 5-3-2 앱 코드 |
 | 관측 | [global/observability/](../../../../../manyak-server/src/main/kotlin/com/knk/manyak/global/observability/) | 5-4 관측 |

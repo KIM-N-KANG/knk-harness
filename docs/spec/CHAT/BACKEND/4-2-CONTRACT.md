@@ -154,6 +154,7 @@ AI 서버로 보내는 값과 받은 값의 처리는 처리 흐름에, 앱 코�
 | 401 | `UNAUTHORIZED` | 게스트가 `personaId` 지정 |
 | 403 | `FORBIDDEN` | 정지 계정<br>발행 상태이며 공개가 아닌 소유자 없는 스토리에 회원 요청 |
 | 404 | `NOT_FOUND` | 스토리가 없거나 삭제됐거나 읽을 수 없음<br>시작 설정이 없거나 이 스토리에 속하지 않음<br>페르소나가 없거나 삭제됐거나 타인의 것<br>식별자 형식 오류 |
+| 404 | `AUTHOR_BLOCKED` | 읽을 수 있는 스토리지만 요청 회원이 그 작성자를 차단함<br>요청자 소유 스토리는 해당 없음<br>현재 클라이언트는 `NOT_FOUND`와 같은 404로 처리 ([MODERATION 4-1-16 작성자 차단](../../MODERATION/BACKEND/4-1-PIPELINES.md#4-1-16-작성자-차단)) |
 
 <details>
 <summary><b>채팅 생성 요청, 응답 예시</b></summary>
