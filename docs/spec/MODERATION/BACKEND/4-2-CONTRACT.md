@@ -47,8 +47,7 @@
 |---|---|---|
 | 제출본 상세, 미승인 목록 | 처리 | 401 |
 | 재제출, 취소 | 403 | 401 |
-| 작성자 차단 | 403 | 401 |
-| 차단 해제, 내 차단 목록 | 처리 | 401 |
+| 작성자 차단, 차단 해제, 내 차단 목록 | 처리 | 401 |
 
 <br>
 
@@ -488,10 +487,10 @@ Authorization: Bearer {accessToken}
 |---|---|---|
 | `items` | `object[]` | 보류 중인 제출본 |
 | `items[].submissionId` | `string` | 제출본 공개 식별자 |
-| `items[].kind` | `string` | `CREATE`<br>`UPDATE` |
-| `items[].storyId` | `string / null` | 수정 대상 스토리 공개 식별자<br>등록은 `null` |
-| `items[].ownerId` | `string` | 소유 회원 공개 식별자 |
-| `items[].holdReason` | `string` | 보류 원인 코드<br>`IMAGE_DOWNLOAD_FAILED`, `MODEL_CALL_FAILED`, `MODERATION_UNAVAILABLE` |
+| `items[].kind` | `string` | `CREATE`<br>`UPDATE`<br>`PUBLISH`(간편 제작 공개 검수) |
+| `items[].storyId` | `string / null` | 수정과 공개 검수 대상 스토리 공개 식별자<br>등록은 `null` |
+| `items[].ownerId` | `string / null` | 소유 회원 공개 식별자<br>게스트 소유 스토리의 공개 검수와 탈퇴 정리 뒤의 공개 검수는 `null` |
+| `items[].holdReason` | `string` | 보류 원인 코드<br>`IMAGE_DOWNLOAD_FAILED`, `MODEL_CALL_FAILED`, `MODERATION_UNAVAILABLE`<br>일괄 검수 행은 실패 코드(`IMAGE_INVALID`, `IMAGE_UNREADABLE` 등)도 올 수 있음 |
 | `items[].attempt` | `integer` | 회차 |
 | `items[].heldAt` | `string` | 보류 시각 |
 | `items[].createdAt` | `string` | 접수 시각 |
@@ -652,12 +651,12 @@ Content-Type: application/json
 |---|---|---|
 | `items` | `object[]` | 제출본 |
 | `items[].submissionId` | `string` | 제출본 공개 식별자 |
-| `items[].kind` | `string` | `CREATE`, `UPDATE` |
+| `items[].kind` | `string` | `CREATE`, `UPDATE`, `PUBLISH` |
 | `items[].status` | `string` | `PENDING`, `HELD`, `APPROVED`, `REJECTED`, `FAILED`<br>보류 시각이 있는 대기는 `HELD` |
 | `items[].story` | `object` | 대상 스토리 |
 | `items[].story.storyId` | `string / null` | 수정 대상 또는 승인으로 생긴 스토리 공개 식별자<br>승인 전 등록은 `null` |
 | `items[].story.title` | `string` | 스토리가 있으면 현재 스토리 제목, 승인 전 등록은 제출한 폼의 제목 |
-| `items[].owner` | `object` | 소유 회원의 회원 요약 구조 ([ADMIN 4-2-1 공통 규칙과 헤더](../../ADMIN/BACKEND/4-2-CONTRACT.md#4-2-1-공통-규칙과-헤더)) |
+| `items[].owner` | `object / null` | 소유 회원의 회원 요약 구조 ([ADMIN 4-2-1 공통 규칙과 헤더](../../ADMIN/BACKEND/4-2-CONTRACT.md#4-2-1-공통-규칙과-헤더))<br>소유 회원이 없는 공개 검수 행은 `null`<br>`null`인 행은 관리자 웹이 `null`을 그리는 변경을 배포한 뒤에만 응답에 실음 |
 | `items[].issueCount` | `integer` | 저장된 위반 항목 수 |
 | `items[].issueRules` | `string[]` | 저장된 위반 항목의 기준 코드<br>중복 없이 처음 나온 순서 |
 | `items[].firstIssueReason` | `string / null` | 첫 위반 항목의 이유<br>위반 항목이 없으면 `null` |
@@ -961,8 +960,9 @@ Content-Type: application/json
 |---|---|---|
 | 400 | `CANNOT_BLOCK_SELF` | 요청자 소유 스토리 |
 | 400 | `AUTHOR_NOT_BLOCKABLE` | 게스트 소유 스토리, 공식 계정 스토리, 소유 회원이 탈퇴한 스토리 |
-| 403 | `FORBIDDEN` | 정지 계정 |
 | 404 | `NOT_FOUND` | 부재, 삭제, 형식 오류, 읽을 수 없는 스토리 |
+
+- 정지 계정도 차단할 수 있다. 신고의 정지 계정 403 규칙과 다르다.
 
 <details>
 <summary><b>요청, 응답 예시</b></summary>

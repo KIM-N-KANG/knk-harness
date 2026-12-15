@@ -64,6 +64,8 @@ erDiagram
 | `kind` | varchar(10) | NOT NULL, CHECK `CREATE` `UPDATE` `PUBLISH` | `PUBLISH`는 간편 제작 완성본의 공개 검수 |
 | `payload` | jsonb | NOT NULL, CHECK 객체 | 요청 본문 원본<br>수정은 부분 요청 그대로<br>공개 검수는 빈 객체 |
 | `input_form` | jsonb | NOT NULL | 접수 시점의 전체 폼<br>검수 입력 조립과 위치 재대응의 기준 |
+| `content_hash` | char(64) | CHECK 종류가 `PUBLISH`일 때만 NOT NULL | 공개 검수 접수 때 검수 대상 필드로 계산한 내용 해시<br>반려 재사용 판정에 씀 ([4-1-14 간편 제작 공개 검수](4-1-PIPELINES.md#4-1-14-간편-제작-공개-검수)) |
+| `backfill` | boolean | NOT NULL, 기본 `false`, CHECK 참이면 종류가 `PUBLISH` | 일괄 검수 채우기 작업이 넣은 행<br>선점 순서와 일괄 검수 집계에 씀 |
 | `image_copies` | jsonb | NOT NULL, 기본 `{}`, CHECK 객체 | 원본 객체 키와 복사본 키의 매핑<br>재선점 시 재사용, 재제출 시 비움 |
 | `status` | varchar(10) | NOT NULL, CHECK `PENDING` `APPROVED` `REJECTED` `FAILED` | |
 | `issues` | jsonb | NOT NULL, 기본 `[]`, CHECK 배열 | 위반 항목 목록<br>위치는 검수 입력 원본 기준 |
@@ -85,10 +87,11 @@ erDiagram
 | `uq_story_submissions_pending` | `story_id` WHERE `story_id IS NOT NULL AND status = 'PENDING'` |
 | `uq_story_submissions_unapproved` | `story_id` WHERE `story_id IS NOT NULL AND status <> 'APPROVED'` |
 | `ix_story_submissions_owner` | `user_id`, `created_at DESC`, `id DESC` |
-| `ix_story_submissions_claim` | `id`, `next_attempt_at`, `dispatched_at` WHERE `status = 'PENDING' AND held_at IS NULL` |
+| `ix_story_submissions_claim` | `backfill`, `id`, `next_attempt_at`, `dispatched_at` WHERE `status = 'PENDING' AND held_at IS NULL` |
 
 - 승인본은 `story_id`가 NOT NULL이어야 한다.
 - 두 부분 유니크 인덱스로 스토리별 대기 1건, 미승인 수정 또는 공개 검수 1건을 제한한다. 신규 등록은 승인 전 `story_id`가 없어 대상이 아니다.
+- 선점은 `backfill` 거짓인 행을 먼저, 같은 값끼리는 `id` 순으로 고른다. 일괄 검수 행이 먼저 들어와 있어도 새 접수가 앞선다.
 - 공개 검수 행은 회원 API(제출본 상세, 미승인 목록, 재제출, 취소)와 수정 폼의 제출본 메타데이터에 나타나지 않는다. ([4-1-14 간편 제작 공개 검수](4-1-PIPELINES.md#4-1-14-간편-제작-공개-검수))
 
 <br>
