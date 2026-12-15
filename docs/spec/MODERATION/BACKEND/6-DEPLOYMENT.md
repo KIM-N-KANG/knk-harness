@@ -182,6 +182,7 @@ AI 클라이언트의 스텁 여부는 환경 변수 없이 설정 파일이 정
 | 2 | `stories.publish_review_status` 컬럼과 값, 공개 범위 체크 제약 추가 | 읽지 않음<br>체크 제약은 값이 없는 행에 영향 없음 |
 | 3 | `story_submissions.kind` 체크 제약에 `PUBLISH` 추가, `user_id` NOT NULL을 종류 조건 체크 제약으로 바꿈<br>`content_hash`, `backfill` 컬럼과 체크 추가, 선점 인덱스를 `backfill` 포함으로 교체 | 이전 이미지는 `PUBLISH` 행과 회원이 없는 행을 만들지 않음<br>새 컬럼은 기본값과 NULL로 이전 이미지의 삽입에 영향 없음 |
 | 4 | 검수받지 않은 간편 제작 비공개본의 표시를 `REQUIRED`로 채움<br>`publish_review_status IS NULL` 조건이라 다시 실행해도 이미 채운 행과 승인으로 지운 행(승인 제출본이 있어 제외)을 건드리지 않음 | 롤링 교체 중 이전 컨테이너가 이 스토리를 공개로 바꾸면 체크 제약 위반으로 500<br>교체가 끝나면 새 컨테이너가 처리하며 다시 요청하면 됨 |
+| 5 | 보관 테이블 `story_submissions_publish_archive` 생성(평소 비어 있음, [3-2-7 공개 검수 보관 테이블](3-2-DB-SCHEMA.md#3-2-7-공개-검수-보관-테이블)) | 읽지 않음 |
 
 롤링 교체 중 새 컨테이너가 만든 공개 검수 행을 이전 컨테이너의 폴러가 선점하면 제출본을 읽을 때 종류 `PUBLISH`나 빈 회원을 엔티티로 바꾸지 못해 예외가 난다. 이 예외는 실행기의 바깥 처리에서 `moderation_execution_deferred` 경고만 남기고 제출본 상태를 바꾸지 않는다(manyak-server `story/submission/SubmissionExecution.kt:51`의 시작 조회, `:68`의 바깥 catch, `StorySubmission.kt:15` 종류 enum). 그래서 행은 대기로 남고 임대 만료(300초) 뒤 새 컨테이너가 다시 선점하며 실패나 비공개 전환으로 가지 않는다. 같은 이유로 이전 컨테이너의 보류 목록과 관리자 제출본 조회는 이 행이 있는 동안 500일 수 있다. 이전 컨테이너가 없어질 때까지 일괄 검수를 켜지 않는다.
 
@@ -211,7 +212,7 @@ AI 클라이언트의 스텁 여부는 환경 변수 없이 설정 파일이 정
 | 잘못 승인된 제출본 | 되돌리기 없음 | 관리자가 관리자 API로 공개 중단 |
 | 잘못된 공개 중단 | 관리자 해제 경로 없음 | 소유자가 수정 요청으로 다시 검수를 받음 |
 | 공개 검수 동작 오류(1순위) | 공개 검수 설정을 끄고 재배포 | 새 간편 제작본이 검수 없이 공개됨<br>차단 제외와 이미 저장된 데이터는 그대로 |
-| 차단과 공개 검수 도입 후 이전 이미지로 되돌리기(최후 수단) | 대표님 승인 뒤 SRE가 아래 절차로 종류 `PUBLISH` 행을 백업하고 지운 뒤 이전 이미지 재배포<br>`user_blocks`는 남겨 둠 | 롤백 비용: 검수 대기 중인 간편 제작 공개본이 다시 노출되고 차단 제외가 사라짐<br>이전 이미지는 `PUBLISH` 행과 회원이 없는 행을 읽지 못해 폴러, 보류 목록, 관리자 제출본 조회와 회원의 제출본 목록, 수정 폼, 수정 접수가 실패하므로 지워야 함(위 2)<br>`REQUIRED`, `REJECTED` 스토리는 이전 이미지가 공개로 바꾸려 하면 체크 제약 위반이라 표시를 지움<br>그래서 반려된 간편 제작본의 재공개가 막히지 않음 |
+| 차단과 공개 검수 도입 후 이전 이미지로 되돌리기(최후 수단) | 대표님 승인 뒤 SRE가 아래 절차로 승인된 `PUBLISH` 행은 보관 테이블로 옮기고 승인되지 않은 `PUBLISH` 행은 백업하고 지운 뒤 이전 이미지 재배포<br>새 이미지 재배포 뒤 보관 행을 되돌림<br>`user_blocks`는 남겨 둠 | 롤백 비용: 검수 대기 중인 간편 제작 공개본이 다시 노출되고 차단 제외가 사라짐<br>이전 이미지는 `PUBLISH` 행과 회원이 없는 행을 읽지 못해 폴러, 보류 목록, 관리자 제출본 조회와 회원의 제출본 목록, 수정 폼, 수정 접수가 실패하므로 `story_submissions`에서 빼야 함(위 2)<br>`REQUIRED`, `REJECTED` 스토리는 이전 이미지가 공개로 바꾸려 하면 체크 제약 위반이라 표시를 지움<br>그래서 반려된 간편 제작본의 재공개가 막히지 않음 |
 | 이전 컨테이너가 처리한 탈퇴 | 롤링 교체 중이나 이전 이미지로 되돌린 동안 이전 컨테이너가 처리한 탈퇴는 `user_blocks`를 지우지 않음<br>새 이미지만 남은 뒤 아래 "탈퇴 회원의 차단 행 정리"로 지움 | 차단한 회원의 목록에 탈퇴한 작성자가 탈퇴 처리된 닉네임으로 남음<br>운영 쓰기라 대표님 승인 뒤 SRE가 실행 |
 | 일괄 검수 비용 초과 | 설정을 끄고 재배포 | 이미 넣은 행은 실행됨<br>남은 대기 행을 지우면 그 스토리는 다음 일괄 검수 때 다시 대상 |
 | 설정 오류 | 잘못된 값을 이전 값으로 복구 후 서비스 재배포 | 이미지 복원만으로 설정은 복원되지 않음 |
@@ -221,37 +222,55 @@ AI 클라이언트의 스텁 여부는 환경 변수 없이 설정 파일이 정
 
 <br>
 
-운영 쓰기이므로 대표님 승인 뒤 SRE가 실행한다. 일괄 검수와 공개 검수를 먼저 끄고 재배포해 새 행이 생기지 않게 한다. 운영 DB는 `manyak-postgres` 컨테이너 안에서만 접속한다. 1)과 2)는 읽기 전용 역할로 실행하고, 3)과 4)의 삭제와 정리는 읽기 전용 역할로 할 수 없으므로 쓰기 역할(앱 계정)로 실행한다. 기대 건수를 넣는 삭제는 `DO` 블록 하나로 실행한다. 블록은 한 트랜잭션이라 `RAISE EXCEPTION`이 나면 그 안의 변경이 모두 롤백되고, 기대 건수 자리를 채우지 않으면 구문 오류로 아무것도 바뀌지 않는다.
+운영 쓰기이므로 대표님 승인 뒤 SRE가 실행한다. 일괄 검수와 공개 검수를 먼저 끄고 재배포해 새 행이 생기지 않게 한다. 운영 DB는 `manyak-postgres` 컨테이너 안에서만 접속한다. 건수 조회와 백업(1, 2, 5)은 읽기 전용 역할로 실행하고, 옮기기와 삭제와 정리(3, 6, 7)는 읽기 전용 역할로 할 수 없으므로 쓰기 역할(앱 계정)로 실행한다. 읽기 전용 역할에 보관 테이블의 조회 권한이 없으면 5도 쓰기 역할로 조회만 한다. 기대 건수를 넣는 쓰기는 `DO` 블록 하나로 실행한다. 블록은 한 트랜잭션이라 `RAISE EXCEPTION`이 나면 그 안의 변경이 모두 롤백되고, 기대 건수 자리를 채우지 않으면 구문 오류로 아무것도 바뀌지 않는다.
+
+승인된 `PUBLISH` 행은 감사용으로 보존하는 승인본이라([2-5 데이터 보존](2-REQUIREMENTS.md#2-5-데이터-보존)) 지우지 않고 DB 안의 보관 테이블 `story_submissions_publish_archive`로 옮긴다([3-2-7 공개 검수 보관 테이블](3-2-DB-SCHEMA.md#3-2-7-공개-검수-보관-테이블)). 스토리 내용과 회원 식별자를 DB 밖 파일로 내보내지 않기 위해서다. 이전 이미지는 승인된 `PUBLISH` 행도 관리자 제출본 목록과 상세에서 읽다가 종류 변환에 실패하므로(공개 검수 도입 직전 manyak-server `ed1810e4`의 `story/submission/AdminSubmissionRead.kt:55`, `AdminModerationService.kt:36`) `story_submissions`에 남겨 둘 수 없다.
 
 ```sql
--- 1) 삭제 전 건수
-SELECT status, backfill, count(*) FROM story_submissions WHERE kind = 'PUBLISH' GROUP BY 1, 2;
+-- 1) 옮기기 전 건수(읽기 전용 역할)
+SELECT status = 'APPROVED' AS approved, backfill, count(*) FROM story_submissions WHERE kind = 'PUBLISH' GROUP BY 1, 2;
+SELECT count(*) AS archived_before FROM story_submissions_publish_archive;  -- 0이어야 함
 SELECT publish_review_status, count(*) FROM stories WHERE publish_review_status IS NOT NULL GROUP BY 1;
 ```
 
 ```bash
-# 2) 대상 행 백업(읽기 전용 역할, 컨테이너의 표준 출력을 호스트 파일로 받음)
+# 2) 승인되지 않은 행과 표시 백업(읽기 전용 역할, 컨테이너의 표준 출력을 호스트 파일로 받음)
 sudo docker exec -i manyak-postgres psql -X -U manyak_readonly -d manyak \
-  -c "\copy (SELECT * FROM story_submissions WHERE kind = 'PUBLISH') TO STDOUT CSV HEADER" \
-  > <호스트 백업 경로>/publish_rows.csv
+  -c "\copy (SELECT * FROM story_submissions WHERE kind = 'PUBLISH' AND status <> 'APPROVED') TO STDOUT CSV HEADER" \
+  > <호스트 백업 경로>/publish_unapproved_rows.csv
 sudo docker exec -i manyak-postgres psql -X -U manyak_readonly -d manyak \
   -c "\copy (SELECT id, publish_review_status FROM stories WHERE publish_review_status IS NOT NULL) TO STDOUT CSV HEADER" \
   > <호스트 백업 경로>/publish_flags.csv
 ```
 
 ```sql
--- 3) 삭제와 표시 정리. 기대 건수 두 개를 1)의 결과로 채운다.
+-- 3) 승인 행 보관, 미승인 행 삭제, 표시 정리(쓰기 역할). 기대 건수 세 개를 1)의 결과로 채운다.
 --    영향 행 수가 하나라도 다르면 예외로 블록 전체가 롤백된다.
 DO $$
 DECLARE
-  expected_rows  bigint := <1)의 PUBLISH 행 합계>;
-  expected_flags bigint := <1)의 REQUIRED와 REJECTED 건수 합>;
-  affected       bigint;
+  expected_archived   bigint := <1)의 approved = true 합계>;
+  expected_unapproved bigint := <1)의 approved = false 합계>;
+  expected_flags      bigint := <1)의 REQUIRED와 REJECTED 건수 합>;
+  affected            bigint;
 BEGIN
-  DELETE FROM story_submissions WHERE kind = 'PUBLISH';
+  IF EXISTS (SELECT 1 FROM story_submissions_publish_archive) THEN
+    RAISE EXCEPTION '보관 테이블이 비어 있지 않음';
+  END IF;
+  INSERT INTO story_submissions_publish_archive
+    SELECT * FROM story_submissions WHERE kind = 'PUBLISH' AND status = 'APPROVED';
   GET DIAGNOSTICS affected = ROW_COUNT;
-  IF affected <> expected_rows THEN
-    RAISE EXCEPTION 'PUBLISH 행 삭제 % 건, 기대 % 건', affected, expected_rows;
+  IF affected <> expected_archived THEN
+    RAISE EXCEPTION '승인 행 보관 % 건, 기대 % 건', affected, expected_archived;
+  END IF;
+  DELETE FROM story_submissions WHERE kind = 'PUBLISH' AND status = 'APPROVED';
+  GET DIAGNOSTICS affected = ROW_COUNT;
+  IF affected <> expected_archived THEN
+    RAISE EXCEPTION '승인 행 삭제 % 건, 기대 % 건', affected, expected_archived;
+  END IF;
+  DELETE FROM story_submissions WHERE kind = 'PUBLISH' AND status <> 'APPROVED';
+  GET DIAGNOSTICS affected = ROW_COUNT;
+  IF affected <> expected_unapproved THEN
+    RAISE EXCEPTION '미승인 행 삭제 % 건, 기대 % 건', affected, expected_unapproved;
   END IF;
   UPDATE stories SET publish_review_status = NULL
   WHERE publish_review_status IN ('REQUIRED', 'REJECTED');
@@ -262,10 +281,51 @@ BEGIN
 END $$;
 ```
 
-이전 이미지는 `PENDING` 표시를 읽지 않으므로 남겨 둔다. 다시 새 이미지로 올릴 때는 행이 없는 `PENDING` 표시를 지워 일괄 검수 대상으로 돌린다. `REQUIRED`는 마이그레이션 4의 조건으로 다시 채운다.
+이전 이미지는 `PENDING` 표시를 읽지 않으므로 남겨 둔다. 다시 새 이미지로 올리면 먼저 보관 행을 되돌리고(5, 6) 그다음 7로 표시를 고친다. 7은 행이 없는 `PENDING` 표시를 지워 일괄 검수 대상으로 돌리고 `REQUIRED`를 마이그레이션 4의 조건으로 다시 채운다. 그 조건이 승인 제출본이 있는지를 보므로 되돌린 뒤에 실행한다. 롤백 동안 이전 이미지가 처리한 탈퇴와 스토리 삭제는 보관 테이블에 반영되지 않는다. 되돌릴 때 탈퇴한 회원(`users.status = 'DELETED'`)이나 없어진 회원의 `user_id`는 새 이미지의 탈퇴 규칙대로 NULL로 바꾸고([3-2-6 데이터 수명](3-2-DB-SCHEMA.md#3-2-6-데이터-수명) 공개 검수 행), 삭제됐거나 없어진 스토리의 행은 되돌리지 않고 지운다.
 
 ```sql
--- 4) 새 이미지 재배포 뒤
+-- 5) 되돌리기 전 건수(읽기 전용 역할)
+SELECT count(*) AS total,
+       count(*) FILTER (WHERE s.id IS NOT NULL AND s.deleted_at IS NULL) AS restorable,
+       count(*) FILTER (WHERE a.user_id IS NOT NULL AND (u.id IS NULL OR u.status = 'DELETED')) AS detach
+FROM story_submissions_publish_archive a
+LEFT JOIN stories s ON s.id = a.story_id
+LEFT JOIN users u ON u.id = a.user_id;
+```
+
+```sql
+-- 6) 보관 행 되돌리기(쓰기 역할, 새 이미지 재배포 뒤). 기대 건수 세 개를 5)의 결과로 채운다.
+DO $$
+DECLARE
+  expected_total      bigint := <5)의 total>;
+  expected_restorable bigint := <5)의 restorable>;
+  expected_detach     bigint := <5)의 detach>;
+  affected            bigint;
+BEGIN
+  UPDATE story_submissions_publish_archive a SET user_id = NULL
+  WHERE a.user_id IS NOT NULL
+    AND NOT EXISTS (SELECT 1 FROM users u WHERE u.id = a.user_id AND u.status <> 'DELETED');
+  GET DIAGNOSTICS affected = ROW_COUNT;
+  IF affected <> expected_detach THEN
+    RAISE EXCEPTION '탈퇴 회원 분리 % 건, 기대 % 건', affected, expected_detach;
+  END IF;
+  INSERT INTO story_submissions
+    SELECT a.* FROM story_submissions_publish_archive a
+    JOIN stories s ON s.id = a.story_id AND s.deleted_at IS NULL;
+  GET DIAGNOSTICS affected = ROW_COUNT;
+  IF affected <> expected_restorable THEN
+    RAISE EXCEPTION '승인 행 복원 % 건, 기대 % 건', affected, expected_restorable;
+  END IF;
+  DELETE FROM story_submissions_publish_archive;
+  GET DIAGNOSTICS affected = ROW_COUNT;
+  IF affected <> expected_total THEN
+    RAISE EXCEPTION '보관 행 삭제 % 건, 기대 % 건', affected, expected_total;
+  END IF;
+END $$;
+```
+
+```sql
+-- 7) 표시 정리(쓰기 역할, 6 뒤)
 BEGIN;
 UPDATE stories s SET publish_review_status = NULL
 WHERE s.publish_review_status = 'PENDING'
