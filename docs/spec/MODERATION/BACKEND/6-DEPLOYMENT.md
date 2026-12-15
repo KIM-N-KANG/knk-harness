@@ -256,6 +256,8 @@ BEGIN
   IF EXISTS (SELECT 1 FROM story_submissions_publish_archive) THEN
     RAISE EXCEPTION '보관 테이블이 비어 있지 않음';
   END IF;
+  -- 대상 행을 먼저 잠가 블록이 끝날 때까지 판정 반영, 탈퇴 정리, 스토리 삭제가 이 행을 바꾸지 못하게 한다.
+  PERFORM 1 FROM story_submissions WHERE kind = 'PUBLISH' ORDER BY id FOR UPDATE;
   INSERT INTO story_submissions_publish_archive
     SELECT * FROM story_submissions WHERE kind = 'PUBLISH' AND status = 'APPROVED';
   GET DIAGNOSTICS affected = ROW_COUNT;
@@ -283,6 +285,15 @@ END $$;
 
 이전 이미지는 `PENDING` 표시를 읽지 않으므로 남겨 둔다. 다시 새 이미지로 올리면 먼저 보관 행을 되돌리고(5, 6) 그다음 7로 표시를 고친다. 7은 행이 없는 `PENDING` 표시를 지워 일괄 검수 대상으로 돌리고 `REQUIRED`를 마이그레이션 4의 조건으로 다시 채운다. 그 조건이 승인 제출본이 있는지를 보므로 되돌린 뒤에 실행한다. 롤백 동안 이전 이미지가 처리한 탈퇴와 스토리 삭제는 보관 테이블에 반영되지 않는다. 되돌릴 때 탈퇴한 회원(`users.status = 'DELETED'`)이나 없어진 회원의 `user_id`는 새 이미지의 탈퇴 규칙대로 NULL로 바꾸고([3-2-6 데이터 수명](3-2-DB-SCHEMA.md#3-2-6-데이터-수명) 공개 검수 행), 삭제됐거나 없어진 스토리의 행은 되돌리지 않고 지운다.
 
+두 블록은 새 이미지가 서비스하는 동안 실행하므로 앱의 탈퇴, 스토리 삭제, 판정 반영과 겹칠 수 있다. 기본 격리 수준(READ COMMITTED)은 문장마다 새 스냅숏을 쓰므로 건수 비교만으로는 문장 사이에 커밋된 변경을 다 잡지 못한다. 그래서 블록 첫 문장에서 대상 행을 잠근다.
+
+| 블록 | 잠금 | 막는 경합 |
+|---|---|---|
+| 3 옮기기 | 종류 `PUBLISH` 행 `FOR UPDATE` | 보관 `INSERT`와 승인 행 `DELETE` 사이에 대기 행이 승인되고 다른 승인 행이 스토리 삭제로 사라지면 승인 건수가 맞아 보관되지 않은 승인 행이 지워질 수 있음<br>판정 반영은 제출본 행을 잠근 뒤 갱신하고(manyak-server `story/submission/SubmissionExecution.kt:168`의 `lockById`, `StorySubmission.kt:81`의 `PESSIMISTIC_WRITE`), 스토리 삭제와 탈퇴 정리도 이 행을 지우거나 갱신하므로 블록이 끝날 때까지 기다림 |
+| 6 되돌리기 | 보관 행이 가리키는 `users`와 `stories` 행 `FOR SHARE` | 회원 정리와 `INSERT` 사이에 탈퇴가 커밋되면 복원 행이 탈퇴 회원의 `user_id`를 가짐. 탈퇴의 `PUBLISH` 회원 비우기는 아직 커밋되지 않은 복원 행을 보지 못함<br>탈퇴는 회원 행을 `FOR UPDATE`로 먼저 잠그고(`auth/service/UserWithdrawalService.kt:68`, `auth/repository/UserRepository.kt:46`) 스토리 삭제는 스토리 행을 `FOR UPDATE`로 먼저 잠그므로(`story/service/StoryService.kt:386`, `story/repository/StoryRepository.kt:79`) `FOR SHARE`와 충돌해 블록이 끝날 때까지 기다림. 그 뒤 탈퇴 정리(`story/event/StoryWithdrawalCleanupListener.kt:32`의 `PUBLISH` 회원 비우기)와 스토리 삭제의 제출본 삭제(`StoryService.kt:392`)는 복원된 행을 보고 처리함<br>`INSERT`의 외래 키 검사가 잡는 `FOR KEY SHARE`는 상태 갱신을 막지 않으므로 대신하지 못함 |
+
+블록을 `SERIALIZABLE`로 실행하고 직렬화 실패 때 다시 실행하는 방법은 고르지 않았다. 앱 트랜잭션은 READ COMMITTED라 직렬화 검사에 참여하지 않으므로, 회원 행을 읽기만 하는 이 블록과 회원 행을 갱신하는 탈퇴 사이의 읽기와 쓰기 충돌을 잡지 못한다. 잠금 때문에 교착이 나면 PostgreSQL이 한쪽을 끝내고, 이 블록이 끝나면 블록 전체가 롤백되므로 건수 조회부터 다시 한다.
+
 ```sql
 -- 5) 되돌리기 전 건수(읽기 전용 역할)
 SELECT count(*) AS total,
@@ -302,6 +313,11 @@ DECLARE
   expected_detach     bigint := <5)의 detach>;
   affected            bigint;
 BEGIN
+  -- 보관 행이 가리키는 회원과 스토리 행을 먼저 잠가 블록이 끝날 때까지 탈퇴와 스토리 삭제가 끼어들지 못하게 한다.
+  PERFORM 1 FROM users u
+  WHERE u.id IN (SELECT a.user_id FROM story_submissions_publish_archive a) ORDER BY u.id FOR SHARE;
+  PERFORM 1 FROM stories s
+  WHERE s.id IN (SELECT a.story_id FROM story_submissions_publish_archive a) ORDER BY s.id FOR SHARE;
   UPDATE story_submissions_publish_archive a SET user_id = NULL
   WHERE a.user_id IS NOT NULL
     AND NOT EXISTS (SELECT 1 FROM users u WHERE u.id = a.user_id AND u.status <> 'DELETED');
