@@ -43,7 +43,7 @@
 | `required` | 로그인한 회원의 동의 필요. 탭 표시와 무관 |
 | `blocked` | 법적 문서에서 동의 필요. 시트 없이 회원 기능만 차단 |
 | `satisfied` | 서버가 모든 필수 동의 완료 확인. `isMember`만 이때 참 |
-| `load-error`, `forbidden` | 회원 조회의 일시 실패 또는 403 |
+| `load-error`, `forbidden` | 회원 조회의 일시 실패 또는 403. `isRestricted`는 `forbidden`일 때만 참이며, 기다려도 회원이 되지 않는 계정을 판정 중과 구분 |
 | `signup-required`, `signup-load-error` | 세션 없는 가입 대기 또는 대기 조회 일시 실패 |
 
 | 상태 자료 | 수명과 갱신 |
