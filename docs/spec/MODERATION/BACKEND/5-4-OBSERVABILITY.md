@@ -77,6 +77,7 @@ Fluent Bit`"]
 | 일괄 검수 채우기 | 행을 넣은 주기마다<br>`story_publish_backfill_enqueued`, 대상이 없으면 `story_publish_backfill_exhausted` | `inserted`, `skipped_conflict`, `pending_before` |
 | 일괄 검수 정지 | 연속 실패 정지나 마감을 처음 판정한 주기<br>`story_publish_backfill_paused` | `reason` = `CONSECUTIVE_FAILURES`, `DEADLINE`<br>`held_streak` = 연속 보류 건수 |
 | 반려 재사용 | 내용이 같아 AI 없이 반려를 돌려준 커밋 뒤<br>`story_publish_review_reused` | `story_public_id`, `submission_public_id` |
+| 끝난 행 삭제 | 공개 전환이나 내용 수정이 끝난 미승인 수정본 행이나 공개 검수 반려본, 실패본을 지우기 직전, 트랜잭션 안<br>`moderation_finished_submission_removed` | `story_public_id`, `submission_public_id`, `kind`, `status`, `error_code`<br>`issue_rules` = 위반 항목의 사유 분류(`rule`)를 중복 없이 정렬해 쉼표로 이음, 없으면 `-`<br>반려 사유 문장, 폼 내용, 회원 식별자는 기록하지 않음<br>대기 행을 수정본으로 바꿀 때는 끝난 행이 아니라 기록하지 않음 |
 | 작성자 차단 | 새 차단 행 커밋 뒤<br>`author_blocked` | `block_public_id`, `story_public_id`<br>차단한 회원과 작성자 식별자, 닉네임은 기록하지 않음 |
 | 작성자 차단 해제 | 행을 지운 커밋 뒤<br>`author_unblocked` | `block_public_id`, `by` = `BLOCK_ID`, `STORY` |
 | 차단 알림 실패 | Slack 전송 실패나 웹훅 미설정<br>평문 WARN `author_block_notification_failed` | 차단 공개 식별자, 예외 클래스 |
@@ -162,7 +163,7 @@ ORDER BY blocked_count DESC;
 
 | 항목 | 기준 |
 |---|---|
-| 보류 알림 | 보류 전환 커밋 후 Slack Incoming Webhook으로 1회<br>전용 웹훅을 설정하지 않으면 신고 웹훅 사용, 둘 다 없으면 경고 로그 ([2-2 운영 Slack 알림](../../../platform/BACKEND/2-OBSERVABILITY.md#2-2-운영-slack-알림))<br>제목 `*⏸️ 검수 보류 {제출 종류} {보류 사유}*` 뒤에 담당자 멘션<br>메타 `시도 {횟수}회`, 이어서 제출본에 저장한 접수 요청의 플랫폼, 국가, 언어, 버전, 끝에 제출본 상세 링크(`/moderation/submissions/{제출본 공개 식별자}`) |
+| 보류 알림 | 보류 전환 커밋 후 Slack Incoming Webhook으로 1회<br>전용 웹훅을 설정하지 않으면 신고 웹훅 사용, 둘 다 없으면 경고 로그 ([2-2 운영 Slack 알림](../../../platform/BACKEND/2-OBSERVABILITY.md#2-2-운영-slack-알림))<br>제목 `*⏸️ 검수 보류 {제출 종류} {보류 사유}*` 뒤에 담당자 멘션<br>제출 종류는 `CREATE` `생성`, `UPDATE` `수정`, `PUBLISH` `공개 검수`<br>메타 `시도 {횟수}회`, 이어서 제출본에 저장한 접수 요청의 플랫폼, 국가, 언어, 버전, 끝에 제출본 상세 링크(`/moderation/submissions/{제출본 공개 식별자}`) |
 | 일괄 검수 정지 알림 | 연속 실패 정지를 처음 판정했을 때 보류 알림과 같은 웹훅에 1회<br>제목 `*일괄 검수 정지 연속 보류 {N}건*`, 담당자 멘션 |
 | 차단 알림 | 새 차단 커밋 후 비동기로 신고 웹훅에 1회<br>제목 `*작성자 차단 "{기준 스토리 제목 앞 20자}"*`, 관리자 스토리 상세 링크<br>멘션 없음, 차단한 회원의 닉네임과 요청 메타는 싣지 않음 |
 | 정기 보고 | 매일 오전 10시(KST), 지난 24시간 동안 발생한 운영 Sentry 오류 요약 |

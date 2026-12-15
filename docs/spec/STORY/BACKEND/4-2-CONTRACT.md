@@ -1811,7 +1811,7 @@ Content-Length: 204800
 | 400 | `BAD_REQUEST` | 게스트 소유 스토리 |
 | 403 | `FORBIDDEN` | 정지 계정, 소유자가 아닌 요청 |
 | 404 | `NOT_FOUND` | 부재, 삭제, 형식 오류 |
-| 409 | `CONFLICT` | 검수 중인 스토리 |
+| 409 | `CONFLICT` | 검수 중인 스토리<br>종류와 무관하게 대기 중인 제출본이 있으면 해당하며 공개 검수 대기도 포함 ([MODERATION 4-1-14 간편 제작 공개 검수](../../MODERATION/BACKEND/4-1-PIPELINES.md#4-1-14-간편-제작-공개-검수)) |
 
 <details>
 <summary><b>실패 응답 예시</b></summary>
@@ -1852,7 +1852,7 @@ Content-Length: 204800
 | 400 | `BAD_REQUEST` | 게스트 소유 스토리 |
 | 403 | `FORBIDDEN` | 정지 계정, 소유자가 아닌 요청 |
 | 404 | `NOT_FOUND` | 부재, 삭제, 형식 오류 |
-| 409 | `CONFLICT` | 검수 중인 스토리 |
+| 409 | `CONFLICT` | 검수 중인 스토리<br>종류와 무관하게 대기 중인 제출본이 있으면 해당하며 공개 검수 대기도 포함 ([MODERATION 4-1-14 간편 제작 공개 검수](../../MODERATION/BACKEND/4-1-PIPELINES.md#4-1-14-간편-제작-공개-검수)) |
 
 <details>
 <summary><b>실패 응답 예시</b></summary>
