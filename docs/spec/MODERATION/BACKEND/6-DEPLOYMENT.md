@@ -151,7 +151,7 @@ AI 클라이언트의 스텁 여부는 환경 변수 없이 설정 파일이 정
 | 2 | 비용 계산 | 예상 비용 = 대상 수 × 건당 비용 × 2(재시도 여유)<br>건당 비용 = Langfuse 검수 모델 호출의 평균 입력 토큰 × 입력 단가 + 평균 출력 토큰 × 출력 단가<br>운영 검수 모델은 manyak-ai 운영 env에 `MODERATION_MODEL`, `MODERATION_FALLBACK_MODEL` 키가 있는지로 확인하고 없으면 코드 기본값의 단가를 씀(값은 보지 않음) |
 | 3 | 켜기 승인 | 예상 비용 10달러 이하면 CTO가, 넘으면 대표님이 승인<br>2026-12-15 CTO 승인, 대상 457건, 예상 6.6달러(재시도 여유 2배 포함) |
 | 4 | 처리 시간 확인 | 예상 시간 = 대상 수 ÷ 상한 × (평균 실행 시간 + 채우기 주기의 평균 대기 30초)<br>24시간을 넘을 것 같으면 실행 전에 CPO에 알리고 마감까지 처리하지 못한 대상은 다음 실행으로 나눔 |
-| 5 | 시점 | 서버 운영 배포가 끝나 이전 컨테이너가 모두 내려간 뒤 평일 오전에 켬<br>밤을 넘겨도 됨. 결과 전까지 공개가 유지되므로 마감(켠 시각부터 24시간) 안에 끝나면 충분하며 CPO의 하루 상한 조건과 같음 |
+| 5 | 시점 | 서버 운영 배포가 끝나 이전 컨테이너가 모두 내려간 뒤 평일 오전에 켬<br>밤을 넘겨도 됨. 결과 전까지 공개가 유지되므로 마감(켠 시각부터 24시간) 안에 끝나면 충분하며 CPO의 하루 상한 조건과 같음<br>켜기 직전 SRE가 운영 집계 쿼리 1, 2를 다시 실행해 대상 수를 확인하고 시작 |
 | 6 | 설정 변경 | 켜고 끄는 운영 env 변경과 재배포는 SRE가 하고, 운영 배포 자체는 대표님 승인 범위<br>운영 설정 변경 승인 대상<br>다른 서버 릴리스와 겹치지 않는 별도 단계로 함<br>`deploy.sh sync`는 그 시점 dev의 `services/server.env`를 그대로 올리므로 운영 값과 dev 값을 비교해 일괄 검수 키(켜기, 마감) 외의 차이가 없을 때만 진행 |
 | 7 | 진행 확인 | 6-7의 일괄 검수 행으로 판단<br>정지 조건이면 끄고 재배포 |
 | 8 | 비용 재계산 | 처음 50건이 끝나면 Langfuse 실측 건당 비용으로 전체 대상의 총액을 다시 계산하고 대체 모델 호출 비율도 함께 봄<br>10달러를 넘을 것 같으면 설정을 끄고 CTO에게 올림 |
@@ -209,7 +209,7 @@ AI 클라이언트의 스텁 여부는 환경 변수 없이 설정 파일이 정
 | 잘못 승인된 제출본 | 되돌리기 없음 | 관리자가 관리자 API로 공개 중단 |
 | 잘못된 공개 중단 | 관리자 해제 경로 없음 | 소유자가 수정 요청으로 다시 검수를 받음 |
 | 공개 검수 동작 오류(1순위) | 공개 검수 설정을 끄고 재배포 | 새 간편 제작본이 검수 없이 공개됨<br>차단 제외와 이미 저장된 데이터는 그대로 |
-| 차단과 공개 검수 도입 후 이전 이미지로 되돌리기(최후 수단) | 대표님 승인 뒤 SRE가 아래 절차로 종류 `PUBLISH` 행을 백업하고 지운 뒤 이전 이미지 재배포<br>`user_blocks`는 남겨 둠 | 롤백 비용: 검수 대기 중인 간편 제작 공개본이 다시 노출되고 차단 제외가 사라짐<br>이전 이미지는 `PUBLISH` 행과 회원이 없는 행을 읽지 못해 폴러, 보류 목록, 관리자 제출본 조회가 실패하므로 지워야 함<br>`REQUIRED`, `REJECTED` 스토리는 이전 이미지가 공개로 바꾸려 하면 체크 제약 위반이라 표시를 지움 |
+| 차단과 공개 검수 도입 후 이전 이미지로 되돌리기(최후 수단) | 대표님 승인 뒤 SRE가 아래 절차로 종류 `PUBLISH` 행을 백업하고 지운 뒤 이전 이미지 재배포<br>`user_blocks`는 남겨 둠 | 롤백 비용: 검수 대기 중인 간편 제작 공개본이 다시 노출되고 차단 제외가 사라짐<br>이전 이미지는 `PUBLISH` 행과 회원이 없는 행을 읽지 못해 폴러, 보류 목록, 관리자 제출본 조회가 실패하므로 지워야 함<br>`REQUIRED`, `REJECTED` 스토리는 이전 이미지가 공개로 바꾸려 하면 체크 제약 위반이라 표시를 지움<br>그래서 반려된 간편 제작본의 재공개가 막히지 않음 |
 | 일괄 검수 비용 초과 | 설정을 끄고 재배포 | 이미 넣은 행은 실행됨<br>남은 대기 행을 지우면 그 스토리는 다음 일괄 검수 때 다시 대상 |
 | 설정 오류 | 잘못된 값을 이전 값으로 복구 후 서비스 재배포 | 이미지 복원만으로 설정은 복원되지 않음 |
 
@@ -218,7 +218,7 @@ AI 클라이언트의 스텁 여부는 환경 변수 없이 설정 파일이 정
 
 <br>
 
-운영 쓰기이므로 대표님 승인 뒤 SRE가 실행한다. 일괄 검수와 공개 검수를 먼저 끄고 재배포해 새 행이 생기지 않게 한다.
+운영 쓰기이므로 대표님 승인 뒤 SRE가 실행한다. 일괄 검수와 공개 검수를 먼저 끄고 재배포해 새 행이 생기지 않게 한다. 운영 DB는 `manyak-postgres` 컨테이너 안에서만 접속한다. 1)과 2)는 읽기 전용 역할로 실행하고, 3)과 4)의 삭제와 정리는 읽기 전용 역할로 할 수 없으므로 쓰기 역할(앱 계정)로 실행한다.
 
 ```sql
 -- 1) 삭제 전 건수
@@ -227,9 +227,13 @@ SELECT publish_review_status, count(*) FROM stories WHERE publish_review_status 
 ```
 
 ```bash
-# 2) 대상 행 백업(읽기 전용 덤프, 파일은 운영 호스트의 백업 위치에 둠)
-psql "$DATABASE_URL" -c "\copy (SELECT * FROM story_submissions WHERE kind = 'PUBLISH') TO 'publish_rows.csv' CSV HEADER"
-psql "$DATABASE_URL" -c "\copy (SELECT id, publish_review_status FROM stories WHERE publish_review_status IS NOT NULL) TO 'publish_flags.csv' CSV HEADER"
+# 2) 대상 행 백업(읽기 전용 역할, 컨테이너의 표준 출력을 호스트 파일로 받음)
+sudo docker exec -i manyak-postgres psql -X -U manyak_readonly -d manyak \
+  -c "\copy (SELECT * FROM story_submissions WHERE kind = 'PUBLISH') TO STDOUT CSV HEADER" \
+  > <호스트 백업 경로>/publish_rows.csv
+sudo docker exec -i manyak-postgres psql -X -U manyak_readonly -d manyak \
+  -c "\copy (SELECT id, publish_review_status FROM stories WHERE publish_review_status IS NOT NULL) TO STDOUT CSV HEADER" \
+  > <호스트 백업 경로>/publish_flags.csv
 ```
 
 ```sql
