@@ -272,8 +272,9 @@ erDiagram
 | `taken_down_at` | timestamptz | CHECK 공개 중단 두 컬럼이 함께 NULL이거나 함께 NOT NULL이면서 `visibility`가 `PRIVATE` | 관리자의 공개 중단 시각<br>기록과 해제 규칙은 MODERATION |
 | `takedown_reason` | varchar(30) | CHECK `SEXUAL_CONTENT` `COPYRIGHT_INFRINGEMENT` `HATE_SPEECH` `ETC` | 공개 중단 사유 분류 |
 | `takedown_reason_detail` | varchar(100) | CHECK `takedown_reason`이 `ETC`일 때만 NOT NULL | 사유 분류가 기타일 때 관리자가 입력한 사유<br>소유자 알림에 보임 |
+| `publish_review_status` | varchar(20) | CHECK `PENDING` `REQUIRED` `REJECTED`<br>CHECK `REQUIRED`나 `REJECTED`면 `visibility`가 `PRIVATE` | 간편 제작 공개 검수 표시<br>값이 있으면 공개 여부가 거짓<br>기록과 해제 규칙은 MODERATION ([MODERATION 4-1-14 간편 제작 공개 검수](../../MODERATION/BACKEND/4-1-PIPELINES.md#4-1-14-간편-제작-공개-검수)) |
 
-인덱스는 `idx_stories_user_created (user_id, created_at DESC, id DESC) WHERE deleted_at IS NULL` 하나다.
+인덱스는 `idx_stories_user_created (user_id, created_at DESC, id DESC) WHERE deleted_at IS NULL` 하나다. 공개 검수 표시는 공개 목록 조건에 `IS NULL`로 더해지며 값이 있는 행이 적어 별도 인덱스를 두지 않는다. 차단 제외의 NOT EXISTS는 MODERATION의 `user_blocks` 쌍 유니크 인덱스를 쓴다.
 
 <br>
 

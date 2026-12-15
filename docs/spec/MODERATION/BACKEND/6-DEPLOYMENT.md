@@ -10,14 +10,14 @@
 
 ### 6-1 배포 단위와 의존성
 
-배포 단위는 서버 컨테이너 하나다. MODERATION만 따로 배포하지 않는다. 폴러와 실행기는 서버 프로세스 안에서 실행된다. 이 도메인이 기동과 처리에 쓰는 의존 대상은 다음과 같다.
+배포 단위는 서버 컨테이너 하나다. MODERATION만 따로 배포하지 않는다. 폴러, 실행기와 일괄 검수 채우기 작업은 서버 프로세스 안에서 실행된다. 이 도메인이 기동과 처리에 쓰는 의존 대상은 다음과 같다.
 
 | 의존 대상 | 내용 | MODERATION 도메인이 쓰는 것 |
 |---|---|---|
-| PostgreSQL | 기동 시 마이그레이션 적용 | 제출본 테이블 |
+| PostgreSQL | 기동 시 마이그레이션 적용 | 제출본 테이블, 차단 테이블, 스토리의 공개 검수 표시 |
 | AI 서버 | 운영 호스트의 별도 컨테이너 | 검수 요청<br>스텁이면 불필요 |
 | 이미지 저장소(Cloudflare R2) | Cloudflare에서 관리(terraform 밖) | 업로드 원본 HEAD와 검수용 복사 |
-| Slack | Incoming Webhook | 보류 알림 |
+| Slack | Incoming Webhook | 보류 알림, 차단 알림 |
 | 관측 서버 | 트레이스 수신 | 트레이스 전송 |
 
 <br>
@@ -30,10 +30,12 @@
 | 임대 | AI 시간 제한과 같거나 짧으면 기동 실패 |
 | 재시도 간격 | 양수 기간 정확히 두 개가 아니면 기동 실패 |
 | 용량 예산 | 0 이하이면 기동 실패 |
+| 일괄 검수 상한 | 1 미만이거나 슬롯 수 이상이면 기동 실패 |
+| 일괄 검수 마감, 연속 실패 기준 | 일괄 검수를 켰는데 마감이 비었거나 지금부터 24시간을 넘거나, 연속 실패 기준이 1 미만이면 기동 실패 |
 | PostgreSQL | 연결할 수 없으면 기동 실패 |
 | AI 서버 | 호출 실패와 시간 초과는 실행 실패로 분류해 재시도 판정 |
 | 이미지 저장소 버킷 | 이미지가 있는 요청은 저장소 미설정 시 사용 불가로 응답하고 제출본을 만들지 않음<br>복사 실패는 실행 실패로 분류 |
-| Slack 웹훅 | 비어 있으면 보류 알림 대신 경고 로그 |
+| Slack 웹훅 | 비어 있으면 보류 알림과 차단 알림 대신 경고 로그 |
 | 관측 서버 | 추적을 켜고 주소가 비면 기동 실패<br>추적이 꺼지면 스팬을 만들되 전송하지 않음 |
 
 <br>
@@ -74,16 +76,29 @@ AI 클라이언트의 스텁 여부는 환경 변수 없이 설정 파일이 정
 
 <br>
 
-**2. 보류 알림**
+**2. 일괄 검수**
+
+| 이름 | 기본값 | 주입 출처 | 비고 |
+|---|---|---|---|
+| `MANYAK_MODERATION_PUBLISH_REVIEW_ENABLED` | `true` | 주입 없음, 끌 때만 운영 `services/server.env`에 추가 | 공개 검수 기능 설정<br>끄면 새 공개 검수 접수와 일괄 검수를 멈추고 공개 판정이 공개 검수 표시를 무시함<br>복구의 1순위 수단 |
+| `MANYAK_MODERATION_PUBLISH_BACKFILL_ENABLED` | `false` | 실행할 때 운영 `services/server.env`에 추가 | 켜면 채우기 작업이 주기마다 대상을 넣음<br>끝나면 끄고 재배포 |
+| `MANYAK_MODERATION_PUBLISH_BACKFILL_MAX_PENDING` | `2` | 주입 없음 | 대기 중 일괄 검수 행의 상한<br>1 이상, 슬롯 수 미만 |
+| `MANYAK_MODERATION_PUBLISH_BACKFILL_DEADLINE` | 빈 값 | 켤 때 운영 `services/server.env`에 함께 추가 | 넣기를 멈추는 시각(ISO 8601)<br>켜는 시각부터 24시간 이내 |
+| `MANYAK_MODERATION_PUBLISH_BACKFILL_FAILURE_STREAK` | `5` | 주입 없음 | 연속 실패 정지 기준 N<br>5인 근거: 상한 2에서 두 번 연속 채운 행이 모두 보류되고 한 건 더 보류되면 개별 스토리 문제보다 공통 장애일 가능성이 높고, 그때까지 쓴 호출은 재시도 포함 최대 15회 |
+| `MANYAK_MODERATION_PUBLISH_BACKFILL_INTERVAL` | `60000` | 주입 없음 | 밀리초 |
+
+<br>
+
+**3. 보류 알림과 차단 알림**
 
 | 이름 | 기본값 | 주입 출처 | 비고 |
 |---|---|---|---|
 | `MANYAK_SLACK_MODERATION_WEBHOOK_URL` | 빈 값 | 주입 없음 | 설정하지 않으면 아래 신고 웹훅을 사용<br>빈 값으로 설정하면 경고 로그만 기록 |
-| `MANYAK_SLACK_REPORT_WEBHOOK_URL` | 빈 값 | 운영 호스트 비밀값 파일 | 개발은 비어 있어 보류 알림 대신 경고 로그만 남음 |
+| `MANYAK_SLACK_REPORT_WEBHOOK_URL` | 빈 값 | 운영 호스트 비밀값 파일 | 신고 알림과 차단 알림이 쓰는 웹훅<br>개발은 비어 있어 보류 알림과 차단 알림 대신 경고 로그만 남음 |
 
 <br>
 
-**3. 관측**
+**4. 관측**
 
 | 이름 | 기본값 | 주입 출처 | 비고 |
 |---|---|---|---|
@@ -103,8 +118,11 @@ AI 클라이언트의 스텁 여부는 환경 변수 없이 설정 파일이 정
 | 시간 설정 | 임대가 AI 시간 제한보다 길고 AI 시간 제한이 AI 서버의 요청 제한보다 길어야 함 | 기동 시 검증 |
 | 와이어 계약 변경 | 제출본 응답이 바뀌면 웹과 앱의 처리를 함께 배포 | 수동 검토 |
 | 공개 중단 동반 배포 | 알림 서비스가 `STORY_TAKEN_DOWN` 시나리오를 받도록 서버보다 먼저 배포 ([NOTIFICATION 6-4 배포 조건](../../NOTIFICATION/BACKEND/6-DEPLOYMENT.md#6-4-배포-조건))<br>관리자 웹의 공개 중단 화면은 서버 뒤에 배포 | 수동 검토 |
+| 차단과 공개 검수 동반 배포 | 알림 서비스는 바꾸지 않음<br>공개 검수 완료 알림은 기존 검수 완료 시나리오를 씀<br>클라이언트는 바꾸지 않아도 됨 | 수동 검토 |
+| 일괄 검수 실행 | 6-5의 일괄 검수 실행 절차를 따름<br>서버 릴리스와 겹치지 않는 별도 단계 | 수동 검토 |
+| 롤백 비용 | 이전 이미지로 되돌리면 검수 대기 중인 간편 제작 공개본이 다시 노출되고 차단 제외가 사라짐<br>그래서 공개 검수 문제는 설정 끄기가 1순위, 이미지 롤백은 최후 수단 | 수동 검토 |
 | 컬럼 제거 | 해당 컬럼을 읽는 구버전 컨테이너가 사라진 다음 릴리스에서 제거 | 수동 검토 |
-| 마이그레이션 | 기동 시 실행하므로 새 마이그레이션은 해당 코드보다 먼저 적용<br>재실행해도 같은 결과 | 기동 시 자동 적용<br>마이그레이션 경로 변경 PR은 `tbls lint`와 `dbdoc/` 비교를 CI에서 자동 실행 |
+| 마이그레이션 | 기동 시 실행하므로 새 마이그레이션은 해당 코드보다 먼저 적용<br>재실행해도 같은 결과<br>차단과 공개 검수는 추가만 하는 단계로 나눔 | 기동 시 자동 적용<br>마이그레이션 경로 변경 PR은 `tbls lint`와 `dbdoc/` 비교를 CI에서 자동 실행 |
 | 코드 테스트 | 전체 테스트 통과 | CI 자동 |
 | 컨테이너 기동 | 컨테이너 헬스체크와 `/actuator/health` `UP` | CI 자동<br>AI 서버 호출과 이미지 저장소 복사는 검사하지 않음 |
 
@@ -117,9 +135,27 @@ AI 클라이언트의 스텁 여부는 환경 변수 없이 설정 파일이 정
 | 슬롯 수, 임대, 시간 제한, 재시도 간격, 용량 예산 | 환경 변수 추가 후 서비스 재배포 | 기동 로그에 설정 검증 오류 없음 |
 | 폴링 중지 | 환경 변수 변경 후 서비스 재배포 | 대기본이 선점되지 않음 |
 | 보류 웹훅 | 호스트 비밀값 파일 변경 후 서비스 재배포 | 다음 보류 알림 수신 |
+| 일괄 검수 시작과 중지 | 아래 실행 절차 | 시작이면 `story_publish_backfill_enqueued` 로그, 중지면 새 일괄 검수 행이 생기지 않음 |
+| 공개 검수 끄기 | 운영 설정 변경 승인 뒤 `services/server.env`에 끄기 값을 넣고 `deploy.sh sync`와 재배포 | 새 간편 제작 공개 완성이 바로 목록에 나옴, `story_publish_review_requested`가 생기지 않음 |
 | 보류 해제 | 관리자 API<br>재배포 없음 | 다음 폴링에서 선점, 보류 목록에서 사라짐, 감사 로그 |
 | 공개 중단 | 관리자 API<br>재배포 없음 | 스토리가 비공개이고 감사 로그와 소유자 알림 내역이 생김 |
 | 추적과 지표 전송 | `services/<서비스>.env` 변경 후 `deploy.sh sync`와 재배포 | |
+
+<br>
+
+**일괄 검수 실행 절차**
+
+| 순서 | 작업 | 기준과 승인 |
+|---|---|---|
+| 1 | 운영 집계 | SRE가 4-1-15의 쿼리 1~3을 읽기 전용으로 실행하고 결과를 PR과 Jira에 기록 |
+| 2 | 비용 계산 | 예상 비용 = 대상 수 × 건당 비용 × 2(재시도 여유)<br>건당 비용 = Langfuse 검수 모델 호출의 평균 입력 토큰 × 입력 단가 + 평균 출력 토큰 × 출력 단가<br>운영 검수 모델은 manyak-ai 운영 env에 `MODERATION_MODEL`, `MODERATION_FALLBACK_MODEL` 키가 있는지로 확인하고 없으면 코드 기본값의 단가를 씀(값은 보지 않음) |
+| 3 | 켜기 승인 | 예상 비용 10달러 이하면 CTO가, 넘으면 대표님이 승인<br>2026-12-15 CTO 승인, 대상 457건, 예상 6.6달러(재시도 여유 2배 포함) |
+| 4 | 처리 시간 확인 | 예상 시간 = 대상 수 ÷ 상한 × (평균 실행 시간 + 채우기 주기의 평균 대기 30초)<br>24시간을 넘을 것 같으면 실행 전에 CPO에 알리고 마감까지 처리하지 못한 대상은 다음 실행으로 나눔 |
+| 5 | 시점 | 서버 운영 배포가 끝나 이전 컨테이너가 모두 내려간 뒤 평일 오전에 켬<br>밤을 넘겨도 됨. 결과 전까지 공개가 유지되므로 마감(켠 시각부터 24시간) 안에 끝나면 충분하며 CPO의 하루 상한 조건과 같음<br>켜기 직전 SRE가 운영 집계 쿼리 1, 2를 다시 실행해 대상 수를 확인하고 시작 |
+| 6 | 설정 변경 | 켜고 끄는 운영 env 변경과 재배포는 SRE가 하고, 운영 배포 자체는 대표님 승인 범위<br>운영 설정 변경 승인 대상<br>다른 서버 릴리스와 겹치지 않는 별도 단계로 함<br>`deploy.sh sync`는 그 시점 dev의 `services/server.env`를 그대로 올리므로 운영 값과 dev 값을 비교해 일괄 검수 키(켜기, 마감) 외의 차이가 없을 때만 진행 |
+| 7 | 진행 확인 | 6-7의 일괄 검수 행으로 판단<br>정지 조건이면 끄고 재배포 |
+| 8 | 비용 재계산 | 처음 50건이 끝나면 Langfuse 실측 건당 비용으로 전체 대상의 총액을 다시 계산하고 대체 모델 호출 비율도 함께 봄<br>10달러를 넘을 것 같으면 설정을 끄고 CTO에게 올림 |
+| 9 | 끄기 | 대상 소진이나 마감 뒤 SRE가 켜기 값을 지우고 같은 방식으로 재배포 |
 
 <br>
 
@@ -136,7 +172,22 @@ AI 클라이언트의 스텁 여부는 환경 변수 없이 설정 파일이 정
 
 <br>
 
-**2. 진행 중인 요청**
+**2. 차단과 공개 검수의 마이그레이션**
+
+모두 추가만 하므로 이전 이미지가 새 스키마에서 그대로 동작한다. 작성 시점의 최신 버전은 V134이며 번호는 구현 때 이어서 붙인다.
+
+| 순서 | 내용 | 이전 이미지에 대한 영향 |
+|---|---|---|
+| 1 | `user_blocks` 테이블과 인덱스 생성 | 읽지 않음 |
+| 2 | `stories.publish_review_status` 컬럼과 값, 공개 범위 체크 제약 추가 | 읽지 않음<br>체크 제약은 값이 없는 행에 영향 없음 |
+| 3 | `story_submissions.kind` 체크 제약에 `PUBLISH` 추가, `user_id` NOT NULL을 종류 조건 체크 제약으로 바꿈<br>`content_hash`, `backfill` 컬럼과 체크 추가, 선점 인덱스를 `backfill` 포함으로 교체 | 이전 이미지는 `PUBLISH` 행과 회원이 없는 행을 만들지 않음<br>새 컬럼은 기본값과 NULL로 이전 이미지의 삽입에 영향 없음 |
+| 4 | 검수받지 않은 간편 제작 비공개본의 표시를 `REQUIRED`로 채움<br>`publish_review_status IS NULL` 조건이라 다시 실행해도 이미 채운 행과 승인으로 지운 행(승인 제출본이 있어 제외)을 건드리지 않음 | 롤링 교체 중 이전 컨테이너가 이 스토리를 공개로 바꾸면 체크 제약 위반으로 500<br>교체가 끝나면 새 컨테이너가 처리하며 다시 요청하면 됨 |
+
+롤링 교체 중 새 컨테이너가 만든 공개 검수 행을 이전 컨테이너의 폴러가 선점하면 제출본을 읽을 때 종류 `PUBLISH`나 빈 회원을 엔티티로 바꾸지 못해 예외가 난다. 이 예외는 실행기의 바깥 처리에서 `moderation_execution_deferred` 경고만 남기고 제출본 상태를 바꾸지 않는다(manyak-server `story/submission/SubmissionExecution.kt:51`의 시작 조회, `:68`의 바깥 catch, `StorySubmission.kt:15` 종류 enum). 그래서 행은 대기로 남고 임대 만료(300초) 뒤 새 컨테이너가 다시 선점하며 실패나 비공개 전환으로 가지 않는다. 같은 이유로 이전 컨테이너의 보류 목록과 관리자 제출본 조회는 이 행이 있는 동안 500일 수 있다. 이전 컨테이너가 없어질 때까지 일괄 검수를 켜지 않는다.
+
+<br>
+
+**3. 진행 중인 요청**
 
 | 상황 | 처리와 한계 |
 |---|---|
@@ -145,7 +196,7 @@ AI 클라이언트의 스텁 여부는 환경 변수 없이 설정 파일이 정
 
 <br>
 
-**3. 복구**
+**4. 복구**
 
 자동 복구가 실행돼도 서비스가 정상으로 돌아오지 않았을 수 있으므로 실제 서버 상태를 확인한다.
 
@@ -157,7 +208,62 @@ AI 클라이언트의 스텁 여부는 환경 변수 없이 설정 파일이 정
 | AI 서버 장애로 보류 누적 | 원인 해결 뒤 관리자 API로 건별 해제 | 해제 전까지 사용자에게는 대기 상태 |
 | 잘못 승인된 제출본 | 되돌리기 없음 | 관리자가 관리자 API로 공개 중단 |
 | 잘못된 공개 중단 | 관리자 해제 경로 없음 | 소유자가 수정 요청으로 다시 검수를 받음 |
+| 공개 검수 동작 오류(1순위) | 공개 검수 설정을 끄고 재배포 | 새 간편 제작본이 검수 없이 공개됨<br>차단 제외와 이미 저장된 데이터는 그대로 |
+| 차단과 공개 검수 도입 후 이전 이미지로 되돌리기(최후 수단) | 대표님 승인 뒤 SRE가 아래 절차로 종류 `PUBLISH` 행을 백업하고 지운 뒤 이전 이미지 재배포<br>`user_blocks`는 남겨 둠 | 롤백 비용: 검수 대기 중인 간편 제작 공개본이 다시 노출되고 차단 제외가 사라짐<br>이전 이미지는 `PUBLISH` 행과 회원이 없는 행을 읽지 못해 폴러, 보류 목록, 관리자 제출본 조회가 실패하므로 지워야 함<br>`REQUIRED`, `REJECTED` 스토리는 이전 이미지가 공개로 바꾸려 하면 체크 제약 위반이라 표시를 지움<br>그래서 반려된 간편 제작본의 재공개가 막히지 않음 |
+| 일괄 검수 비용 초과 | 설정을 끄고 재배포 | 이미 넣은 행은 실행됨<br>남은 대기 행을 지우면 그 스토리는 다음 일괄 검수 때 다시 대상 |
 | 설정 오류 | 잘못된 값을 이전 값으로 복구 후 서비스 재배포 | 이미지 복원만으로 설정은 복원되지 않음 |
+
+<details>
+<summary><b>이전 이미지 롤백의 운영 DB 절차</b></summary>
+
+<br>
+
+운영 쓰기이므로 대표님 승인 뒤 SRE가 실행한다. 일괄 검수와 공개 검수를 먼저 끄고 재배포해 새 행이 생기지 않게 한다. 운영 DB는 `manyak-postgres` 컨테이너 안에서만 접속한다. 1)과 2)는 읽기 전용 역할로 실행하고, 3)과 4)의 삭제와 정리는 읽기 전용 역할로 할 수 없으므로 쓰기 역할(앱 계정)로 실행한다.
+
+```sql
+-- 1) 삭제 전 건수
+SELECT status, backfill, count(*) FROM story_submissions WHERE kind = 'PUBLISH' GROUP BY 1, 2;
+SELECT publish_review_status, count(*) FROM stories WHERE publish_review_status IS NOT NULL GROUP BY 1;
+```
+
+```bash
+# 2) 대상 행 백업(읽기 전용 역할, 컨테이너의 표준 출력을 호스트 파일로 받음)
+sudo docker exec -i manyak-postgres psql -X -U manyak_readonly -d manyak \
+  -c "\copy (SELECT * FROM story_submissions WHERE kind = 'PUBLISH') TO STDOUT CSV HEADER" \
+  > <호스트 백업 경로>/publish_rows.csv
+sudo docker exec -i manyak-postgres psql -X -U manyak_readonly -d manyak \
+  -c "\copy (SELECT id, publish_review_status FROM stories WHERE publish_review_status IS NOT NULL) TO STDOUT CSV HEADER" \
+  > <호스트 백업 경로>/publish_flags.csv
+```
+
+```sql
+-- 3) 한 트랜잭션에서 삭제와 표시 정리, 1)의 건수와 영향 행 수가 같을 때만 COMMIT
+BEGIN;
+DELETE FROM story_submissions WHERE kind = 'PUBLISH';
+UPDATE stories SET publish_review_status = NULL
+WHERE publish_review_status IN ('REQUIRED', 'REJECTED');
+COMMIT;
+```
+
+이전 이미지는 `PENDING` 표시를 읽지 않으므로 남겨 둔다. 다시 새 이미지로 올릴 때는 행이 없는 `PENDING` 표시를 지워 일괄 검수 대상으로 돌린다. `REQUIRED`는 마이그레이션 4의 조건으로 다시 채운다.
+
+```sql
+-- 4) 새 이미지 재배포 뒤
+BEGIN;
+UPDATE stories s SET publish_review_status = NULL
+WHERE s.publish_review_status = 'PENDING'
+  AND NOT EXISTS (SELECT 1 FROM story_submissions m
+                  WHERE m.story_id = s.id AND m.kind IN ('PUBLISH', 'UPDATE') AND m.status = 'PENDING');
+UPDATE stories s SET publish_review_status = 'REQUIRED'
+WHERE s.visibility = 'PRIVATE' AND s.deleted_at IS NULL AND s.publish_review_status IS NULL
+  AND EXISTS (SELECT 1 FROM story_creation_sessions c
+              WHERE c.story_id = s.id AND c.status = 'STORY_CREATED')
+  AND NOT EXISTS (SELECT 1 FROM story_submissions m
+                  WHERE m.story_id = s.id AND m.status = 'APPROVED');
+COMMIT;
+```
+
+</details>
 
 <br>
 
@@ -170,6 +276,12 @@ AI 클라이언트의 스텁 여부는 환경 변수 없이 설정 파일이 정
 | 실행 | 로그 `moderation_execution_failed` | 배포 전과 같은 수준 |
 | 접수 | 요청 로그의 `/api/v1/stories/general`, `/api/v1/stories/submissions` 상태 분포 | 5xx 없음 |
 | 보류 | 제출본 테이블의 보류 행 | 늘지 않음 |
+| 공개 검수 | 간편 제작 완성 뒤 `story_publish_review_requested`, 종류 `PUBLISH` 행의 상태 분포 | 공개 완성마다 행이 생기고 폴링 주기 안에 선점됨 |
+| 일괄 검수 남은 대상 | 4-1-15 운영 집계 쿼리 1에서 2를 뺀 수 | 실행 중 줄어듦 |
+| 일괄 검수 결과 | 4-1-15 운영 집계 쿼리 4의 승인, 반려, 보류, 대기 건수, `story_publish_backfill_paused` 로그 | 실패 0(일괄 검수 행은 실패로 끝나지 않음)<br>보류 0, 하나라도 있으면 원인 확인<br>반려율이 최근 30일 일반 제작 반려율의 범위 안<br>정지 로그가 나오면 끄고 원인 확인 |
+| 일괄 검수 비용 | Langfuse 검수 모델 호출을 일괄 검수 행 식별자로 거른 토큰 합계 | 예상 비용 이하 |
+| 작성자 차단 | 요청 로그의 `/api/v1/stories/{storyId}/author-block`, `/api/v1/users/me/blocks` 상태 분포, 운영 Slack 차단 알림 | 5xx 없음 |
+| 조회 경로 | 요청 로그의 `/api/v1/stories`, `/api/v1/stories/explore`, `/api/v1/stories/home`, `/api/v1/stories/search` 지연 | 배포 전과 같은 수준 |
 
 <br>
 
@@ -181,4 +293,6 @@ AI 클라이언트의 스텁 여부는 환경 변수 없이 설정 파일이 정
 | 대기본이 선점되지 않음 | 제출본 테이블, 폴링 설정 | 폴링이 꺼졌거나 보류 또는 예약 상태인지 확인 |
 | 실행이 전부 실패 | 로그 `moderation_execution_failed`의 예외 클래스와 HTTP 상태 | 연결 실패면 AI 주소와 보안 그룹<br>시간 초과면 AI 서버 상태<br>4xx면 AI 계약 불일치 |
 | 보류가 늘어남 | 보류 알림<br>관리자 보류 목록의 사유 코드 | 사유 코드별로 AI 서버와 이미지 저장소 확인 후 관리자 API로 해제 |
+| 일괄 검수 행이 늘지 않음 | 설정 값, 로그 `story_publish_backfill_enqueued`, `story_publish_backfill_paused`, 대기 중 일괄 검수 행 수 | 꺼져 있거나 상한에 찼는지, 마감이 지났는지, 연속 실패로 정지했는지, 대상이 남았는지 운영 집계 쿼리로 확인<br>연속 실패면 보류 원인을 조치하고 관리자 API로 해제하면 다시 넣음 |
+| 간편 제작 공개본이 목록에 나오지 않음 | 스토리의 공개 검수 표시, 종류 `PUBLISH` 행의 상태 | 대기나 보류면 정상 동작<br>보류면 원인 조치 뒤 해제 |
 | 승인이 반영되지 않음 | 제출본 `errorCode` `APPLY_FAILED`, 요청 로그 | 적용 단계의 검증 규칙과 접수 검증의 차이 확인 |

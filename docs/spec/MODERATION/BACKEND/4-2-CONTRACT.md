@@ -1,6 +1,6 @@
 # 4-2 계약
 
-이 문서는 MODERATION 도메인의 클라이언트 API, 관리자 API와 다른 도메인과의 경계를 정한다.
+이 문서는 MODERATION 도메인의 클라이언트 API, 관리자 API, 작성자 차단 API와 다른 도메인과의 경계를 정한다.
 
 접수 요청의 본문과 실패 조건은 STORY 세트의 등록과 수정 계약에, 처리 순서와 판정 규칙은 처리 흐름에, 앱 코드 전체 목록과 복구는 오류 처리에, 관리자 토큰과 권한 판정은 관리자 계약에 있다. ([STORY 4-2-15 일반 제작 등록](../../STORY/BACKEND/4-2-CONTRACT.md#4-2-15-일반-제작-등록), [STORY 4-2-17 스토리 수정](../../STORY/BACKEND/4-2-CONTRACT.md#4-2-17-스토리-수정), [4-1 처리 흐름](4-1-PIPELINES.md), [5-3-2 앱 코드](5-3-ERROR-HANDLING.md#5-3-2-앱-코드), [ADMIN 4-2-1 공통 규칙과 헤더](../../ADMIN/BACKEND/4-2-CONTRACT.md#4-2-1-공통-규칙과-헤더))
 
@@ -15,7 +15,7 @@
 | 경로 | `/api/v1`을 생략해 적음 |
 | JSON 필드 이름 | camelCase |
 | 시각 | ISO 8601 UTC 문자열 |
-| 식별자 | 제출본, 스토리, 회원은 UUID 공개 식별자<br>내부 PK와 임대는 노출하지 않음<br>회차와 재시도 상태는 관리자 API에만 노출 |
+| 식별자 | 제출본, 스토리, 회원, 차단은 UUID 공개 식별자<br>내부 PK와 임대는 노출하지 않음<br>회차와 재시도 상태는 관리자 API에만 노출<br>작성자 차단 API는 작성자의 회원 식별자를 요청과 응답에 쓰지 않음 |
 | 사유 | 관리자 변경 작업의 요청 본문에 `reason` 필수<br>공개 중단은 `reason` 대신 사유 분류 `reasonCode`가 필수이고 `ETC`면 입력 사유 `reasonDetail`도 필수이며 메모 `memo`는 선택 |
 | 위치 | 위반 항목과 이미지 오류의 `path`는 응답 폼 기준의 필드 경로<br>배열 인덱스는 0부터 |
 | 예시 값 | 모든 예시는 구조를 설명하기 위한 가상 값 |
@@ -47,6 +47,7 @@
 |---|---|---|
 | 제출본 상세, 미승인 목록 | 처리 | 401 |
 | 재제출, 취소 | 403 | 401 |
+| 작성자 차단, 차단 해제, 내 차단 목록 | 처리 | 401 |
 
 <br>
 
@@ -87,7 +88,7 @@
 |---|---|---|
 | `submissionId` | `string` | 제출본 공개 식별자 |
 | `storyId` | `string / null` | 수정 대상 또는 승인 시 생성된 스토리 공개 식별자<br>승인 전 등록은 `null` |
-| `kind` | `string` | `CREATE`, `UPDATE` |
+| `kind` | `string` | `CREATE`, `UPDATE`<br>공개 검수(`PUBLISH`) 행은 회원 응답에 싣지 않음 |
 | `payload` | `object` | 복원한 전체 폼<br>승인본은 접수 시점 폼, 미승인 등록본은 요청 원본, 미승인 수정본은 현재 스토리에 입력을 적용한 폼<br>등록본은 등록 요청 본문에 이미지 URL과 검수 상태를 추가한 구조<br>등록본의 새 항목에는 `id`가 없으며 `thumbnailObjectKey`는 유지됨<br>수정본은 STORY 수정 폼 응답과 같은 구조<br>`submission` 필드는 없음 |
 | `status` | `string` | `PENDING`, `APPROVED`, `REJECTED`, `FAILED` |
 | `issues` | `object[]` | 위반 항목<br>없으면 빈 배열 |
@@ -486,10 +487,10 @@ Authorization: Bearer {accessToken}
 |---|---|---|
 | `items` | `object[]` | 보류 중인 제출본 |
 | `items[].submissionId` | `string` | 제출본 공개 식별자 |
-| `items[].kind` | `string` | `CREATE`<br>`UPDATE` |
-| `items[].storyId` | `string / null` | 수정 대상 스토리 공개 식별자<br>등록은 `null` |
-| `items[].ownerId` | `string` | 소유 회원 공개 식별자 |
-| `items[].holdReason` | `string` | 보류 원인 코드<br>`IMAGE_DOWNLOAD_FAILED`, `MODEL_CALL_FAILED`, `MODERATION_UNAVAILABLE` |
+| `items[].kind` | `string` | `CREATE`<br>`UPDATE`<br>`PUBLISH`(간편 제작 공개 검수) |
+| `items[].storyId` | `string / null` | 수정과 공개 검수 대상 스토리 공개 식별자<br>등록은 `null` |
+| `items[].ownerId` | `string / null` | 소유 회원 공개 식별자<br>게스트 소유 스토리의 공개 검수와 탈퇴 정리 뒤의 공개 검수는 `null` |
+| `items[].holdReason` | `string` | 보류 원인 코드<br>`IMAGE_DOWNLOAD_FAILED`, `MODEL_CALL_FAILED`, `MODERATION_UNAVAILABLE`<br>일괄 검수 행은 실패 코드(`IMAGE_INVALID`, `IMAGE_UNREADABLE` 등)도 올 수 있음 |
 | `items[].attempt` | `integer` | 회차 |
 | `items[].heldAt` | `string` | 보류 시각 |
 | `items[].createdAt` | `string` | 접수 시각 |
@@ -650,12 +651,12 @@ Content-Type: application/json
 |---|---|---|
 | `items` | `object[]` | 제출본 |
 | `items[].submissionId` | `string` | 제출본 공개 식별자 |
-| `items[].kind` | `string` | `CREATE`, `UPDATE` |
+| `items[].kind` | `string` | `CREATE`, `UPDATE`, `PUBLISH` |
 | `items[].status` | `string` | `PENDING`, `HELD`, `APPROVED`, `REJECTED`, `FAILED`<br>보류 시각이 있는 대기는 `HELD` |
 | `items[].story` | `object` | 대상 스토리 |
 | `items[].story.storyId` | `string / null` | 수정 대상 또는 승인으로 생긴 스토리 공개 식별자<br>승인 전 등록은 `null` |
 | `items[].story.title` | `string` | 스토리가 있으면 현재 스토리 제목, 승인 전 등록은 제출한 폼의 제목 |
-| `items[].owner` | `object` | 소유 회원의 회원 요약 구조 ([ADMIN 4-2-1 공통 규칙과 헤더](../../ADMIN/BACKEND/4-2-CONTRACT.md#4-2-1-공통-규칙과-헤더)) |
+| `items[].owner` | `object / null` | 소유 회원의 회원 요약 구조 ([ADMIN 4-2-1 공통 규칙과 헤더](../../ADMIN/BACKEND/4-2-CONTRACT.md#4-2-1-공통-규칙과-헤더))<br>소유 회원이 없는 공개 검수 행은 `null`<br>`null`인 행은 관리자 웹이 `null`을 그리는 변경을 배포한 뒤에만 응답에 실음 |
 | `items[].issueCount` | `integer` | 저장된 위반 항목 수 |
 | `items[].issueRules` | `string[]` | 저장된 위반 항목의 기준 코드<br>중복 없이 처음 나온 순서 |
 | `items[].firstIssueReason` | `string / null` | 첫 위반 항목의 이유<br>위반 항목이 없으면 `null` |
@@ -922,13 +923,255 @@ Content-Type: application/json
 
 <br>
 
-### 4-2-11 다른 도메인과의 경계
+### 4-2-11 작성자 차단
+
+| 항목 | 값 |
+|---|---|
+| 요청 | `POST /stories/{storyId}/author-block` |
+| 인증 | 필수 |
+| 성공 | 200 |
+
+요청 본문은 없다. 이미 차단한 작성자를 다시 요청해도 같은 항목으로 200을 준다.
+
+**1. 경로**
+
+| 필드명 | 타입 | 필수 | 의미와 기본값 |
+|---|---|---|---|
+| `storyId` | `string` | 필수 | 경로 변수, 차단할 작성자의 스토리 공개 식별자 |
+
+<br>
+
+**2. 응답**
+
+차단 항목 구조는 내 차단 목록의 항목과 같다.
+
+| 필드명 | 타입 | 의미 |
+|---|---|---|
+| `blockId` | `string` | 차단 공개 식별자<br>해제 경로에 씀 |
+| `nickname` | `string` | 작성자의 현재 닉네임 |
+| `profileImageUrl` | `string / null` | 작성자의 현재 프로필 이미지 URL<br>없으면 `null` |
+| `blockedAt` | `string` | 처음 차단한 시각<br>재요청해도 바뀌지 않음 |
+
+<br>
+
+**3. 실패 응답**
+
+| 상태 | `code` | 조건 |
+|---|---|---|
+| 400 | `CANNOT_BLOCK_SELF` | 요청자 소유 스토리 |
+| 400 | `AUTHOR_NOT_BLOCKABLE` | 게스트 소유 스토리, 공식 계정 스토리, 소유 회원이 탈퇴한 스토리 |
+| 404 | `NOT_FOUND` | 부재, 삭제, 형식 오류, 읽을 수 없는 스토리 |
+
+- 정지 계정도 차단할 수 있다. 신고의 정지 계정 403 규칙과 다르다.
+
+<details>
+<summary><b>요청, 응답 예시</b></summary>
+
+<br>
+
+**1) Request**
+
+```http
+POST /api/v1/stories/3f2504e0-4f89-41d3-9a0c-0305e82c3301/author-block
+Authorization: Bearer {accessToken}
+```
+
+**2) 200 Response body**
+
+```json
+{
+  "blockId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+  "nickname": "은빛여우",
+  "profileImageUrl": "https://cdn.example.com/profile-presets/fox.webp",
+  "blockedAt": "2026-12-15T03:00:00Z"
+}
+```
+
+**3) 400 Response body**
+
+```json
+{
+  "timestamp": "2026-12-15T03:00:00Z",
+  "status": 400,
+  "code": "CANNOT_BLOCK_SELF",
+  "message": "내 스토리의 작성자는 차단할 수 없습니다.",
+  "path": "/api/v1/stories/3f2504e0-4f89-41d3-9a0c-0305e82c3301/author-block",
+  "details": []
+}
+```
+
+</details>
+
+<br>
+
+### 4-2-12 스토리 기준 차단 해제
+
+| 항목 | 값 |
+|---|---|
+| 요청 | `DELETE /stories/{storyId}/author-block` |
+| 인증 | 필수 |
+| 성공 | 204, 본문 없음 |
+
+차단한 작성자의 상세 응답에서 바로 해제할 때 쓴다. 그 작성자를 차단하지 않았거나 차단할 수 없는 작성자여도 204다. 스토리의 공개 범위는 보지 않는다.
+
+**1. 경로**
+
+| 필드명 | 타입 | 필수 | 의미와 기본값 |
+|---|---|---|---|
+| `storyId` | `string` | 필수 | 경로 변수, 해제할 작성자의 스토리 공개 식별자 |
+
+<br>
+
+**2. 실패 응답**
+
+| 상태 | `code` | 조건 |
+|---|---|---|
+| 404 | `NOT_FOUND` | 부재, 삭제, 형식 오류 |
+
+<details>
+<summary><b>요청, 응답 예시</b></summary>
+
+<br>
+
+**1) Request**
+
+```http
+DELETE /api/v1/stories/3f2504e0-4f89-41d3-9a0c-0305e82c3301/author-block
+Authorization: Bearer {accessToken}
+```
+
+**2) 204 Response**
+
+본문 없음
+
+</details>
+
+<br>
+
+### 4-2-13 내 차단 목록
+
+| 항목 | 값 |
+|---|---|
+| 요청 | `GET /users/me/blocks` |
+| 인증 | 필수 |
+| 성공 | 200 |
+
+**1. 쿼리**
+
+| 필드명 | 타입 | 필수 | 의미와 기본값 |
+|---|---|---|---|
+| `limit` | `integer` | 선택 | 1~50, 기본 20<br>범위 밖은 보정 |
+| `cursor` | `string` | 선택 | 이전 응답의 `nextCursor`<br>첫 페이지는 생략 |
+
+<br>
+
+**2. 응답**
+
+| 필드명 | 타입 | 의미 |
+|---|---|---|
+| `items` | `object[]` | 차단 항목, 차단 시각 내림차순<br>같으면 `blockId` 내림차순<br>없으면 빈 배열 |
+| `items[]` | `object` | 작성자 차단 응답과 같은 구조 |
+| `nextCursor` | `string / null` | 다음 페이지 커서<br>마지막 페이지면 `null` |
+
+<br>
+
+**3. 실패 응답**
+
+| 상태 | `code` | 조건 |
+|---|---|---|
+| 400 | `BAD_REQUEST` | 정수가 아닌 `limit`, 해석할 수 없는 `cursor` |
+
+<details>
+<summary><b>요청, 응답 예시</b></summary>
+
+<br>
+
+**1) Request**
+
+```http
+GET /api/v1/users/me/blocks?limit=2
+Authorization: Bearer {accessToken}
+```
+
+**2) 200 Response body**
+
+```json
+{
+  "items": [
+    {
+      "blockId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "nickname": "은빛여우",
+      "profileImageUrl": "https://cdn.example.com/profile-presets/fox.webp",
+      "blockedAt": "2026-12-15T03:00:00Z"
+    },
+    {
+      "blockId": "16fd2706-8baf-433b-82eb-8c7fada847da",
+      "nickname": "새벽정원",
+      "profileImageUrl": null,
+      "blockedAt": "2026-12-14T09:30:00Z"
+    }
+  ],
+  "nextCursor": "YjoxNzk3MjQwNjAwMDAwMDAwMDAwOjE2ZmQyNzA2LThiYWYtNDMzYi04MmViLThjN2ZhZGE4NDdkYQ"
+}
+```
+
+빈 목록은 `{"items": [], "nextCursor": null}`이다.
+
+</details>
+
+<br>
+
+### 4-2-14 차단 해제
+
+| 항목 | 값 |
+|---|---|
+| 요청 | `DELETE /users/me/blocks/{blockId}` |
+| 인증 | 필수 |
+| 성공 | 204, 본문 없음 |
+
+이미 해제했거나 다른 회원의 차단 식별자여도 204다.
+
+**1. 경로**
+
+| 필드명 | 타입 | 필수 | 의미와 기본값 |
+|---|---|---|---|
+| `blockId` | `string` | 필수 | 경로 변수, 내 차단 목록 항목의 `blockId` |
+
+<br>
+
+**2. 실패 응답**
+
+| 상태 | `code` | 조건 |
+|---|---|---|
+| 404 | `NOT_FOUND` | 형식 오류 |
+
+<details>
+<summary><b>요청, 응답 예시</b></summary>
+
+<br>
+
+**1) Request**
+
+```http
+DELETE /api/v1/users/me/blocks/7c9e6679-7425-40de-944b-e07fc1f90ae7
+Authorization: Bearer {accessToken}
+```
+
+**2) 204 Response**
+
+본문 없음
+
+</details>
+
+<br>
+
+### 4-2-15 다른 도메인과의 경계
 
 | 도메인 | MODERATION이 제공하는 것 | MODERATION이 사용하는 것 |
 |---|---|---|
-| STORY | 등록과 수정의 접수, 대기 중 제출본 존재 확인, 수정 폼의 제출본 메타데이터 | 입력 검증과 이미지 객체 검증, 수정 폼 조회, 승인 시 등록 저장과 수정 적용, 공개 스냅샷 갱신, 초안 삭제<br>공개 중단 적용과 해제, 공개 중단 표시, 공식 계정 식별, 이름 토큰 치환 |
+| STORY | 등록과 수정의 접수, 대기 중 제출본 존재 확인, 수정 폼의 제출본 메타데이터<br>간편 제작 공개 검수 접수<br>요청한 회원이 차단한 작성자 판정 | 입력 검증과 이미지 객체 검증, 수정 폼 조회, 승인 시 등록 저장과 수정 적용, 공개 스냅샷 갱신, 초안 삭제<br>공개 중단 적용과 해제, 공개 중단 표시, 공개 검수 표시, 공식 계정 식별, 이름 토큰 치환<br>차단 기준 스토리의 조회와 읽기 판정 |
 | NOTIFICATION | 검수 완료 이벤트, 공개 중단 이벤트 | 없음 |
-| ACCOUNT | 회원의 제출본 전부 삭제 연산 | 계정 상태, 사용자 행 잠금, 회원 공개 식별자 |
+| ACCOUNT | 회원의 제출본 전부 삭제 연산<br>회원의 차단 전부 삭제 연산 | 계정 상태, 사용자 행 잠금, 회원 공개 식별자<br>작성자의 닉네임과 프로필 이미지 URL |
 | ADMIN | 보류 중 제출본 수 | 관리자 요청자와 변경 감사 기록, 회원 요약 구조 |
 | AI 서버 | 검수 입력 | 판정 결과 |
 | 모든 도메인 | 없음 | 인증 필터, 탈퇴 거부, 동의 게이트, 관리자 판정 필터 |
@@ -946,4 +1189,8 @@ Content-Type: application/json
 | 공개 중단 적용 | 잠근 스토리, 사유 분류, 입력 사유, 공개 중단 시각 | STORY가 공개 스냅샷 갱신, 비공개 전환, 공개 중단 시각, 사유 분류, 입력 사유 기록<br>커밋 후 색인 이벤트 |
 | 회원 제출본 전부 삭제 | 회원 내부 ID | 없음 |
 | 스토리 제출본 전부 삭제 | 스토리 내부 ID | 없음 |
+| 간편 제작 공개 검수 접수 | 잠근 스토리, 회원 내부 ID 또는 NULL | 표시 `PENDING`과 대기 상태의 공개 검수 행<br>호출한 트랜잭션에 참여 |
+| 차단 여부 조회 | 요청 회원 내부 ID, 작성자 회원 내부 ID | 차단했으면 참<br>요청 회원이 없으면 거짓 |
+| 차단 조건 | 요청 회원 내부 ID | 조회 쿼리에 붙이는 제외 조건<br>요청 회원이 없으면 조건 없음 |
+| 회원 차단 전부 삭제 | 회원 내부 ID | 그 회원이 한 차단과 받은 차단 삭제<br>탈퇴 트랜잭션에 참여 |
 | 보류 중 제출본 수 | 없음 | 대기 상태이고 보류 시각이 있는 제출본 수 |
