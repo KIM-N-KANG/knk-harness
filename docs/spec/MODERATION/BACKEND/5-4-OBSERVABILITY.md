@@ -75,6 +75,7 @@ Fluent Bit`"]
 | 공개 검수 접수 | 간편 제작 완성이나 공개 전환이 공개 검수 행을 저장한 커밋 뒤<br>`story_publish_review_requested` | `story_public_id`, `submission_public_id`<br>`trigger` = `COMPLETION`, `VISIBILITY_CHANGE` |
 | 공개 검수 종료 | 공개 검수 결과를 반영한 커밋 뒤<br>`story_publish_review_completed` | `story_public_id`, `submission_public_id`, `status`<br>`backfill` = 반영 전 표시가 없었는지<br>`visibility` = 반영 뒤 공개 범위 |
 | 일괄 검수 채우기 | 행을 넣은 주기마다<br>`story_publish_backfill_enqueued`, 대상이 없으면 `story_publish_backfill_exhausted` | `inserted`, `skipped_conflict`, `pending_before` |
+| 일괄 검수 삽입 실패 | 채우기가 한 스토리의 공개 검수 행 삽입에 실패해 그 스토리를 건너뛸 때(경고)<br>`story_publish_backfill_enqueue_failed` | `story_public_id`, `error` = 예외 클래스 이름 |
 | 일괄 검수 정지 | 연속 실패 정지나 마감을 처음 판정한 주기<br>`story_publish_backfill_paused` | `reason` = `CONSECUTIVE_FAILURES`, `DEADLINE`<br>`held_streak` = 연속 보류 건수 |
 | 반려 재사용 | 내용이 같아 AI 없이 반려를 돌려준 커밋 뒤<br>`story_publish_review_reused` | `story_public_id`, `submission_public_id` |
 | 끝난 행 삭제 | 공개 전환이나 내용 수정이 끝난 미승인 수정본 행이나 공개 검수 반려본, 실패본을 지우기 직전, 트랜잭션 안<br>`moderation_finished_submission_removed` | `story_public_id`, `submission_public_id`, `kind`, `status`, `error_code`<br>`issue_rules` = 위반 항목의 사유 분류(`rule`)를 중복 없이 정렬해 쉼표로 이음, 없으면 `-`<br>반려 사유 문장, 폼 내용, 회원 식별자는 기록하지 않음<br>대기 행을 수정본으로 바꿀 때는 끝난 행이 아니라 기록하지 않음 |
@@ -100,7 +101,7 @@ Fluent Bit`"]
 | 임대 복구 | 제출본 행의 임대 시작 시각과 회차<br>로그 `moderation_execution_deferred`, `moderation_dispatch_deferred` |
 | 승인 적용 실패 | 제출본 `errorCode` `APPLY_FAILED` |
 | 공개 검수 | 로그 `story_publish_review_requested`, `story_publish_review_completed`<br>관리자 보류 목록의 종류 `PUBLISH`<br>제출본 테이블의 종류 `PUBLISH` 상태 분포 |
-| 일괄 검수 | 로그 `story_publish_backfill_enqueued`, `story_publish_backfill_exhausted`<br>남은 대상 수는 4-1-15의 운영 집계 쿼리 |
+| 일괄 검수 | 로그 `story_publish_backfill_enqueued`, `story_publish_backfill_exhausted`, 경고 `story_publish_backfill_enqueue_failed`와 지표 `story.publish_backfill.enqueue_failures`<br>남은 대상 수는 4-1-15의 운영 집계 쿼리 |
 | 작성자 차단 | 요청 로그의 `/api/v1/stories/{storyId}/author-block`, `/api/v1/users/me/blocks` 상태 분포<br>로그 `author_blocked`, `author_unblocked`, `author_block_notification_failed`<br>운영 Slack 차단 알림 |
 | 공개 중단 | 관리자 도메인 감사 로그의 `STORY_TAKEN_DOWN`<br>로그 `story_taken_down`, `story_takedown_cleared`<br>요청 로그의 `/api/v1/admin/moderation/stories/{storyId}/takedown` 상태 분포<br>공개 중단으로 끝낸 제출본은 `errorCode` `STORY_TAKEN_DOWN` |
 
@@ -113,6 +114,7 @@ Fluent Bit`"]
 | `story.moderation.run` | 관측 스팬<br>`attempt` = 회차, `kind` = 제출 종류, `backfill` = 일괄 검수 행인지 | 선점 1회의 실행 시간<br>이미지 복사, AI 호출, 결과 기록 포함<br>종류별로 공개 검수의 실행 시간과 건수를 나눠 봄 |
 | `story.author_block.requests` | Counter<br>`outcome` = `created`, `existing`, `self`, `not_blockable`, `not_found` | 차단 요청 결과 분포 |
 | `story.author_block.notification.rejected` | Counter | 커밋 뒤 차단 알림 작업을 실행기가 거부한 건수<br>거부돼도 차단 응답과 행은 그대로이며 `author_block_notification_failed` 경고를 함께 남김 |
+| `story.publish_backfill.enqueue_failures` | Counter<br>`error` = 예외 클래스 이름 | 일괄 검수 채우기의 스토리 단위 삽입 실패 건수<br>`story_publish_backfill_enqueue_failed` 경고와 같은 때 늘어남 |
 | `http.server.requests` | Timer<br>`uri`, `method`, `status`, `outcome` | 접수와 제출본 API의 요청률과 오류율 |
 
 | 항목 | 기준과 제한 |
