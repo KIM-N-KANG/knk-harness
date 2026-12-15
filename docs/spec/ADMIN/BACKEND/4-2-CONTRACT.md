@@ -3717,7 +3717,7 @@ Authorization: Bearer {adminToken}
 | 필드명 | 타입 | 의미 |
 |---|---|---|
 | `asOf`, `from`, `to` | | 대시보드 차트와 같음 |
-| `publicStories` | `integer` | 지금 [4-1-26](4-1-PIPELINES.md#4-1-26-수익-콘텐츠-몰입-검수-지표)의 공개 스토리 조건을 만족하는 스토리 수<br>공개 검수 표시는 보지 않음 |
+| `publicStories` | `integer` | 지금 [4-1-26](4-1-PIPELINES.md#4-1-26-수익-콘텐츠-몰입-검수-지표)의 공개 스토리 조건을 만족하는 스토리 수<br>공개 검수 대기(`PENDING`)는 빼고 셈 |
 | `officialStories` | `integer` | 그 가운데 공식 계정 소유 스토리 수 |
 | `playedStories` | `integer` | 공개 스토리 가운데 범위 안에 다른 회원의 채팅이 하나 이상 생성된 스토리 수 |
 | `playedRate` | `number / null` | `playedStories`를 `publicStories`로 나눈 값<br>`publicStories`가 0이면 `null` |

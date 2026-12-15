@@ -224,11 +224,12 @@
 | 스토리 삭제 | 판정 전에 소유자가 삭제 | 행 삭제, 늦은 결과 무시 |
 | 공개 전환 | 표시 `REQUIRED`, `REJECTED`인 스토리에 `visibility` `PUBLIC` 단독 수정 | 200, `visibility` `PUBLIC`, 표시 `PENDING`, 새 공개 검수 행 1건, 반려본 행은 지워짐<br>공개 노출 없음 |
 | 수정 반려 뒤 공개 전환 | 수정본 반려로 표시 `REJECTED`인 스토리에 `visibility` `PUBLIC` 단독 수정 | 200, 표시 `PENDING`, 새 공개 검수 행 1건<br>끝난 미승인 수정본 행은 지워져 미승인 목록에 없음 |
+| 끝난 행 삭제 로그 | 수정본 반려 뒤 공개 전환, 공개 검수 실패본 뒤 공개 전환, 공개 검수 반려본 뒤 내용 수정<br>대기 중인 공개 검수 행을 내용 수정으로 바꿈 | 지운 행마다 `moderation_finished_submission_removed` 한 줄, `kind`, `status`, `error_code`, `issue_rules`가 행과 같음, 반려 사유 문장, 제목, 회원 식별자 없음<br>로그 없음 |
 | 대기 중 공개 범위 변경 | 표시 `PENDING`에서 `PRIVATE`, 다시 `PUBLIC` | 둘 다 200, 표시 `PENDING`과 행 유지, 공개 노출 없음 |
 | 대기 중 내용 수정 | 표시 `PENDING`에서 제목 수정 | 202, 공개 검수 행 삭제, 수정 제출본 접수, 표시 `PENDING` 유지<br>수정 승인 시 표시 지움, 반려 시 `REJECTED`와 `PRIVATE` |
 | 회원 API 은닉 | 공개 검수 행의 공개 식별자로 제출본 상세, 재제출, 취소<br>미승인 목록, 수정 폼 메타데이터 | 404, 404, 404<br>목록과 메타데이터에 없음 |
 | 관리자 API | 회원 소유 보류 행과 게스트 소유 보류 행 | 보류 목록에 둘 다 종류 `PUBLISH`, 게스트 행 `ownerId` `null`, 해제 성공<br>관리자 웹 반영 전 서버에서는 제출본 목록과 상세에 회원 소유 행만, 게스트 행 상세는 404 |
-| 관리자 통계 | 표시 `PENDING`인 회원 소유 공개 스토리가 있을 때 스토리 소비 지표 조회 | `publicStories`에 포함 |
+| 관리자 통계 | 회원 소유 스토리가 표시 없음과 `PUBLIC`, `PENDING`과 `PUBLIC`, `REQUIRED`와 `PRIVATE`, `REJECTED`와 `PRIVATE`이고 앞의 둘에 다른 회원의 채팅이 있을 때 스토리 소비 지표 조회<br>공개 검수 설정을 끄고 `PENDING`만 있을 때 | `publicStories`와 `playedStories` 1(표시 없는 행만), 순위에는 `PENDING` 행도 나옴<br>`publicStories` 1 |
 | 반려 재사용 | 공개 검수 반려 뒤 내용을 바꾸지 않고 `visibility` `PUBLIC` 단독 수정 | 200 수정 폼, `visibility` `PRIVATE`, 표시 `REJECTED`<br>AI 호출 없음, 행의 회차 1 증가, 위반 항목 그대로, 반려 완료 이벤트 1건, `story_publish_review_reused` |
 | 내용 변경 뒤 재검수 | 반려 뒤 소개를 고치는 수정 요청<br>반려 뒤 표지 삭제로 내용이 바뀐 뒤 `visibility` `PUBLIC` 단독 수정 | 202 수정 제출본 접수, 승인 시 표시 지움<br>해시가 달라 새 공개 검수 행 접수, AI 호출 |
 | 해시 경계 | 같은 내용에서 한 줄 소개 `null`과 필드 생략<br>`null`과 빈 문자열 `""`<br>인물 순서만 바꿈<br>공개 범위만 다름 | 같은 해시<br>다른 해시<br>다른 해시<br>같은 해시 |
