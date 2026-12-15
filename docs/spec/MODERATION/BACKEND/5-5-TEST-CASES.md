@@ -225,7 +225,7 @@
 | 스토리 삭제 | 판정 전에 소유자가 삭제 | 행 삭제, 늦은 결과 무시 |
 | 공개 전환 | 표시 `REQUIRED`, `REJECTED`인 스토리에 `visibility` `PUBLIC` 단독 수정 | 200, `visibility` `PUBLIC`, 표시 `PENDING`, 새 공개 검수 행 1건, 반려본 행은 지워짐<br>공개 노출 없음 |
 | 수정 반려 뒤 공개 전환 | 수정본 반려로 표시 `REJECTED`인 스토리에 `visibility` `PUBLIC` 단독 수정 | 200, 표시 `PENDING`, 새 공개 검수 행 1건<br>끝난 미승인 수정본 행은 지워져 미승인 목록에 없음 |
-| 끝난 행 삭제 로그 | 수정본 반려 뒤 공개 전환, 공개 검수 실패본 뒤 공개 전환, 공개 검수 반려본 뒤 내용 수정<br>대기 중인 공개 검수 행을 내용 수정으로 바꿈 | 지운 행마다 `moderation_finished_submission_removed` 한 줄, `kind`, `status`, `error_code`, `issue_rules`가 행과 같음, 반려 사유 문장, 제목, 회원 식별자 없음<br>로그 없음 |
+| 끝난 행 삭제 로그 | 수정본 반려 뒤 공개 전환, 공개 검수 실패본 뒤 공개 전환, 공개 검수 반려본 뒤 내용 수정<br>공개 검수 승인 뒤 수정본이 반려된 스토리의 공개 전환과 내용 수정(승인 행도 지움)<br>대기 중인 공개 검수 행을 내용 수정으로 바꿈 | 지운 행마다 `moderation_finished_submission_removed` 한 줄, `kind`, `status`, `error_code`, `issue_rules`가 행과 같음, 반려 사유 문장, 제목, 회원 식별자 없음<br>로그 없음 |
 | 대기 중 공개 범위 변경 | 표시 `PENDING`에서 `PRIVATE`, 다시 `PUBLIC` | 둘 다 200, 표시 `PENDING`과 행 유지, 공개 노출 없음 |
 | 대기 중 내용 수정 | 표시 `PENDING`에서 제목 수정 | 202, 공개 검수 행 삭제, 수정 제출본 접수, 표시 `PENDING` 유지<br>수정 승인 시 표시 지움, 반려 시 `REJECTED`와 `PRIVATE` |
 | 회원 API 은닉 | 공개 검수 행의 공개 식별자로 제출본 상세, 재제출, 취소<br>미승인 목록, 수정 폼 메타데이터 | 404, 404, 404<br>목록과 메타데이터에 없음 |

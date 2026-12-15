@@ -77,7 +77,7 @@ Fluent Bit`"]
 | 일괄 검수 채우기 | 행을 넣은 주기마다<br>`story_publish_backfill_enqueued`, 대상이 없으면 `story_publish_backfill_exhausted` | `inserted`, `skipped_conflict`, `pending_before` |
 | 일괄 검수 정지 | 연속 실패 정지나 마감을 처음 판정한 주기<br>`story_publish_backfill_paused` | `reason` = `CONSECUTIVE_FAILURES`, `DEADLINE`<br>`held_streak` = 연속 보류 건수 |
 | 반려 재사용 | 내용이 같아 AI 없이 반려를 돌려준 커밋 뒤<br>`story_publish_review_reused` | `story_public_id`, `submission_public_id` |
-| 끝난 행 삭제 | 공개 전환이나 내용 수정이 끝난 미승인 수정본 행이나 공개 검수 반려본, 실패본을 지우기 직전, 트랜잭션 안<br>`moderation_finished_submission_removed` | `story_public_id`, `submission_public_id`, `kind`, `status`, `error_code`<br>`issue_rules` = 위반 항목의 사유 분류(`rule`)를 중복 없이 정렬해 쉼표로 이음, 없으면 `-`<br>반려 사유 문장, 폼 내용, 회원 식별자는 기록하지 않음<br>대기 행을 수정본으로 바꿀 때는 끝난 행이 아니라 기록하지 않음 |
+| 끝난 행 삭제 | 공개 전환이나 내용 수정이 끝난 미승인 수정본 행이나 공개 검수 승인본, 반려본, 실패본을 지우기 직전, 트랜잭션 안<br>`moderation_finished_submission_removed` | `story_public_id`, `submission_public_id`, `kind`, `status`, `error_code`<br>`issue_rules` = 위반 항목의 사유 분류(`rule`)를 중복 없이 정렬해 쉼표로 이음, 없으면 `-`<br>반려 사유 문장, 폼 내용, 회원 식별자는 기록하지 않음<br>대기 행을 수정본으로 바꿀 때는 끝난 행이 아니라 기록하지 않음 |
 | 작성자 차단 | 새 차단 행 커밋 뒤<br>`author_blocked` | `block_public_id`, `story_public_id`<br>차단한 회원과 작성자 식별자, 닉네임은 기록하지 않음 |
 | 작성자 차단 해제 | 행을 지운 커밋 뒤<br>`author_unblocked` | `block_public_id`, `by` = `BLOCK_ID`, `STORY` |
 | 차단 알림 실패 | Slack 전송 실패, 웹훅 미설정, 실행기 거부<br>평문 WARN `author_block_notification_failed` | 차단 공개 식별자, 예외 클래스 |
