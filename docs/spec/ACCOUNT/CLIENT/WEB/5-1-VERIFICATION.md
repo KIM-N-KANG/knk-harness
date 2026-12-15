@@ -38,7 +38,7 @@
 | AUTH-LOGIN-02 | P1  | 게스트                                                                    | 로그인 화면의 보조 문구 확인                   | 이관 1회 안내("계정마다 처음 로그인할 때…")와 약관 동의 간주 고지가 없음(2026-09-19). 버튼 위에는 로고, 제목, 가입 혜택 배지(AUTH-LOGIN-13), 아래에는 문서 열람 링크만 표시하고 계정 연동 안내는 없음 | ◐ e2e `legal/legal`, `my/login-page`, UI 검사(화면 표현) | [웹 로그인](3-2-INTERACTION-FLOWS.md#3-2-2-로그인과-회원-이관), KNK-1900 |
 | AUTH-LOGIN-05 | P2 | `/login` 직접 진입(앱 히스토리 없음) / 앱 내 진입 각각 | 뒤로가기 헤더 탭 | 직접 진입은 스토리 목록(`/`)으로 폴백, 앱 내 진입은 이전 화면으로 복귀 | ✅ e2e `my/login-page` | [웹 화면 전환](../../../../ui/WEB/3-2-INTERACTION-FLOWS.md#3-2-1-기록과-뒤로가기) |
 | AUTH-LOGIN-06 | P0  | 게스트, Google 계정 보유                                                  | "Google로 시작하기" 탭 → Google OAuth 완료     | Google 계정 선택으로 리다이렉트(내부는 범위 외). 완료 후 앱 복귀, 회원 상태로 전환되어 스토리 목록(`/`) 표시                                                              | 수동                                          | ACCOUNT-US-001, [3-1-1 화면과 진입](../3-1-INFORMATION-ARCHITECTURE.md#3-1-1-화면과-진입)                                    |
-| AUTH-LOGIN-07 | P1  | 게스트 체험 한도로 로그인 필요 시트 표시 상태 | "카카오로 시작하기"(위), "Google로 시작하기"(아래) 중 하나 탭 → 로그인 완료 | `/login`을 거치지 않고 즉시 해당 provider OAuth 진입. 완료 후 홈이 아니라 시트가 떴던 원래 화면(경로, 쿼리, 해시 포함)으로 복귀하고 그 위에서 AUTH-CONSENT 절차. 동의 간주 고지는 없고 서비스 이용약관과 개인정보 처리방침 열람 링크는 있음. 닫기(X) 버튼 없이 바깥 터치, Escape로 닫힘(단, 로그인 진행 중에는 닫히지 않음: AUTH-LOGIN-12). 시도했던 제작, 채팅 요청은 자동 재실행되지 않음 | ◐ e2e `auth/guest-consent`(한도 시트), `auth/in-app-login`(팝업 복귀 경로) | [웹 사용자 모델](2-2-REQUIREMENTS.md#2-2-1-게스트와-회원), 구현(`login-callback-url`, `login-required-sheet`) |
+| AUTH-LOGIN-07 | P1  | 게스트가 채팅 전송이나 제작 FAB로 로그인 필요 시트 표시 상태 | "카카오로 시작하기"(위), "Google로 시작하기"(아래) 중 하나 탭 → 로그인 완료 | `/login`을 거치지 않고 즉시 해당 provider OAuth 진입. 완료 후 홈이 아니라 시트가 떴던 원래 화면(경로, 쿼리, 해시 포함)으로 복귀하고 그 위에서 AUTH-CONSENT 절차. 동의 간주 고지는 없고 서비스 이용약관과 개인정보 처리방침 열람 링크는 있음. 닫기(X) 버튼 없이 바깥 터치, Escape로 닫힘(단, 로그인 진행 중에는 닫히지 않음: AUTH-LOGIN-12). 시도했던 제작, 채팅 요청은 자동 재실행되지 않음 | ◐ e2e `chats/chat-login-gate`, `stories/story-login-gate`(시트 표시), `auth/in-app-login`(팝업 복귀 경로) | [웹 사용자 모델](2-2-REQUIREMENTS.md#2-2-1-게스트와-회원), 구현(`login-callback-url`, `login-required-sheet`) |
 | AUTH-LOGIN-08 | P2  | `callbackUrl`에 외부 절대 URL, `//` 시작, 제어 문자 포함 값                 | 로그인 완료                                    | 외부로 이동하지 않고 스토리 목록(`/`)으로 폴백(오픈 리다이렉트 차단)                                                                                                      | 수동                                          | 구현(`login-callback-url`)                               |
 | AUTH-LOGIN-09 | P1  | 백엔드 로그인 실패(서버 모킹 필요) 또는 OAuth 중단, 거절                   | 소셜 로그인 시도                               | `/login?error=...`로 복귀 + "로그인에 실패했어요" 토스트 + `login_oauthError_shown`(error_code, provider=null) 계측([로그인 이벤트](../../../../reference/ANALYTICS.md#4-2-8-로그인과-계정)). URL의 error 파라미터 제거 후 화면 유지. 회원 상태로 전환되지 않음(NextAuth 로그인 자체가 실패: 반쪽 세션 없음) | 수동                                          | [3-1-1 화면과 진입](../3-1-INFORMATION-ARCHITECTURE.md#3-1-1-화면과-진입) 예외 처리, 구현(`login-screen`, `auth.ts`) |
 | AUTH-LOGIN-11 | P0  | 게스트, Kakao 계정 보유                                                   | "카카오로 시작하기" 탭 → Kakao OAuth 완료      | 카카오 로그인으로 리다이렉트(내부는 범위 외). 완료 후 앱 복귀, 회원 상태로 전환(이관, 온보딩 등 후처리는 Google과 동일). Google 계정과는 별개 계정                          | 수동                                          | ACCOUNT-US-001, [3-3 화면 배치](../3-3-LAYOUT.md) 카카오 로그인 버튼, KNK-728                 |
@@ -50,23 +50,16 @@
 
 <a id="auth-guest-게스트-이용-동의"></a>
 
-### 5-1-3 AUTH-GUEST 게스트 이용 동의
+### 5-1-3 AUTH-GUEST 게스트 로그인 요구
 
-기준: [웹 게스트 이용 동의](3-2-INTERACTION-FLOWS.md#3-2-1-게스트-이용-동의). 화면 문구는 Spec을 따르며 회원 필수 동의와 혼합하지 않는다.
+기준: [웹 게스트 로그인 요구](3-2-INTERACTION-FLOWS.md#3-2-1-게스트-로그인-요구). 채팅과 제작의 화면별 진입은 CHAT-GATE와 STORY-GATE가 검증하고, 이 묶음은 두 기능에 공통인 기준만 둔다. 폐기한 번호(AUTH-GUEST-01~11)는 재사용하지 않는다.
 
 | ID | P | 사전조건 | 절차 | 기대 결과 | 자동화 | 근거 |
 | --- | --- | --- | --- | --- | --- | --- |
-| AUTH-GUEST-01 | P0 | 미동의 게스트 | 키워드 입력 후 스토리라인 생성 버튼 또는 채팅 전송 | 제작 진입과 입력 중에는 시트 없음. 생성 요청 직전에 한 줄 시트 제목, 안내 카드와 단일 동의 버튼 표시. 제목, 카드, 동의 버튼 사이 간격과 카드 간격, 카드 제목 서체, 보조 설명과 제목 오른쪽 상세 버튼의 배치, 높이 및 밑줄 없음은 웹 게스트 이용 동의 규격을 따름. 체크박스 없음 | ◐ e2e `auth/guest-consent`, UI 검사(화면 표현) | ACCOUNT-US-004, 웹 게스트 이용 동의 |
-| AUTH-GUEST-02 | P0 | 동의 시트 열림 | 상세 열기, 본문 끝까지 스크롤, 안내로 돌아가기, 동의 | 같은 시트에서 내용 전환. 상세 높이와 제목 및 동의 버튼 유지, 본문 스크롤은 웹 게스트 이용 동의 규격을 따름. 전체 문서 새 탭 링크, 동의 뒤 대기한 동작 한 번만 실행 | ◐ e2e `auth/guest-consent`, UI 검사(화면 표현) | 웹 게스트 이용 동의 |
-| AUTH-GUEST-03 | P0 | 입력 후 동의 시트 열림 | 뒤로가기 또는 Escape | 요청 없이 닫힘, 현재 URL과 입력 유지, 재시도 가능 | ✅ e2e `auth/guest-consent`, `chats/chat-login-gate` | 웹 게스트 이용 동의 |
-| AUTH-GUEST-04 | P0 | 한 기능에서 서버 동의 완료 | 새로고침, 다른 기능 이용, 서버 재동의 요구 후 재시도 | 동작마다 조회하고 동의 공유. 서버가 재동의를 요구하면 재노출 | ✅ e2e `auth/guest-consent` | 웹 게스트 이용 동의 |
-| AUTH-GUEST-05 | P1 | 일반 브라우저 동의 완료 | 새로운 시크릿 세션에서 키워드 입력 후 스토리라인 생성 버튼 탭 | 이전 저장소와 분리되어 재노출. 같은 시크릿 세션의 창은 공유 가능 | ◐ e2e `auth/guest-consent`(분리 컨텍스트), 실제 시크릿 창 수동 | 웹 게스트 이용 동의 |
-| AUTH-GUEST-06 | P1 | 기존 로컬 동의 기록 또는 서버 응답 누락 | 동의 확인 | 로컬 기록을 신뢰하지 않고 서버 확인. 필수 필드 누락은 차단 | ✅ unit `guest-consent-status.test.ts`, e2e `auth/guest-consent` | 웹 게스트 이용 동의 |
-| AUTH-GUEST-07 | P0 | 동의 저장 대기 중 | 뒤로가기, 다른 경로 이동 또는 인증 상태 변경 | 대기 동작 취소. 늦은 성공 응답으로 이전 입력이나 제작 요청을 실행하지 않음 | ◐ e2e `auth/guest-consent`(저장 중 뒤로가기), 경로 및 인증 전환 수동 | 웹 게스트 이용 동의 |
-| AUTH-GUEST-08 | P0 | 서버 조회 5xx 또는 필수 필드 누락 | 생성 또는 전송, 재시도 | 원래 요청 없이 조회 오류 안내와 재시도. 정상 재조회 후에만 동의 가능 | ✅ e2e `auth/guest-consent` | 웹 게스트 이용 동의 |
-| AUTH-GUEST-09 | P0 | 저장 5xx, 불완전한 성공 응답 또는 지연 | 동의 버튼 탭, 재시도 | 실패 시 입력 및 시트 유지. 저장 중 중복 제출 차단. 요청한 버전의 저장 성공 확인 전에는 생성 및 전송 없음 | ✅ e2e `auth/guest-consent` | 웹 게스트 이용 동의 |
-| AUTH-GUEST-10 | P0 | 저장 시 버전 불일치 | 동의 후 갱신된 상세 확인, 다시 동의 | 최신 버전 재조회와 상세 및 안내 표시. 자동 POST 없음. 두 번째 명시 동의에서 최신 버전 전송 | ✅ e2e `auth/guest-consent` | 웹 게스트 이용 동의 |
-| AUTH-GUEST-11 | P1 | 게스트와 회원 각각 | 생성 또는 전송 | 게스트 GET/POST에 같은 기기 식별자 사용. 회원은 게스트 동의 API를 호출하지 않음 | ✅ e2e `auth/guest-consent` | 웹 게스트 이용 동의 |
+| AUTH-GUEST-01~11 | 없음 | (폐기, KNK-2473) 게스트 이용 동의를 없애 동의 시트, 조회, 저장 검수 대상이 사라짐. 게스트 생성 요청의 로그인 요구는 AUTH-GUEST-12 이후로 검증 | 없음 | 없음 | 없음 | [W-053](DECISIONS.md#w-053) |
+| AUTH-GUEST-12 | P0 | 게스트, 서버 체험 잔여 있음(게스트 체험이 열린 서버) | 채팅 전송, 제작 FAB 탭 | 잔여와 상관없이 생성 요청과 화면 이동 없이 로그인 필요 시트. 게스트 동의 시트 없음 | ✅ e2e `chats/chat-login-gate`, `stories/story-login-gate` | [웹 게스트와 회원](2-2-REQUIREMENTS.md#2-2-1-게스트와-회원), W-053 |
+| AUTH-GUEST-13 | P1 | 세션 판정 중 | 채팅 전송, 간편 제작 URL 진입 | 로그인 시트와 생성 요청 모두 열리지 않음. 간편 제작은 스피너. 게스트로 확정되면 AUTH-GUEST-12, 회원이면 정상 진행. 제작 FAB와 제작 방식 선택은 STORY-GATE-10 | 수동 | [웹 게스트와 회원](2-2-REQUIREMENTS.md#2-2-1-게스트와-회원) |
+| AUTH-GUEST-14 | P1 | 게스트가 채팅 전송으로 로그인 필요 시트 표시 | 시트에서 로그인 완료 | 같은 채팅방으로 돌아와 전송하려던 입력이 입력창에 복원됨. 자동 전송 없음. 이관을 마친 계정이면 새 회원 채팅방에서 복원(CHAT-GATE-07) | ◐ e2e `chats/chat-login-gate`(로그인 초안 저장, 이관 닫힌 계정의 새 채팅 복원), 실제 OAuth 왕복은 수동 | [웹 로그인과 이관](2-2-REQUIREMENTS.md#2-2-3-로그인과-이관) |
 
 <br>
 
@@ -168,7 +161,7 @@
 | AUTH-MIGRATE-05 | P1  | 이관 요청이 네트워크 오류, 5xx로 실패                                                   | 로그인                        | 로그인 완료는 유지(회원 상태). 로컬 ID 보존 → 다음 방문 시 자동 재시도                                                                            | 수동   | [3-1-1 화면과 진입](../3-1-INFORMATION-ARCHITECTURE.md#3-1-1-화면과-진입) 예외 처리, 구현(`use-auto-migration`) |
 | AUTH-MIGRATE-06 | P2  | 로컬 스토리, 채팅 ID 없음(빈 게스트)                                                    | 로그인                        | `/auth/migrate` 호출 없음. 토스트 없음                                                                                                            | 수동   | 구현(`use-auto-migration`)                          |
 | AUTH-MIGRATE-07 | P2  | 예전 게스트 체험 사용량이 남은 기기에서 로그인                                          | 로그인 → 채팅방 진입          | 세션 상태가 바뀌면 체험 조회를 회원 값으로 다시 한다. 잔여는 서버가 옮긴 사용량으로 이어져 비용 표시에 반영([2-2 요구사항](../../../CHAT/CLIENT/2-2-REQUIREMENTS.md)) | 수동   | [2-2 요구사항: 웹](2-2-REQUIREMENTS.md), 구현(`use-trials`)                          |
-| AUTH-MIGRATE-08 | P0  | 예전 게스트 채팅방에서 로그인(로그인 필요 시트 경유 포함): 상세 조회가 이관 전에 도착해 403 | 이관 완료 후 해당 채팅방 관찰 | 이관된 채팅 상세가 재조회되어 소유권 오류 화면이 남지 않음. 상세 응답이 이관 완료 시점에 아직 도착하지 않은(in-flight) 경우에도 재조회된다        | ✅ e2e `auth/migration` | 구현(`use-auto-migration`)                          |
+| AUTH-MIGRATE-08 | P0  | 예전 게스트 채팅방에서 로그인(턴 있는 채팅의 로그인 필요 시트 경유 포함, 턴 없는 채팅은 CHAT-GATE-07): 상세 조회가 이관 전에 도착해 403 | 이관 완료 후 해당 채팅방 관찰 | 이관된 채팅 상세가 재조회되어 소유권 오류 화면이 남지 않음. 상세 응답이 이관 완료 시점에 아직 도착하지 않은(in-flight) 경우에도 재조회된다        | ✅ e2e `auth/migration` | 구현(`use-auto-migration`)                          |
 
 <br>
 
@@ -223,7 +216,7 @@ WebKit 테스트 환경에서는 목 응답의 COOP 헤더만으로 창 참조 �
 | AUTH-LOGOUT-04 | P2  | 백엔드 로그아웃 API 실패(서버 모킹 필요) | 로그아웃                           | 실패와 무관하게 로컬 세션은 폐기되어 게스트 복귀                                                            | 수동   | [4-1 연동 계약](../4-1-CONTRACT.md) 화면별 API 사용                                                  |
 | AUTH-LOGOUT-05 | P2  | 분석 디버그 확인 가능 환경               | 로그아웃 / 세션 만료 자동 로그아웃 | 분석 사용자 식별자 재설정(공용 기기 보호). 회원 식별(`setUserId`)은 필수 동의 완료 뒤에만 설정됨                                                       | 수동   | [3-1-1 화면과 진입](../3-1-INFORMATION-ARCHITECTURE.md#3-1-1-화면과-진입) 로그아웃, 구현(`my-screen`, `session-expiry-watcher`, `analytics-user-sync`)   |
 | AUTH-LOGOUT-09 | P1  | 회원, 마이 | "로그아웃" 탭 | 탭 로그인 표시(`sessionStorage`)도 함께 제거되어 다음 로그인의 동의 판정에 남지 않음 | 수동 | [로그인한 세션의 재동의](3-2-INTERACTION-FLOWS.md#3-2-2-로그인과-회원-이관) |
-| AUTH-LOGOUT-06 | P1 | 로그아웃 후 BFF 토큰 없이 빈 Auth.js 세션 쿠키 또는 빈 청크만 잔존 | 스토리 제작 진입과 공개 스토리 상세 조회 | 빈 쿠키를 만료된 회원 세션으로 오인하지 않음. 태그와 체험 횟수, 공개 상세 조회가 첫 요청부터 게스트로 정상 처리됨. 값이 있는 청크가 남으면 AUTH-SESSION-06 처리 유지 | ◐ 단위 `token-cookies.test.ts`(빈 값과 잔여 청크 판정), 실제 로그아웃 후 화면 진입은 수동 | [웹 사용자 모델](2-2-REQUIREMENTS.md#2-2-1-게스트와-회원), [웹 세션 구조](4-4-EXECUTION.md#4-4-2-토큰-재발급과-종료) |
+| AUTH-LOGOUT-06 | P1 | 로그아웃 후 BFF 토큰 없이 빈 Auth.js 세션 쿠키 또는 빈 청크만 잔존 | 간편 제작 URL 진입과 공개 스토리 상세 조회 | 빈 쿠키를 만료된 회원 세션으로 오인하지 않음. 간편 제작은 게스트로 판정돼 로그인 화면으로 가고, 공개 상세 조회는 첫 요청부터 게스트로 정상 처리됨. 값이 있는 청크가 남으면 AUTH-SESSION-06 처리 유지 | ◐ 단위 `token-cookies.test.ts`(빈 값과 잔여 청크 판정), 실제 로그아웃 후 화면 진입은 수동 | [웹 사용자 모델](2-2-REQUIREMENTS.md#2-2-1-게스트와-회원), [웹 세션 구조](4-4-EXECUTION.md#4-4-2-토큰-재발급과-종료) |
 | AUTH-LOGOUT-08 | P0 | 제작 초안과 완성 기록, 다른 탭 편집 또는 지연 응답 존재 | 로그아웃, 탈퇴 또는 세션 만료 후 다른 계정 진입 | 제작 세대 변경 및 두 테이블 정리. 이전 회원 내용과 지연 결과를 새 세션에 반영하지 않음. DB 삭제 실패 시 다음 접근에서 선행 정리. 상세 저장소 검증은 STORY-DRAFT-17 | ◐ unit `creation-request-storage`, e2e `stories/story-creation-storage.spec.ts`(세대 변경). 실제 인증 전환은 수동 | ACCOUNT-US-012, [웹 제작](../../../STORY/CLIENT/WEB/AGENTS.md) |
 
 <br>

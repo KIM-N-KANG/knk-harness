@@ -12,6 +12,7 @@
 | localStorage | `manyak:created-story-ids`, `manyak:created-chat-ids` 최신순 JSON 배열 |
 | 이전 sessionStorage | `manyak:guest-chat-ids`는 기존 탭 채팅 ID, 이관에 포함. 신규 채팅은 localStorage |
 | `manyak:chat-login-draft:{chatId}` | 로그인 시트 또는 이프 부족 시트의 충전 이동 전 전송 형식으로 저장. 채팅방 마운트 때 두 컴포저에 복원 후 삭제 |
+| `manyak:chat-login-continuation` | sessionStorage. 턴 없는 게스트 채팅에서 로그인 시트를 열 때 채팅 ID별 스토리 ID와 프롤로그를 남김. 자동 이관에서 빼고, 로그인 뒤 그 채팅이 403이면 새 회원 채팅을 만든 뒤 삭제 |
 | `manyak:pending-login` | OAuth 직전 탭에 `'1'`. 완료, 취소, 재로그인 안내, 로그아웃, 히스토리 복원과 OAuth 오류에서 제거. 대기 조회 404만으로 지우지 않음 |
 | 초대 안내 | 세션 `inviteOnboardingPending`과 첫 관측 회원 ID의 localStorage, 첫 탭의 sessionStorage로 가입 접속 구분. 경로와 무관하게 기록 |
 
@@ -42,7 +43,7 @@
 | `required` | 로그인한 회원의 동의 필요. 탭 표시와 무관 |
 | `blocked` | 법적 문서에서 동의 필요. 시트 없이 회원 기능만 차단 |
 | `satisfied` | 서버가 모든 필수 동의 완료 확인. `isMember`만 이때 참 |
-| `load-error`, `forbidden` | 회원 조회의 일시 실패 또는 403 |
+| `load-error`, `forbidden` | 회원 조회의 일시 실패 또는 403. `isRestricted`는 `forbidden`일 때만 참이며, 기다려도 회원이 되지 않는 계정을 판정 중과 구분 |
 | `signup-required`, `signup-load-error` | 세션 없는 가입 대기 또는 대기 조회 일시 실패 |
 
 | 상태 자료 | 수명과 갱신 |
