@@ -210,6 +210,7 @@ AI 클라이언트의 스텁 여부는 환경 변수 없이 설정 파일이 정
 | 잘못된 공개 중단 | 관리자 해제 경로 없음 | 소유자가 수정 요청으로 다시 검수를 받음 |
 | 공개 검수 동작 오류(1순위) | 공개 검수 설정을 끄고 재배포 | 새 간편 제작본이 검수 없이 공개됨<br>차단 제외와 이미 저장된 데이터는 그대로 |
 | 차단과 공개 검수 도입 후 이전 이미지로 되돌리기(최후 수단) | 대표님 승인 뒤 SRE가 아래 절차로 종류 `PUBLISH` 행을 백업하고 지운 뒤 이전 이미지 재배포<br>`user_blocks`는 남겨 둠 | 롤백 비용: 검수 대기 중인 간편 제작 공개본이 다시 노출되고 차단 제외가 사라짐<br>이전 이미지는 `PUBLISH` 행과 회원이 없는 행을 읽지 못해 폴러, 보류 목록, 관리자 제출본 조회가 실패하므로 지워야 함<br>`REQUIRED`, `REJECTED` 스토리는 이전 이미지가 공개로 바꾸려 하면 체크 제약 위반이라 표시를 지움<br>그래서 반려된 간편 제작본의 재공개가 막히지 않음 |
+| 이전 컨테이너가 처리한 탈퇴 | 롤링 교체 중이나 이전 이미지로 되돌린 동안 이전 컨테이너가 처리한 탈퇴는 `user_blocks`를 지우지 않음<br>새 이미지만 남은 뒤 아래 "탈퇴 회원의 차단 행 정리"로 지움 | 남은 행은 차단 목록에 탈퇴한 작성자로 보이거나 탈퇴한 회원의 차단이 계속 걸러지는 정도로 다른 회원에게 노출되지 않음<br>운영 쓰기라 대표님 승인 뒤 SRE가 실행 |
 | 일괄 검수 비용 초과 | 설정을 끄고 재배포 | 이미 넣은 행은 실행됨<br>남은 대기 행을 지우면 그 스토리는 다음 일괄 검수 때 다시 대상 |
 | 설정 오류 | 잘못된 값을 이전 값으로 복구 후 서비스 재배포 | 이미지 복원만으로 설정은 복원되지 않음 |
 
@@ -262,6 +263,33 @@ WHERE s.visibility = 'PRIVATE' AND s.deleted_at IS NULL AND s.publish_review_sta
                   WHERE m.story_id = s.id AND m.status = 'APPROVED');
 COMMIT;
 ```
+
+</details>
+
+<details>
+<summary><b>탈퇴 회원의 차단 행 정리</b></summary>
+
+<br>
+
+운영 쓰기이므로 대표님 승인 뒤 SRE가 실행한다. 이전 이미지 컨테이너가 모두 없어진 뒤 한 번 실행하고, 다시 이전 이미지로 되돌렸다면 새 이미지로 올린 뒤 다시 실행한다. 탈퇴 판정은 manyak-server 코드와 같이 `users.status = 'DELETED'`로 한다(`auth/service/UserWithdrawalService.kt`가 탈퇴 때 `status`를 `DELETED`로 바꾸고 `users` 행은 남김). 운영 DB는 `manyak-postgres` 컨테이너 안에서만 접속한다. 1)은 읽기 전용 역할로 실행하고, 2)의 삭제는 읽기 전용 역할로 할 수 없으므로 쓰기 역할(앱 계정)로 실행한다.
+
+```sql
+-- 1) 삭제 전 건수(차단한 쪽이나 차단된 쪽이 탈퇴 회원인 행)
+SELECT count(*) FROM user_blocks b
+WHERE EXISTS (SELECT 1 FROM users u
+              WHERE u.id IN (b.blocker_user_id, b.blocked_user_id) AND u.status = 'DELETED');
+```
+
+```sql
+-- 2) 1)의 건수와 영향 행 수가 같을 때만 COMMIT
+BEGIN;
+DELETE FROM user_blocks b
+WHERE EXISTS (SELECT 1 FROM users u
+              WHERE u.id IN (b.blocker_user_id, b.blocked_user_id) AND u.status = 'DELETED');
+COMMIT;
+```
+
+새 이미지의 탈퇴는 같은 트랜잭션에서 그 회원의 차단 행을 지우고, 탈퇴한 회원은 새로 차단하거나 차단될 수 없으므로 다시 실행해도 지울 행이 없으면 0건이다.
 
 </details>
 
