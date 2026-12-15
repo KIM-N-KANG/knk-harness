@@ -85,6 +85,7 @@ AI 클라이언트의 스텁 여부는 환경 변수 없이 설정 파일이 정
 | `MANYAK_MODERATION_PUBLISH_BACKFILL_MAX_PENDING` | `2` | 주입 없음 | 대기 중 일괄 검수 행의 상한<br>1 이상, 슬롯 수 미만 |
 | `MANYAK_MODERATION_PUBLISH_BACKFILL_DEADLINE` | 빈 값 | 켤 때 운영 `services/server.env`에 함께 추가 | 넣기를 멈추는 시각(ISO 8601)<br>켜는 시각부터 24시간 이내 |
 | `MANYAK_MODERATION_PUBLISH_BACKFILL_FAILURE_STREAK` | `5` | 주입 없음 | 연속 실패 정지 기준 N<br>5인 근거: 상한 2에서 두 번 연속 채운 행이 모두 보류되고 한 건 더 보류되면 개별 스토리 문제보다 공통 장애일 가능성이 높고, 그때까지 쓴 호출은 재시도 포함 최대 15회 |
+| `MANYAK_MODERATION_PUBLISH_BACKFILL_ENQUEUE_FAILURE_LIMIT` | `20` | 주입 없음 | 인스턴스가 삽입 실패로 건너뛰는 스토리 수의 상한, 닿으면 재기동 전까지 정지<br>1 이상, 꺼져 있어도 검증<br>20인 근거: 주기마다 많아야 상한(기본 2)건을 시도해 열 주기 넘게 실패가 이어져야 닿고, 그만큼 실패하면 개별 데이터보다 버그 신호 |
 | `MANYAK_MODERATION_PUBLISH_BACKFILL_INTERVAL` | `60000` | 주입 없음 | 밀리초 |
 
 <br>
@@ -407,6 +408,7 @@ END $$;
 | 공개 검수 | 간편 제작 완성 뒤 `story_publish_review_requested`, 종류 `PUBLISH` 행의 상태 분포 | 공개 완성마다 행이 생기고 폴링 주기 안에 선점됨 |
 | 일괄 검수 남은 대상 | 4-1-15 운영 집계 쿼리 1에서 2를 뺀 수 | 실행 중 줄어듦 |
 | 일괄 검수 결과 | 4-1-15 운영 집계 쿼리 4의 승인, 반려, 보류, 대기 건수, `story_publish_backfill_paused` 로그 | 실패 0(일괄 검수 행은 실패로 끝나지 않음)<br>보류 0, 하나라도 있으면 원인 확인<br>반려율이 최근 30일 일반 제작 반려율의 범위 안<br>정지 로그가 나오면 끄고 원인 확인 |
+| 일괄 검수 삽입 실패 | 로그 `story_publish_backfill_enqueue_failed`, 지표 `story.publish_backfill.enqueue_failures`(`cause`), `story.publish_backfill.enqueue_failure_limit_reached` | `cause` `unexpected` 0, 하나라도 있으면 스택으로 원인 확인<br>상한 정지 0, 나오면 끄고 원인을 고친 뒤 재배포 |
 | 일괄 검수 비용 | Langfuse 검수 모델 호출을 일괄 검수 행 식별자로 거른 토큰 합계 | 예상 비용 이하 |
 | 작성자 차단 | 요청 로그의 `/api/v1/stories/{storyId}/author-block`, `/api/v1/users/me/blocks` 상태 분포, 운영 Slack 차단 알림 | 5xx 없음 |
 | 조회 경로 | 요청 로그의 `/api/v1/stories`, `/api/v1/stories/explore`, `/api/v1/stories/home`, `/api/v1/stories/search` 지연 | 배포 전과 같은 수준 |
@@ -421,6 +423,6 @@ END $$;
 | 대기본이 선점되지 않음 | 제출본 테이블, 폴링 설정 | 폴링이 꺼졌거나 보류 또는 예약 상태인지 확인 |
 | 실행이 전부 실패 | 로그 `moderation_execution_failed`의 예외 클래스와 HTTP 상태 | 연결 실패면 AI 주소와 보안 그룹<br>시간 초과면 AI 서버 상태<br>4xx면 AI 계약 불일치 |
 | 보류가 늘어남 | 보류 알림<br>관리자 보류 목록의 사유 코드 | 사유 코드별로 AI 서버와 이미지 저장소 확인 후 관리자 API로 해제 |
-| 일괄 검수 행이 늘지 않음 | 설정 값, 로그 `story_publish_backfill_enqueued`, `story_publish_backfill_paused`, 대기 중 일괄 검수 행 수 | 꺼져 있거나 상한에 찼는지, 마감이 지났는지, 연속 실패로 정지했는지, 대상이 남았는지 운영 집계 쿼리로 확인<br>연속 실패면 보류 원인을 조치하고 관리자 API로 해제하면 다시 넣음 |
+| 일괄 검수 행이 늘지 않음 | 설정 값, 로그 `story_publish_backfill_enqueued`, `story_publish_backfill_paused`, 대기 중 일괄 검수 행 수 | 꺼져 있거나 상한에 찼는지, 마감이 지났는지, 연속 실패나 삽입 실패 상한으로 정지했는지, 대상이 남았는지 운영 집계 쿼리로 확인<br>연속 실패면 보류 원인을 조치하고 관리자 API로 해제하면 다시 넣음<br>삽입 실패 상한이면 `story_publish_backfill_enqueue_failed`의 스택으로 원인을 고친 뒤 재배포(재기동하면 풀림) |
 | 간편 제작 공개본이 목록에 나오지 않음 | 스토리의 공개 검수 표시, 종류 `PUBLISH` 행의 상태 | 대기나 보류면 정상 동작<br>보류면 원인 조치 뒤 해제 |
 | 승인이 반영되지 않음 | 제출본 `errorCode` `APPLY_FAILED`, 요청 로그 | 적용 단계의 검증 규칙과 접수 검증의 차이 확인 |
