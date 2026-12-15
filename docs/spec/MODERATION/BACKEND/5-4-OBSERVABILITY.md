@@ -80,7 +80,7 @@ Fluent Bit`"]
 | 끝난 행 삭제 | 공개 전환이나 내용 수정이 끝난 미승인 수정본 행이나 공개 검수 반려본, 실패본을 지우기 직전, 트랜잭션 안<br>`moderation_finished_submission_removed` | `story_public_id`, `submission_public_id`, `kind`, `status`, `error_code`<br>`issue_rules` = 위반 항목의 사유 분류(`rule`)를 중복 없이 정렬해 쉼표로 이음, 없으면 `-`<br>반려 사유 문장, 폼 내용, 회원 식별자는 기록하지 않음<br>대기 행을 수정본으로 바꿀 때는 끝난 행이 아니라 기록하지 않음 |
 | 작성자 차단 | 새 차단 행 커밋 뒤<br>`author_blocked` | `block_public_id`, `story_public_id`<br>차단한 회원과 작성자 식별자, 닉네임은 기록하지 않음 |
 | 작성자 차단 해제 | 행을 지운 커밋 뒤<br>`author_unblocked` | `block_public_id`, `by` = `BLOCK_ID`, `STORY` |
-| 차단 알림 실패 | Slack 전송 실패나 웹훅 미설정<br>평문 WARN `author_block_notification_failed` | 차단 공개 식별자, 예외 클래스 |
+| 차단 알림 실패 | Slack 전송 실패, 웹훅 미설정, 실행기 거부<br>평문 WARN `author_block_notification_failed` | 차단 공개 식별자, 예외 클래스 |
 | 공개 중단 해제 | 공개 중단 표시를 지운 승인 커밋 뒤<br>`story_takedown_cleared` | `story_public_id`, `submission_public_id`<br>`visibility` = 승인 적용 뒤 공개 범위 |
 
 - 판정 결과 자체는 로그에 남기지 않는다. 결과는 제출본 행과 AI 서버의 Langfuse 기록에 있다.
@@ -112,6 +112,7 @@ Fluent Bit`"]
 |---|---|---|
 | `story.moderation.run` | 관측 스팬<br>`attempt` = 회차, `kind` = 제출 종류, `backfill` = 일괄 검수 행인지 | 선점 1회의 실행 시간<br>이미지 복사, AI 호출, 결과 기록 포함<br>종류별로 공개 검수의 실행 시간과 건수를 나눠 봄 |
 | `story.author_block.requests` | Counter<br>`outcome` = `created`, `existing`, `self`, `not_blockable`, `not_found` | 차단 요청 결과 분포 |
+| `story.author_block.notification.rejected` | Counter | 커밋 뒤 차단 알림 작업을 실행기가 거부한 건수<br>거부돼도 차단 응답과 행은 그대로이며 `author_block_notification_failed` 경고를 함께 남김 |
 | `http.server.requests` | Timer<br>`uri`, `method`, `status`, `outcome` | 접수와 제출본 API의 요청률과 오류율 |
 
 | 항목 | 기준과 제한 |
