@@ -10,6 +10,8 @@
 | 토큰 저장 | Keystore 키로 암호화한 DataStore. 상호작용 필요한 키와 하드웨어 보안 저장소를 필수로 하지 않음 |
 | 노출과 백업 | auth/data와 network 포트 안에서만 취급. UI와 로그 전달 금지. `allowBackup=false`, 토큰과 정리 journal 백업 제외 |
 | 읽기 결과 | 없음, 사용 가능, 손상, 일시 실패. 일시 실패 유한 재시도, 손상은 중앙 정리. 무한 Pending 금지 |
+| 손상 판정 | 암호문이나 키가 확실히 무효일 때와 저장 파일이 깨졌을 때만 손상. Keystore 오류와 키 조회 실패는 일시 실패 |
+| 재발급 실패 | 네트워크 실패와 해석할 수 없는 응답은 해당 요청만 실패하고 세션 유지 |
 | 만료 스냅샷 | 토큰 쌍, `expiresIn`, `elapsedRealtime`, wall clock, `BOOT_COUNT` 또는 `UNAVAILABLE`을 함께 저장 |
 | 만료 판정 | 60초 여유. 같은 부팅의 음수 아닌 두 경과 시간 중 큰 값. 음수, 앵커 누락과 부팅 변경은 재발급 |
 | 부팅 식별 불가 | 재발급 성공 후 프로세스 내 확인과 새 monotonic 앵커 사용. 프로세스 재시작 시 다시 확인 |
@@ -61,7 +63,7 @@
 | 초대 대기 | 디스크의 미완료 안내와 메모리의 가입 실행 여부 결합. 가입 실행은 미표시, 다음 실행부터 대기 |
 | 닫기 기록 | 저장 성공 여부 반환. DataStore I/O 실패는 false, 코루틴 취소는 전파 |
 | 보상과 닫기 | 지급 결과와 닫기 기록 별도 상태. 현재 실행의 dismissed로 재표시 및 재제출 차단 |
-| 종료 journal | generation, 단계, 새 device ID 후보 원자 기록. 성공 단계만 checkpoint |
+| 종료 journal | generation, 단계, 새 device ID 후보 원자 기록. 성공 단계만 checkpoint. 시작할 때 읽지 못하면 journal 없음으로 보지 않고, 유한 재시도 뒤 중앙 정리 |
 | 정리 중 | 공개 상태 Pending, barrier 닫힘. 이전 계정 결과 반영 금지 |
 | 정리 실패 | 유한 backoff 후 `CleanupFailed`, journal 유지, 새 로그인 차단 |
 | 재기동 | 같은 device ID 후보로 성공 단계 다음부터 멱등 재개 |
