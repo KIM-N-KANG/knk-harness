@@ -741,7 +741,7 @@ server 이벤트의 `error_type`은 `network`, `validation`, `server` 중 하나
 | 그룹                | 이벤트                                                                                                                                                            | 사유                          |
 | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
 | 인앱 브라우저 (1)   | `client_inappBrowser_detected`                                                                                                                                     | 네이티브 앱에 개념 없음       |
-| 로그인 유도 (2)     | `client_storyList_loginButton_clicked`, `client_account_loginButton_clicked`                                                                                       | 비로그인 상태 없음            |
+| 로그인 유도 (2)     | `client_storyList_loginButton_clicked`, `client_account_loginButton_clicked`                                                                                       | Android에 비로그인 상태 없음. iOS는 마이의 로그인 버튼만 보냄 |
 | 공유 열람 (2) | `client_chatShare_*` 2개 | 공유 링크 열람은 웹 화면에서 수행 |
 
 웹 전용 5개 중 `client_account_loginButton_clicked`는 iOS 앱도 마이의 로그인 버튼에서 보내고 나머지 4개는 iOS 앱에도 비적용이다. iOS에만 비적용인 것은 이벤트가 아니라 Android 전용 수단에 묶인 유입 귀속 사용자 속성(§2)과 Meta SDK 자동 이벤트(§6-1)이다.
