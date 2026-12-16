@@ -27,7 +27,7 @@ device ID 주입 전 이벤트와 setOnce의 순서, 설치 귀속 재시도와 
 
 | 범위 | 수단과 판정 |
 |---|---|
-| 머지 조건 | PR CI의 `./gradlew check`(모듈과 계층 검사, ktlint, detekt, Android lint, 단위 테스트)와 `./gradlew assembleDebug` |
+| 머지 조건 | PR CI의 `./gradlew check`(모듈과 계층 검사, ktlint, detekt, Android lint, 단위 테스트)와 `./gradlew assembleDebug`, androidTest 컴파일, 서명 없는 release R8 축소(`:app:minifyReleaseWithR8`) |
 | 코드 리뷰 | 모든 새 PR 전에 수행. diff로 정확성, 보안과 개인정보, 디자인 토큰과 문구 위치, MVI와 라우트 규칙, 구성 변경, 모듈 동기화, 테스트와 명세 동기화 점검<br>남은 문제는 PR 리뷰 참고에 기록. CI 판정과 머지 조건에 포함되지 않음 |
 | 화면 검사 | UI를 바꾼 PR 전에 수행. debug 빌드를 에뮬레이터에 설치하고 바뀐 화면의 캡처와 레이아웃 트리로 라이트와 다크, 큰 글자, 회전 뒤 상태, 이름 없는 조작 요소와 작은 터치 대상, 크래시 로그 확인. 공용 코드를 바꿨으면 홈, 스토리 상세, 채팅방, 제작 탭, 마이를 함께 확인<br>결과는 PR 화면 절에 기록. CI 판정과 머지 조건에 포함되지 않음 |
 
