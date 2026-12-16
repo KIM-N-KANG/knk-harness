@@ -43,7 +43,7 @@ MVP 분석은 스토리 제작과 채팅 활성화에 필요한 최소 신호를
 
 ### 2 식별자 정책
 
-웹은 게스트의 공개 열람과 채팅방 생성, 회원 이용을 지원하고 Android와 iOS는 로그인 후 이용한다. 익명 기기 단위는 `device_id`, 로그인한 회원은 `user_id`로 구분한다. 로그인과 로그아웃 때의 식별자 연결은 아래 플랫폼별 규칙을 따른다.
+웹은 게스트의 공개 열람과 채팅방 생성, 회원 이용을, iOS는 게스트의 공개 열람과 회원 이용을 지원하고 Android는 로그인 후 이용한다. 익명 기기 단위는 `device_id`, 로그인한 회원은 `user_id`로 구분한다. 로그인과 로그아웃 때의 식별자 연결은 아래 플랫폼별 규칙을 따른다.
 
 **식별자의 논리적 의미, 타입, 금지 데이터, 서버 상관관계는 플랫폼 공통 계약**이고, 그 값을 어떤 SDK로 생성, 보관, 복원하는지는 플랫폼 매핑이다. 웹은 Amplitude Browser SDK가 채우는 값에 매핑하고, **Android는 앱이 첫 실행 시 생성한 UUID를 `device_id`로 쓰며 API 헤더와 분석 SDK가 같은 값을 공유한다**(로그아웃 시 재발급, [4-1-2 식별 정보](../spec/ACCOUNT/CLIENT/ANDROID/4-1-CONTRACT.md#4-1-2-식별-정보)). Android도 **동일한 논리적 `device_id`(익명 사용자 단위, string), `session_id`(방문 흐름, number), `user_id`(로그인 사용자, string) 의미와 API 헤더 계약(§6-2)을 충족해야 한다.** 게스트 체험 한도, 자동 이관은 앱에 게스트가 없어 비적용이다([2-2-1 진입과 동의](../spec/ACCOUNT/CLIENT/ANDROID/2-2-REQUIREMENTS.md#2-2-1-진입과-동의)). **iOS도 앱이 생성하고 영속화한 UUID를 `device_id`로 쓰며 API 헤더와 분석 SDK가 같은 값을 공유하고 로그아웃 때 교체한다.** 같은 논리적 식별자 의미와 API 헤더 계약을 충족하며 게스트 체험 한도와 자동 이관은 비적용이다([3-5 관측](../platform/CLIENT/IOS/3-EXECUTION.md#3-5-관측)).
 
@@ -741,10 +741,10 @@ server 이벤트의 `error_type`은 `network`, `validation`, `server` 중 하나
 | 그룹                | 이벤트                                                                                                                                                            | 사유                          |
 | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
 | 인앱 브라우저 (1)   | `client_inappBrowser_detected`                                                                                                                                     | 네이티브 앱에 개념 없음       |
-| 로그인 유도 (2)     | `client_storyList_loginButton_clicked`, `client_account_loginButton_clicked`                                                                                       | 비로그인 상태 없음            |
+| 로그인 유도 (2)     | `client_storyList_loginButton_clicked`, `client_account_loginButton_clicked`                                                                                       | Android에 비로그인 상태 없음. iOS는 마이의 로그인 버튼만 보냄 |
 | 공유 열람 (2) | `client_chatShare_*` 2개 | 공유 링크 열람은 웹 화면에서 수행 |
 
-웹 전용 5개는 iOS 앱에도 비적용이다. iOS에만 비적용인 것은 이벤트가 아니라 Android 전용 수단에 묶인 유입 귀속 사용자 속성(§2)과 Meta SDK 자동 이벤트(§6-1)이다.
+웹 전용 5개 중 `client_account_loginButton_clicked`는 iOS 앱도 마이의 로그인 버튼에서 보내고 나머지 4개는 iOS 앱에도 비적용이다. iOS에만 비적용인 것은 이벤트가 아니라 Android 전용 수단에 묶인 유입 귀속 사용자 속성(§2)과 Meta SDK 자동 이벤트(§6-1)이다.
 
 Android도 `client_chat_shareButton_clicked`를 채팅방 메뉴와 목록 카드 옵션의 공유 링크 발급 시점에 기록한다. 일반 입력의 "상황 추가"는 `client_chat_situationInsertButton_clicked`와 `chat_id`를 기록하고, 블럭 모드의 추가는 `client_chat_addBlockButton_clicked`를 사용한다. 두 동작은 별개이며 입력 원문을 보내지 않는다.
 
@@ -828,10 +828,11 @@ Android [신규 가입 온보딩](../spec/STORY/CLIENT/ANDROID/2-2-REQUIREMENTS.
 | `client_storyOnboarding_chatStartError_shown` | P1 | 채팅 생성 실패 토스트 | `story_id` (string, 필수) |
 | `client_storyOnboarding_createButton_clicked` | P0 | "직접 만들기" 클릭 | `browsed_count` (number, 필수) |
 | `client_storyOnboarding_loadError_shown` | P1 | 오리지널 목록 조회 실패 화면 노출 | 없음 |
-| `client_storyOnboarding_completed` | P0 | 온보딩을 벗어남: 채팅 생성 성공 또는 간편 제작 진입 | `action` (string, 필수: `chat` / `create`), `source` (string, chat 필수: `carousel` / `storyDetail`), `story_id` (string, chat 필수), `chat_id` (string, chat 필수) |
+| `client_storyOnboarding_completed` | P0 | 온보딩을 벗어남: 채팅 생성 성공 또는 간편 제작 진입. iOS는 둘러보기를 눌렀을 때도 보냄 | `action` (string, 필수: `chat` / `create`, iOS는 `browse` 추가), `source` (string, chat 필수: `carousel` / `storyDetail`), `story_id` (string, chat 필수), `chat_id` (string, chat 필수) |
 
 - 버튼 클릭(`chatStartButton_clicked`)과 실제 시작(`completed`의 `action=chat`)을 나눠 채팅 생성 실패와 이탈을 본다. 온보딩 위에서 연 상세의 채팅은 상세의 `client_storyDetail_chatStartButton_clicked`가 클릭을, `completed`(`source=storyDetail`)가 실제 시작을 맡는다.
 - `completed`의 `chat_id`로 채팅 활성화 퍼널([5-3-2 채팅 활성화 퍼널](#5-3-2-채팅-활성화-퍼널))의 첫 메시지와 첫 AI 응답을 잇는다. `action=create`는 간편 제작 진입 시점에 보내며, 이후는 스토리 제작 퍼널([5-3-1 스토리 제작 퍼널](#5-3-1-스토리-제작-퍼널))이 이어 본다.
+- iOS 온보딩은 가입 직후가 아니라 로그인 전 첫 실행에 한 번 나온다([ACCOUNT iOS I-326](../spec/ACCOUNT/CLIENT/IOS/DECISIONS.md#i-326)). `viewed`부터 로그인까지는 `user_id` 없이 `device_id`로만 센다. 채팅 시작하기와 직접 만들기의 클릭 이벤트는 로그인 전에 누를 때 한 번 보내고 로그인 뒤 이어서 실행할 때 다시 보내지 않는다. 로그인 화면 진입은 `client_login_viewed`로 본다.
 - 스와이프마다 보내는 이벤트는 두지 않는다. 스쳐 간 카드까지 세면 둘러본 정도가 부풀려지므로 1초 머문 카드의 노출과 `browsed_count`로 탐색을 본다.
 
 <br>
@@ -1027,7 +1028,7 @@ flowchart TD
     C -->|직접 만들기| H["온보딩 완료: create"]
 ```
 
-신규 가입 회원이 온보딩에서 실제 대화까지 가는지 측정한다(Android, iOS).
+Android는 신규 가입 회원이, iOS는 앱을 처음 연 사용자가 온보딩에서 실제 대화까지 가는지 측정한다. 두 앱은 온보딩 진입의 모집단이 달라 전환율을 직접 비교하지 않는다.
 
 | 순서 | 단계 | 이벤트 | 고정값 |
 | ---- | ---- | ---- | ---- |

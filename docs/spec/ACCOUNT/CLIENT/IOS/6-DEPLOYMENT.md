@@ -23,8 +23,9 @@
 | 항목 | 조건 |
 |---|---|
 | 로그인 서비스 | App Store 심사 지침 4.8에 맞춰 Sign in with Apple을 Google, Kakao와 함께 제공 ([I-320](DECISIONS.md#i-320)) |
+| 로그인 요구 | App Store 심사 지침 5.1.1(v)에 맞춰 계정이 필요 없는 열람은 로그인 없이 제공하고 계정이 필요한 동작에서만 로그인 화면을 띄움 ([I-325](DECISIONS.md#i-325)) |
 | 계정 삭제 | 앱 안 회원 탈퇴 화면이 계정 삭제를 제공. 심사 지침의 계정 삭제 조항 원문은 확인하지 않음 |
-| 심사 계정 | 로그인 필수라 심사 전용 Google 계정을 제공. 자격 증명은 App Store Connect의 심사 정보에만 기록 ([IOS 출시](../../../../platform/CLIENT/IOS/5-DEPLOYMENT.md#5-4-출시)) |
+| 심사 계정 | 채팅, 제작과 결제는 로그인이 필요해 심사 전용 Google 계정을 제공. 자격 증명은 App Store Connect의 심사 정보에만 기록 ([IOS 출시](../../../../platform/CLIENT/IOS/5-DEPLOYMENT.md#5-4-출시)) |
 | 저장 식별자 | Keychain 항목 식별자, 설치 표시 키, 저널 파일 이름과 Apple 세션 표시 키는 출시 뒤 바꾸지 않음. Apple 세션 표시 키를 바꾸면 다시 로그인할 때까지 그 세션의 인증 철회 확인이 빠짐 ([I-322](DECISIONS.md#i-322)). 설치 표시 키를 바꾸면 모든 기존 설치가 재설치로 판정되어 로그아웃됨 ([I-070](DECISIONS.md#i-070), [I-077](DECISIONS.md#i-077)) |
 
 공용 빌드, 서명과 출시 절차는 IOS 기반을 따른다. ([IOS 배포](../../../../platform/CLIENT/IOS/5-DEPLOYMENT.md))

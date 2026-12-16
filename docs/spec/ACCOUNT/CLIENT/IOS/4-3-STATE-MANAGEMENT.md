@@ -6,7 +6,9 @@
 
 | 상태와 저장 | 처리 |
 |---|---|
-| 세션 | `SessionState`의 `Pending`, `Guest`, 회원, `CleanupFailed`. 읽을 수 있는 토큰 쌍으로 회원 판정, `/auth/me` 성공을 로그인 성립 조건으로 삼지 않음. `Guest`는 내부 세션 상태이며 게스트 기능 이용을 뜻하지 않음 ([I-063](DECISIONS.md#i-063)) |
+| 세션 | `SessionState`의 `Pending`, `Guest`, 회원, `CleanupFailed`. 읽을 수 있는 토큰 쌍으로 회원 판정, `/auth/me` 성공을 로그인 성립 조건으로 삼지 않음. `Guest`는 로그인하지 않고 메인 화면을 둘러보는 상태이며 직전 세션이 끝난 이유를 함께 가질 수 있음 ([I-063](DECISIONS.md#i-063), [I-325](DECISIONS.md#i-325)) |
+| 세션 종료 이유 | `Guest`와 함께 공개. 이유가 있으면 로그인 화면을 한 번 띄우고, 그 화면이 닫히면 이유만 지워 다음 로그인 화면에 다시 나오지 않게 함 |
+| 로그인 요청 | `MemberAccess`의 메모리 값 하나. 이어 갈 일은 로그인과 동의를 마쳐 덮개가 다 내려간 뒤 한 번 실행. X, 동의 거절과 세션 종료에서 폐기하고 디스크에 남기지 않음. 이미 열려 있을 때 온 요청은 버리고, 덮개가 내려가는 동안 온 요청 하나는 다 내려간 뒤 처리 ([I-327](DECISIONS.md#i-327)) |
 | 토큰 저장 | Keychain의 일반 암호 항목 하나에 access, refresh와 만료 스냅샷을 JSON으로 저장. 접근 시점은 첫 잠금 해제 후 기기 전용(`kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`), iCloud 키체인 동기화 끔. 생체 인증이나 기기 암호 확인을 요구하는 접근 제어 없음. 항목 식별자와 JSON 키는 출시 뒤 고정 ([I-061](DECISIONS.md#i-061), [I-070](DECISIONS.md#i-070)) |
 | 노출 | `ManyakAuth`의 Data와 토큰 포트 안에서만 취급. UI, 로그, Crashlytics와 분석 전달 금지 |
 | 읽기 결과 | 없음, 사용 가능, 손상, 읽기 실패. 결과별 처리는 [시작과 재설치 판정](4-4-EXECUTION.md#4-4-4-시작과-재설치-판정) |
@@ -35,7 +37,7 @@
 | 선택 동의 | 신규 가입 시트에서만 OS 알림 권한과 무관하게 체크 항목 제공. 앱 루트 수명에서 답 유지, 권한 응답 뒤 알림 저장 경로에 전달하고 소비. 기존 회원 재동의는 답이 없어 전달하지 않음 |
 | 시작 경로 | 시작 화면에서 복원한 회원과 로그인 후 전환 구분. 앱 루트 수명, 프로세스 재시작 때 재판정 |
 
-시트 위 X(로그아웃)는 제출 중 잠기고 확인 알림창을 거친 뒤 회원이면 세션 종료, 가입 대기이면 대기 취소이다. 이용 제한 안내의 아래 “로그아웃”은 확인 없이 같다.
+시트 위 X는 제출 중 잠기고 확인 알림창을 거친다. 회원과 기존 회원의 가입 대기는 로그아웃을, 신규 가입의 대기는 가입을 그만둘지를 묻는다. 확인하면 회원은 세션 종료, 가입 대기는 대기 취소이다. 대기를 취소해도 로그인 화면은 남고 이어 갈 일만 버린다. 세션이 바뀌지 않으므로 동의 Store가 거절을 Effect로 알린다. 로그인 화면의 X는 로그인이 진행 중이거나 회원이 공개된 뒤, 또는 동의 시트가 필요해진 뒤에는 받지 않는다. 이용 제한 안내의 아래 “로그아웃”은 확인 없이 같다.
 
 <br>
 
@@ -83,7 +85,6 @@
 | 프로필 캐시 | `ManyakMy` | 메모리 값 해제 |
 | 초대 안내 대기 | `ManyakMy` | 메모리 값 해제 |
 | 페르소나 목록과 생성 항목 | `ManyakMy` | 메모리 값 해제 |
-| 스토리 온보딩 표시 | `ManyakOnboarding` | 메모리 값 해제 ([STORY iOS 가입 안내](../../../STORY/CLIENT/IOS/4-3-STATE-MANAGEMENT.md#4-3-4-장르-기기-기록과-가입-안내)) |
 | 광고 동의 질문 기록 | `ManyakNotification` | 회원 suite의 질문 단계 키 삭제. 진행 중인 질문과 처리 결과는 세션 종료 시작에서 비움 ([NOTIFICATION iOS 저장 위치](../../../NOTIFICATION/CLIENT/IOS/4-3-STATE-MANAGEMENT.md#4-3-1-저장-위치와-수명)) |
 | 알림 정리 | `ManyakNotification` | 기기 FCM 토큰 삭제, 알림 센터의 이 앱 알림 제거. 범위는 NOTIFICATION ([NOTIFICATION iOS 저장 위치](../../../NOTIFICATION/CLIENT/IOS/4-3-STATE-MANAGEMENT.md#4-3-1-저장-위치와-수명)) |
 | 체험 잔여 | `ManyakCredit` | 메모리 값 해제 ([PAYMENT iOS 값과 수명](../../../PAYMENT/CLIENT/IOS/4-3-STATE-MANAGEMENT.md#4-3-1-값과-수명)) |
@@ -98,6 +99,7 @@
 | 테마 선택 | `ManyakCommon` | 유지 |
 | 채팅 기기 설정과 안내 기록 | `ManyakChat` | 유지 |
 | 최근 검색 | `ManyakHome` | 유지 |
+| 첫 실행 온보딩 완료 | `ManyakOnboarding` | 유지. 로그아웃과 탈퇴 뒤에도 다시 보이지 않음 ([STORY iOS 온보딩 기록](../../../STORY/CLIENT/IOS/4-3-STATE-MANAGEMENT.md#4-3-4-장르-기기-기록과-온보딩)) |
 | 공지 읽음 | `ManyakNotice` | 유지 |
 | 기기 토큰 삭제 미완료 표시 | `ManyakNotification` | 유지. 기기 토큰 삭제나 다음 등록이 성공하면 지움 |
 | 제작 안내 단계 | `ManyakCreate` | 유지 |
