@@ -25,7 +25,7 @@
 
 ### 2 코드 위치
 
-iOS 저장소 `manyak-ios`에서 이 세트의 구현은 `ManyakAuth`의 Keychain 토큰, 세션 상태, `SessionGate`, 재발급, 제공자 로그인과 가입 대기의 동의 완료, 시작과 재설치 판정, 종료 저널과 `SessionTerminationCoordinator`, `ManyakLogin`의 로그인 화면, `ManyakLegal`의 동의 조회와 기록, 동의 시트와 법적 문서 화면, `ManyakCommon`의 `MemberConsent`, 앱 타깃의 루트 선택, 등록 배열과 제공자 복귀 URL 전달만 있다. 아래는 이 세트를 구현하는 모듈이며 파일 링크를 두지 않는다.
+iOS 저장소 `manyak-ios`에서 이 세트의 구현은 `ManyakAuth`의 Keychain 토큰, 세션 상태, `SessionGate`, 재발급, 제공자 로그인과 가입 대기의 동의 완료, 시작과 재설치 판정, 종료 저널과 `SessionTerminationCoordinator`, `ManyakLogin`의 로그인 화면, `ManyakLegal`의 동의 조회와 기록, 동의 시트와 법적 문서 화면, `ManyakCommon`의 `MemberConsent`, 앱 타깃의 루트 선택, 회원 판정과 로그인 화면 표시, 등록 배열과 제공자 복귀 URL 전달만 있다. 아래는 이 세트를 구현하는 모듈이며 파일 링크를 두지 않는다.
 
 | 계획 모듈 | 맡는 범위 |
 |---|---|
@@ -35,7 +35,7 @@ iOS 저장소 `manyak-ios`에서 이 세트의 구현은 `ManyakAuth`의 Keychai
 | `ManyakMy` | 마이, 프로필, 페르소나, 초대와 탈퇴 화면 |
 | `ManyakCommon` | `UserScopedStore`, `MemberConsent`, `PersonaAccess`, `SignupOnboardingWriter`, 기기와 회원 suite |
 | `ManyakDesignSystem` | 홈과 마이 하단 사업자 정보 푸터, 이미지 캐시 비우기 |
-| 앱 타깃 `Manyak` | 루트 선택, 등록 배열, 제공자 복귀 URL 전달 |
+| 앱 타깃 `Manyak` | 루트 선택, 회원 판정과 로그인 화면 표시, 등록 배열, 제공자 복귀 URL 전달 |
 
 <br>
 
