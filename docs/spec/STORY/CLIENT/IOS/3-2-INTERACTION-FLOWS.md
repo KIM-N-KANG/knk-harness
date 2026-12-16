@@ -51,11 +51,11 @@ flowchart TD
     Onboard["첫 실행 온보딩"] -->|상세 보기 또는 가운데 카드| Detail["온보딩 스택의 상세"]
     Detail -->|채팅 전 뒤로가기| Onboard
     Onboard -->|둘러보기| Home["메인 셸 홈 탭: 루트"]
-    Onboard -->|채팅 시작하기, 직접 만들기, 로그인| Login{"로그인 화면"}
+    Onboard -->|채팅 시작하기, 직접 만들기, 로그인하기| Login{"로그인 화면"}
     Detail -->|새 채팅 시작하기| DetailLogin{"로그인 화면"}
     Login -->|닫기| Onboard
     DetailLogin -->|닫기| Detail
-    Login -->|로그인 버튼으로 로그인| Home
+    Login -->|로그인하기로 로그인| Home
     Login -->|채팅 시작하기로 로그인| Start{"채팅 생성"}
     Start -->|성공| HomeChat["메인 셸 홈 탭: 루트, 채팅방"]
     Start -->|실패| Onboard
