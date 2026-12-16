@@ -828,7 +828,7 @@ Android [신규 가입 온보딩](../spec/STORY/CLIENT/ANDROID/2-2-REQUIREMENTS.
 | `client_storyOnboarding_chatStartError_shown` | P1 | 채팅 생성 실패 토스트 | `story_id` (string, 필수) |
 | `client_storyOnboarding_createButton_clicked` | P0 | "직접 만들기" 클릭 | `browsed_count` (number, 필수) |
 | `client_storyOnboarding_loadError_shown` | P1 | 오리지널 목록 조회 실패 화면 노출 | 없음 |
-| `client_storyOnboarding_completed` | P0 | 온보딩을 벗어남: 채팅 생성 성공 또는 간편 제작 진입. iOS는 둘러보기를 누르거나 로그인 버튼으로 로그인과 동의를 마쳤을 때도 보냄 | `action` (string, 필수: `chat` / `create`, iOS는 `browse` / `login` 추가), `source` (string, chat 필수: `carousel` / `storyDetail`), `story_id` (string, chat 필수), `chat_id` (string, chat 필수) |
+| `client_storyOnboarding_completed` | P0 | 온보딩을 벗어남: 채팅 생성 성공 또는 간편 제작 진입. iOS는 둘러보기를 눌렀을 때도 보냄 | `action` (string, 필수: `chat` / `create`, iOS는 `browse` 추가), `source` (string, chat 필수: `carousel` / `storyDetail`), `story_id` (string, chat 필수), `chat_id` (string, chat 필수) |
 
 - 버튼 클릭(`chatStartButton_clicked`)과 실제 시작(`completed`의 `action=chat`)을 나눠 채팅 생성 실패와 이탈을 본다. 온보딩 위에서 연 상세의 채팅은 상세의 `client_storyDetail_chatStartButton_clicked`가 클릭을, `completed`(`source=storyDetail`)가 실제 시작을 맡는다.
 - `completed`의 `chat_id`로 채팅 활성화 퍼널([5-3-2 채팅 활성화 퍼널](#5-3-2-채팅-활성화-퍼널))의 첫 메시지와 첫 AI 응답을 잇는다. `action=create`는 간편 제작 진입 시점에 보내며, 이후는 스토리 제작 퍼널([5-3-1 스토리 제작 퍼널](#5-3-1-스토리-제작-퍼널))이 이어 본다.

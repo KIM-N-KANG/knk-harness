@@ -42,7 +42,7 @@
 | 입력창 옆 버튼 | 입력 상자 오른쪽 compact 8pt에 붙고 입력 상자와 같은 높이로 함께 자람. 시스템 캡슐 모양과 regular 크기. 나란한 두 버튼은 높이를 맞춤 ([I-203](DECISIONS.md#i-203), [I-204](DECISIONS.md#i-204)) |
 | 큰 글자 여백 | 채움 버튼은 글자가 늘어난 비율만큼 위아래 여백을 더함. 기본 크기와 좌우는 그대로 ([I-203](DECISIONS.md#i-203)) |
 | 처리 중 | 바탕을 유지하고 문구 자리에 스피너, 누르기 막음. 크기와 VoiceOver 이름 유지 |
-| 글자 버튼 | 시스템 `.borderless`, labelLarge, 최소 높이 control 48pt. 보조 동작(로그아웃, 펼치기)은 textSubtle, 주 버튼 바로 아래의 보조 길(첫 실행 온보딩의 로그인하기)은 textSubtlest, 진입과 재시도는 textBrand. 시트 닫기는 글자 버튼이 아니라 위쪽 막대의 시스템 닫기 버튼 |
+| 글자 버튼 | 시스템 `.borderless`, labelLarge, 최소 높이 control 48pt. 보조 동작(로그아웃, 펼치기)은 textSubtle, 주 버튼 바로 아래의 보조 길(첫 실행 온보딩의 둘러보기)은 textSubtlest, 진입과 재시도는 textBrand. 시트 닫기는 글자 버튼이 아니라 위쪽 막대의 시스템 닫기 버튼 |
 | 아이콘 버튼 | 배경 없음. 누르는 동안의 덮개는 원 ([I-315](DECISIONS.md#i-315)). 스토리 상세의 좋아요처럼 큰 버튼과 짝인 아이콘 버튼은 시스템 `.bordered` 원 |
 | 비활성 | 버튼은 재질(채움, 유리)과 역할에 상관없이 시스템 `.borderedProminent` 모양에 불투명한 backgroundDisabled 바탕과 글자 textSubtlest라 유리 시트와 하단 고정 막대 위에서도 읽힘. 상자 안 캡슐 버튼(`ManyakInsetButton`)의 비활성 글자도 textSubtlest ([I-300](DECISIONS.md#i-300), [I-303](DECISIONS.md#i-303)). 그 밖은 글자 textDisabled. 색만으로 전하지 않고 상태 문구를 함께 둠 |
 | 텍스트 필드 | 시스템 `TextField`. 한 줄은 pill(캡슐), 여러 줄은 textArea 22pt 둥근 사각형. 유리 재질 없이 키워드 칩과 같은 surfaceRaised 바탕, 입력 글자와 자리 표시 문구는 bodyMedium, 세로 controlVertical 10pt와 가로 controlHorizontal 14pt, 최소 높이 input 40pt. 경계는 평소와 포커스 때 모두 1pt border(옅은 선)이고 포커스는 커서로 드러남. 옆 선택 상자도 같은 표면. 오류는 borderDanger와 아래 textDanger 및 bodySmall 문구. 이름표는 상자 위, 글자 수는 한 줄이면 상자 안 오른쪽, 여러 줄이면 오른쪽 아래. 자리 표시 문구는 textSubtle이고 입력 글자와 같은 줄에 놓임 ([I-209](DECISIONS.md#i-209), [I-213](DECISIONS.md#i-213), [I-233](DECISIONS.md#i-233)) |
