@@ -47,6 +47,7 @@
 | 범위 | 코드 진입점 | 관련 명세 |
 |---|---|---|
 | 채팅 | `src/api/v1/chat.py`, `src/services/chat_llm.py` | `5-CONTRACT.md`, `6-1-AI-EXECUTION.md` |
+| 위기 안내 판정과 표지 마스크 | `src/services/chat_crisis.py`, `prompt/chat/CHAT-TEMPLATE.md` | `5-CONTRACT.md`, `6-1-AI-EXECUTION.md`, `7-3-OBSERVABILITY.md` |
 | 요청과 응답 모델 | `src/schemas/` | `5-CONTRACT.md` |
 | 모델 호출과 이미지 공통 처리 | `src/services/llm/`, `src/services/image/` | `6-1-AI-EXECUTION.md`, `7-1-ERROR-HANDLING.md` |
 | 설정과 초기화 | `src/core/`, `src/main.py` | `6-2-SOFTWARE-IMPLEMENTATION.md`, `7-4-DEPLOYMENT.md` |
