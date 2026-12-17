@@ -304,7 +304,7 @@ AI 서버로 보내는 값과 받은 값의 처리는 처리 흐름에, 앱 코�
 | `turns` | `object[]` | 숨기지 않은 완료 턴을 순서대로 제공 |
 | `turns[].id` | `integer` | 턴 ID |
 | `turns[].userInput` | `string` | |
-| `turns[].aiOutput` | `string` | 활성본 전문<br>인물 이미지 마커 포함, 실시간 이미지 마커는 제외 |
+| `turns[].aiOutput` | `string` | 활성본 전문<br>이미지 마커 포함 |
 | `turns[].choices` | `string[]` | 저장된 선택지<br>아직 생성하지 않았으면 빈 배열 |
 | `turns[].reachedEnding` | `string / null` | 이 턴이 도달 턴이면 엔딩 이름 |
 | `turns[].createdAt` | `string` | |
@@ -758,7 +758,7 @@ data: {"chatId":"7a1d3c5e-9b2f-4e6a-8c0d-1f2e3a4b5c6d","turnId":1203,"aiOutput":
 | `prologue` | `string` | 공유 원본 채팅의 이름으로 치환 |
 | `turns` | `object[]` | 발급 시점 턴 수까지<br>공유 범위에 포함된 턴의 재생성 결과는 반영 |
 | `turns[].userInput` | `string` | |
-| `turns[].aiOutput` | `string` | 활성본 전문<br>이미지 마커 포함 |
+| `turns[].aiOutput` | `string` | 활성본 전문<br>인물 이미지 마커 포함, 실시간 이미지 마커는 제외 |
 | `turns[].reachedEnding` | `string / null` | |
 | `turns[].createdAt` | `string` | |
 
