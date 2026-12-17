@@ -54,6 +54,9 @@
 | 검수 제출 상세 | `GET /api/moderation/submissions/{submissionId}` | [MODERATION 4-2-9 관리자 제출본 상세](../../MODERATION/BACKEND/4-2-CONTRACT.md#4-2-9-관리자-제출본-상세) |
 | 검수 보류 해제 | `POST /api/moderation/holds/{submissionId}/release` | [MODERATION 4-2-7 보류 해제](../../MODERATION/BACKEND/4-2-CONTRACT.md#4-2-7-보류-해제) |
 | 스토리 공개 중단 | `POST /api/moderation/stories/{storyId}/takedown` | [MODERATION 4-2-10 공개 중단](../../MODERATION/BACKEND/4-2-CONTRACT.md#4-2-10-공개-중단) |
+| 신고 처리 목록 | `GET /api/moderation/reports` | [MODERATION 4-2-16 미처리 신고 목록](../../MODERATION/BACKEND/4-2-CONTRACT.md#4-2-16-미처리-신고-목록) |
+| 신고 상세 | `GET /api/moderation/stories/{storyId}/reports` | [MODERATION 4-2-17 스토리 신고 상세](../../MODERATION/BACKEND/4-2-CONTRACT.md#4-2-17-스토리-신고-상세) |
+| 신고 처리 | `POST /api/moderation/stories/{storyId}/reports/resolve` | [MODERATION 4-2-18 신고 처리](../../MODERATION/BACKEND/4-2-CONTRACT.md#4-2-18-신고-처리) |
 | 스토리 상세의 스토리 설정 | `GET /api/stories/{storyId}/settings` | [4-2-7 스토리 설정](../BACKEND/4-2-CONTRACT.md#4-2-7-스토리-설정) |
 | 스토리 목록과 범위 목록, 홈 섹션의 스토리 검색 | `GET /api/stories` | [4-2-5 스토리 목록](../BACKEND/4-2-CONTRACT.md#4-2-5-스토리-목록) |
 | 홈 섹션 목록 | `GET /api/home-sections` | [STORY 4-2-35 홈 섹션 목록](../../STORY/BACKEND/4-2-CONTRACT.md#4-2-35-홈-섹션-목록) |
@@ -66,7 +69,7 @@
 | 채팅 목록과 범위 목록 | `GET /api/chats` | [4-2-8 채팅 목록](../BACKEND/4-2-CONTRACT.md#4-2-8-채팅-목록) |
 | 채팅 상세 | `GET /api/chats/{chatId}` | [4-2-9 채팅 상세](../BACKEND/4-2-CONTRACT.md#4-2-9-채팅-상세) |
 
-- 검수 제출의 세 경로, 스토리 공개 중단 경로, 스토리 설정 경로, 홈 섹션의 네 경로는 서버 OpenAPI의 관리자 문서에 있어야 BFF가 생성 스키마로 검증하고 전달한다. 관리자 저장소의 생성 코드는 서버 OpenAPI를 다시 받아 만든다.
+- 검수 제출의 세 경로, 스토리 공개 중단 경로, 신고 처리의 세 경로, 스토리 설정 경로, 홈 섹션의 네 경로는 서버 OpenAPI의 관리자 문서에 있어야 BFF가 생성 스키마로 검증하고 전달한다. 관리자 저장소의 생성 코드는 서버 OpenAPI를 다시 받아 만든다.
 
 <br>
 
