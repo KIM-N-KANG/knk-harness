@@ -77,9 +77,9 @@ PR에 대상 커밋, 실행 명령, 모델과 설정, 통과, 실패, 건너뜀 
 | RES-14 | 위기 표지 판정과 제거 | 첫 줄 표지를 여러 조각으로 나눔, 굵게와 백틱으로 꾸민 표지<br>위기 턴 안의 두 번째 표지 줄 | `CRISIS_NOTICE` 판정<br>`token`과 완료 본문에 표지 없음<br>두 번째 표지 줄은 지우고 이상 횟수에 셈 |
 | RES-15 | 이야기 턴 통과 | 일반 본문, 판정 뒤 별도 조각으로 오는 표지 줄, 스트림 끝의 끊긴 표지 조각<br>109를 언급하는 이야기 본문 | 첫 조각에서 `STORY` 판정, 잡아 두는 글 없음<br>표지 줄과 끊긴 조각은 `token`으로 나가지 않음<br>109 언급만으로 `CRISIS_NOTICE`가 되지 않음 |
 | RES-16 | 표지 누락 보조 판정 | 표지 없이 한국어 또는 영어 고정 문구로 시작하는 본문 | 완료 판정만 `CRISIS_NOTICE`<br>표지 누락 신호 `true` |
-| RES-17 | 턴 종류 전송 | 이야기 턴과 위기 턴, 실시간 이미지 요청과 미요청<br>본문 오류 턴 | `turn_kind`가 첫 `token`, `character_image`보다 먼저 1회<br>`completed.turnKind`와 같은 값<br>오류 턴에는 `turn_kind` 없음 |
+| RES-17 | 턴 종류 전송 | 이야기 턴과 위기 턴, 실시간 이미지 요청과 미요청<br>본문 생성 오류 턴, 실시간 이미지 경로의 본문 전송 마감 초과 | `turn_kind`가 첫 `token`, `character_image`보다 먼저 1회<br>`completed.turnKind`와 같은 값<br>본문 생성 오류 턴에는 `turn_kind` 없음<br>전송 마감 초과는 `turn_kind` 뒤 `error`, `completed` 없음 |
 | RES-18 | 위기 턴의 이미지 생략 | 이미지 슬롯이 있거나 없는 위기 턴 | 실시간 이미지 생성과 저장 이미지 선택 호출 없음<br>`character_image` 이벤트 없음, `characterImages` 빈 배열<br>실시간 이미지 관측 `skipped`, `crisis_notice` |
-| RES-19 | 관측 기록의 표지 제거 | 실제 Langfuse SDK로 OpenAI, Gemini 경로에서 표지가 선두 또는 중간에 있는 응답 기록<br>표지 없는 글, 문장 안에서 표지를 설명하는 프롬프트 | generation output에 표지 없음, 남은 글은 사용자에게 보낸 본문과 같음<br>표지 없는 글과 프롬프트는 그대로 기록<br>중첩된 input, metadata도 정제 |
+| RES-19 | 관측 기록의 표지 제거 | 실제 Langfuse SDK로 OpenAI, Gemini 경로에서 맨 앞 표지 또는 중간의 별도 표지 줄이 있는 응답 기록<br>표지 없는 글, 문장 안에 표지 문자열이 든 프롬프트 | generation output에 표지 없음, 남은 글은 사용자에게 보낸 본문과 같음<br>표지 없는 글은 그대로 기록<br>문장 안의 인라인 표지 문자열은 지우지 않고 보존<br>중첩된 input, metadata도 정제 |
 
 <br>
 

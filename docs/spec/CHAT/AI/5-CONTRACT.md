@@ -101,11 +101,11 @@
 | 항목 | 규칙 |
 |---|---|
 | 이벤트 순서 | `ping` 반복 → `turn_kind` 1회 → `token`, `character_image`, `ping` 반복 → `completed`<br>`turn_kind`는 첫 `token`, `character_image`보다 먼저 보냄 |
-| 오류 턴 | `error`로 끝나는 턴에는 `turn_kind`를 보내지 않음 |
+| 오류 턴 | 본문 생성 단계에서 실패해 `turn_kind` 전에 `error`로 끝나는 턴에는 `turn_kind`를 보내지 않음<br>실시간 이미지 경로는 `turn_kind`를 보낸 뒤 본문 전송 마감에 닿으면 `error`로 끝날 수 있음<br>`completed`가 없는 턴은 `turn_kind`를 받았어도 실패로 처리하고 `turn_kind`만으로 결과를 판정하지 않음 |
 | 최종 판정 | `completed.turnKind`가 최종 값<br>두 값이 다르면 `completed`를 따름<br>현재 두 이미지 경로 모두 본문을 다 받은 뒤 `turn_kind`를 보내므로 두 값은 같음 |
 | 위기 안내 턴의 결과 | `aiOutput`은 위기 안내문만 담고 이미지 마커 없음<br>`character_image` 이벤트 없음, `characterImages`는 빈 배열 |
 | 모델 표지 | 모델이 첫 줄에 쓰는 표지 `@@CRISIS_NOTICE@@`는 `token`과 `aiOutput`에 싣지 않음 |
-| 백엔드 처리 | `CRISIS_NOTICE` 턴은 선택지 요청, 이프 차감과 실시간 이미지 슬롯 발급을 생략함(KNK-2501 합의) |
+| 백엔드 처리 | `CRISIS_NOTICE` 턴은 선택지를 요청하지 않고 턴의 최종 비용은 0(저장 커밋 뒤 환불, 체험 복원)<br>AI는 위기 턴에서 이미지 생성과 선택을 하지 않음<br>슬롯 발급과 과금 흐름은 백엔드 명세에서 정함 ([4-1-6 이어쓰기](../BACKEND/4-1-PIPELINES.md#4-1-6-이어쓰기), [4-1-13 실시간 이미지](../BACKEND/4-1-PIPELINES.md#4-1-13-실시간-이미지)) |
 | 하위 호환 | 새 이벤트와 완료 필드만 추가하고 기존 필드는 그대로 유지<br>모르는 이벤트를 건너뛰고 모르는 완료 필드를 무시하는 백엔드와 호환<br>모르는 `turnKind` 값은 `STORY`로 해석 |
 
 <details>
