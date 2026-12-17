@@ -351,7 +351,7 @@ GET /stories?sort=popular&limit=2&cursor=czo0NDg6M2YyNTA0ZTAtNGY4OS00MWQzLTlhMGM
 
 | 응답 필드명 | 타입 | 의미 |
 |---|---|---|
-| `genres` | `object[]` | 활성 제공 장르 중 검색 결과<br>검색어가 없으면 197개를 카탈로그 순으로 반환<br>결과가 없으면 `[]` |
+| `genres` | `object[]` | 활성 제공 장르 중 검색 결과<br>검색어가 없으면 활성 제공 장르 전부를 카탈로그 순으로 반환<br>결과가 없으면 `[]` |
 | `featuredGenres` | `object[]` | 검색어와 결과 유무에 관계없이 대표 15개를 대표 순서로 |
 | `genres[].id`, `featuredGenres[].id` | `integer` | 태그 ID<br>같은 장르는 두 배열에서 같은 ID이며 스토리라인 생성의 `genreTagIds`와 같음 |
 | `genres[].name`, `featuredGenres[].name` | `string` | 정식 표시명 |
