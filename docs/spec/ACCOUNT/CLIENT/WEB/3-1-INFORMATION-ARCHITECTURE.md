@@ -15,6 +15,7 @@
 | 페르소나 생성 | `/my/personas/new` | 회원, 직접 진입 시 페르소나 관리로 복귀 |
 | 페르소나 수정 | `/my/personas/[personaId]/edit` | 회원, 게스트는 로그인 |
 | 약관과 개인정보 처리방침 | `/terms`, `/privacy` | 로그인 전 허용 |
+| 개인정보 처리방침 이전 판 | `/privacy/{버전}`(예: `/privacy/v1.14`) | 로그인 전 허용. 검색 색인(noindex)과 사이트맵 제외, 앱 열기 배너와 동의 시트 없음 |
 
 공통 화면 구성과 웹의 접근 범위를 적용한다. ([공통 3-1](../3-1-INFORMATION-ARCHITECTURE.md), [웹 2-2](2-2-REQUIREMENTS.md))
 
