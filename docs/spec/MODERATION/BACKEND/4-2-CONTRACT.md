@@ -1315,6 +1315,7 @@ Authorization: Bearer {adminToken}
 | 필드명 | 타입 | 의미 |
 |---|---|---|
 | `storyId` | `string` | 스토리 공개 식별자 |
+| `story` | `object` | 스토리 현재 상태<br>미처리 신고 목록의 `items[].story`와 같은 구조(`storyId`, `title`, `status`, `visibility`, `takenDownAt`, `deletedAt`)<br>처리 버튼을 정하는 데 씀 |
 | `openReportCount` | `integer` | 이 스토리의 미처리 신고 수<br>200건 제한과 무관하게 전체 |
 | `latestOpenReportedAt` | `string / null` | 가장 최근 미처리 신고의 접수 시각, 마이크로초까지<br>신고 처리의 `reportedUntil`로 보냄<br>미처리가 없으면 `null` |
 | `reports` | `object[]` | 신고 |
@@ -1354,6 +1355,14 @@ Authorization: Bearer {adminToken}
 ```json
 {
   "storyId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+  "story": {
+    "storyId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+    "title": "달빛 아래의 약속",
+    "status": "PUBLISHED",
+    "visibility": "PUBLIC",
+    "takenDownAt": null,
+    "deletedAt": null
+  },
   "openReportCount": 2,
   "latestOpenReportedAt": "2026-12-17T03:00:00.654321Z",
   "reports": [

@@ -321,7 +321,7 @@
 | 목록 묶음과 정렬 | 스토리 A에 13시간 전과 1시간 전 신고, 스토리 B에 5시간 전 신고, 스토리 C는 처리된 신고만 | A, B 순서, C 없음<br>A의 `openReportCount` 2, `reasonCounts` 세 키, `oldestReportedAt`, `latestReportedAt`, `elapsedSeconds`<br>항목에 `detail`과 신고자 없음 |
 | 목록 쿼리 | `order` `desc`, 허용 밖 `sort`, `size` 101 | 역순, 400, 400 |
 | 삭제와 공개 중단 스토리 | 미처리 신고가 있는 삭제된 스토리와 공개 중단된 스토리 | 목록에 나오고 `deletedAt`, `takenDownAt` 값 |
-| 상세 | 처리된 신고와 미처리 신고가 있는 스토리, 삭제된 스토리, 없는 스토리 | 접수 순 전체와 `detail`, `resolution`, `resolvedAt`, `openReportCount`, `latestOpenReportedAt`<br>200<br>404 |
+| 상세 | 처리된 신고와 미처리 신고가 있는 스토리, 삭제된 스토리, 없는 스토리 | 접수 순 전체와 `detail`, `resolution`, `resolvedAt`, `openReportCount`, `latestOpenReportedAt`, 목록과 같은 `story`<br>200, `story.deletedAt` 값<br>404 |
 | 시각 정밀도 | 접수 시각에 마이크로초가 있는 신고 둘, 목록의 `latestReportedAt`을 그대로 `reportedUntil`로 처리 | 응답 시각에 마이크로초가 실림, 처리 뒤 `remainingOpenCount` 0, 목록에서 빠짐 |
 | 문제 없음 | `NO_VIOLATION`, `reportedUntil`이 최근 신고 시각 | 200, 스토리 변화 없음, 미처리 신고 모두 종결, 처리자 기록<br>감사 로그 `STORY_REPORTS_RESOLVED` 1행, 사유가 `reason` |
 | 기준 시각 | `reportedUntil`이 두 신고 사이 | 앞 신고만 종결, `remainingOpenCount` 1 |
