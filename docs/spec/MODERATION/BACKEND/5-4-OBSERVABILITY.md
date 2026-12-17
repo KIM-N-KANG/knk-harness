@@ -76,7 +76,10 @@ Fluent Bit`"]
 | 공개 검수 종료 | 공개 검수 결과를 반영한 커밋 뒤<br>`story_publish_review_completed` | `story_public_id`, `submission_public_id`, `status`<br>`backfill` = 반영 전 표시가 없었는지<br>`visibility` = 반영 뒤 공개 범위 |
 | 일괄 검수 채우기 | 행을 넣은 주기마다<br>`story_publish_backfill_enqueued`, 대상이 없으면 `story_publish_backfill_exhausted` | `inserted`, `skipped_conflict`, `pending_before` |
 | 일괄 검수 삽입 실패 | 채우기가 한 스토리의 공개 검수 행 삽입에 실패해 그 스토리를 건너뛸 때<br>`cause` = `data`면 경고, `unexpected`면 오류와 메시지를 뺀 스택(원래 예외 타입 이름과 원인 사슬만)<br>`story_publish_backfill_enqueue_failed` | `story_public_id`, `cause` = `data`(폼 저장값 없음, JSON 변환 실패), `unexpected`(그 밖)<br>`error` = 예외 클래스 이름 |
-| 일괄 검수 정지 | 연속 실패 정지, 마감, 삽입 실패 상한을 처음 판정한 주기<br>삽입 실패 상한은 오류, 나머지는 정보<br>`story_publish_backfill_paused` | `reason` = `CONSECUTIVE_FAILURES`, `DEADLINE`, `ENQUEUE_FAILURE_LIMIT`<br>`held_streak` = 연속 보류 건수(`ENQUEUE_FAILURE_LIMIT` 외)<br>`failed_stories`, `limit` = 기억한 실패 스토리 수와 상한(`ENQUEUE_FAILURE_LIMIT`) |
+| 일괄 검수 정지 | 연속 실패 정지, 마감, 삽입 실패 상한, 대상 목록 오류를 처음 판정한 주기<br>삽입 실패 상한과 대상 목록 오류는 오류, 나머지는 정보<br>`story_publish_backfill_paused` | `reason` = `CONSECUTIVE_FAILURES`, `DEADLINE`, `ENQUEUE_FAILURE_LIMIT`, `INVALID_TARGET_IDS`(설정 값은 기록하지 않음)<br>`held_streak` = 연속 보류 건수(`ENQUEUE_FAILURE_LIMIT` 외)<br>`failed_stories`, `limit` = 기억한 실패 스토리 수와 상한(`ENQUEUE_FAILURE_LIMIT`) |
+| 일괄 검수 dry run | dry run 호출을 실행 슬롯에 넘긴 주기<br>`story_publish_backfill_dry_run_started` | `started`, `in_flight_before` |
+| 일괄 검수 dry run 판정 | dry run 한 건의 AI 응답을 받았을 때<br>`story_publish_backfill_dry_run` | `story_public_id`, `decision`<br>`rules` = 반려 카테고리(`rule`)를 중복 없이 정렬해 쉼표로 이음, 없으면 `-`<br>`error_code`, `image_error_codes`, 없으면 `-`<br>반려 사유 문장, 폼 내용은 기록하지 않음 |
+| 일괄 검수 dry run 실패 | dry run 한 건의 폼 조립이나 AI 호출이 예외로 끝났을 때<br>평문 WARN `story_publish_backfill_dry_run_failed` | `story_public_id`, 예외 클래스, HTTP 상태(없으면 `null`) |
 | 반려 재사용 | 내용이 같아 AI 없이 반려를 돌려준 커밋 뒤<br>`story_publish_review_reused` | `story_public_id`, `submission_public_id` |
 | 끝난 행 삭제 | 공개 전환이나 내용 수정이 끝난 미승인 수정본 행이나 공개 검수 반려본, 실패본을 지우기 직전, 트랜잭션 안<br>`moderation_finished_submission_removed` | `story_public_id`, `submission_public_id`, `kind`, `status`, `error_code`<br>`issue_rules` = 위반 항목의 사유 분류(`rule`)를 중복 없이 정렬해 쉼표로 이음, 없으면 `-`<br>반려 사유 문장, 폼 내용, 회원 식별자는 기록하지 않음<br>대기 행을 수정본으로 바꿀 때는 끝난 행이 아니라 기록하지 않음 |
 | 작성자 차단 | 새 차단 행 커밋 뒤<br>`author_blocked` | `block_public_id`, `story_public_id`<br>차단한 회원과 작성자 식별자, 닉네임은 기록하지 않음 |
@@ -101,7 +104,7 @@ Fluent Bit`"]
 | 임대 복구 | 제출본 행의 임대 시작 시각과 회차<br>로그 `moderation_execution_deferred`, `moderation_dispatch_deferred` |
 | 승인 적용 실패 | 제출본 `errorCode` `APPLY_FAILED` |
 | 공개 검수 | 로그 `story_publish_review_requested`, `story_publish_review_completed`<br>관리자 보류 목록의 종류 `PUBLISH`<br>제출본 테이블의 종류 `PUBLISH` 상태 분포 |
-| 일괄 검수 | 로그 `story_publish_backfill_enqueued`, `story_publish_backfill_exhausted`, `story_publish_backfill_enqueue_failed`(`cause`가 `unexpected`면 오류와 스택)와 지표 `story.publish_backfill.enqueue_failures`<br>삽입 실패 상한 정지는 오류 로그 `story_publish_backfill_paused` `ENQUEUE_FAILURE_LIMIT`와 지표 `story.publish_backfill.enqueue_failure_limit_reached`<br>남은 대상 수는 4-1-15의 운영 집계 쿼리 |
+| 일괄 검수 | 로그 `story_publish_backfill_enqueued`, `story_publish_backfill_exhausted`, `story_publish_backfill_enqueue_failed`(`cause`가 `unexpected`면 오류와 스택)와 지표 `story.publish_backfill.enqueue_failures`<br>삽입 실패 상한 정지는 오류 로그 `story_publish_backfill_paused` `ENQUEUE_FAILURE_LIMIT`와 지표 `story.publish_backfill.enqueue_failure_limit_reached`<br>대상 목록 오류는 오류 로그 `story_publish_backfill_paused` `INVALID_TARGET_IDS`<br>dry run은 로그 `story_publish_backfill_dry_run`, `story_publish_backfill_dry_run_failed`와 지표 `story.publish_backfill.dry_run`, `story.publish_backfill.dry_run_rules`<br>남은 대상 수는 4-1-15의 운영 집계 쿼리 |
 | 작성자 차단 | 요청 로그의 `/api/v1/stories/{storyId}/author-block`, `/api/v1/users/me/blocks` 상태 분포<br>로그 `author_blocked`, `author_unblocked`, `author_block_notification_failed`<br>운영 Slack 차단 알림 |
 | 공개 중단 | 관리자 도메인 감사 로그의 `STORY_TAKEN_DOWN`<br>로그 `story_taken_down`, `story_takedown_cleared`<br>요청 로그의 `/api/v1/admin/moderation/stories/{storyId}/takedown` 상태 분포<br>공개 중단으로 끝낸 제출본은 `errorCode` `STORY_TAKEN_DOWN` |
 
@@ -116,6 +119,8 @@ Fluent Bit`"]
 | `story.author_block.notification.rejected` | Counter | 커밋 뒤 차단 알림 작업을 실행기가 거부한 건수<br>거부돼도 차단 응답과 행은 그대로이며 `author_block_notification_failed` 경고를 함께 남김 |
 | `story.publish_backfill.enqueue_failures` | Counter<br>`cause` = `data`, `unexpected`<br>`error` = 예외 클래스 이름 | 일괄 검수 채우기의 스토리 단위 삽입 실패 건수<br>`story_publish_backfill_enqueue_failed`와 같은 때 늘어남 |
 | `story.publish_backfill.enqueue_failure_limit_reached` | Counter | 삽입 실패 상한에 닿아 일괄 검수가 멈춘 횟수<br>정지 상태로 바뀐 주기에 한 번 늘어남 |
+| `story.publish_backfill.dry_run` | Counter<br>`decision` = `APPROVED`, `REJECTED`, `FAILED` | dry run 판정 건수<br>오류 코드가 있는 응답과 예외는 `FAILED` |
+| `story.publish_backfill.dry_run_rules` | Counter<br>`rule` = 반려 카테고리 | dry run 반려 카테고리별 스토리 수<br>한 스토리에 같은 카테고리가 여러 칸이면 1로 셈 |
 | `http.server.requests` | Timer<br>`uri`, `method`, `status`, `outcome` | 접수와 제출본 API의 요청률과 오류율 |
 
 | 항목 | 기준과 제한 |
