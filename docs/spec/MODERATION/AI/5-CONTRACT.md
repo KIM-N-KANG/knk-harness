@@ -225,7 +225,7 @@
 | 입력 상한 초과 | `REJECTED` | `[]` | `INPUT_TOO_LARGE` | 없음 |
 | 검수 실패 | `REJECTED` | `[]` | `MODEL_CALL_FAILED` | 있음 |
 
-볼 글 없음은 인물 이미지 마커를 지운 뒤 공백이 아닌 글이 하나도 없는 요청이다. 백엔드는 `APPROVED`일 때만 공유 링크를 연다.
+볼 글 없음은 인물 이미지 마커를 지운 뒤 공백이 아닌 글이 하나도 없는 요청이다. 백엔드는 `APPROVED`일 때만 공유 링크를 연다. 요청의 AI 출력에서 실시간 이미지 마커는 백엔드가 빼고 보낸다. ([CHAT 백엔드 4-1-9 공유 발급](../../CHAT/BACKEND/4-1-PIPELINES.md#4-1-9-공유-발급))
 
 <details>
 <summary><b>응답 예시</b></summary>
