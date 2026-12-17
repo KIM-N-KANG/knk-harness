@@ -419,6 +419,7 @@ erDiagram
 | `story_id` | bigint | NOT NULL, FK CASCADE | |
 | `reason` | varchar(20) | NOT NULL, CHECK `SPAM` `INAPPROPRIATE` `ETC` | |
 | `detail` | text | | |
+| `resolved_at`, `resolution`, `resolved_by_user_id` | | | 신고 처리 기록<br>값과 규칙은 MODERATION ([MODERATION 3-2-8 신고 처리 컬럼](../../MODERATION/BACKEND/3-2-DB-SCHEMA.md#3-2-8-신고-처리-컬럼)) |
 
 <br>
 

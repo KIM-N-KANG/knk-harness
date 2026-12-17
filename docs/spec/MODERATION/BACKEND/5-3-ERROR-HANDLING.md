@@ -29,6 +29,8 @@
 | 400 | `INVALID_GENRE` | 허용되지 않는 장르 |
 | 400 | `UPLOAD_NOT_FOUND` | 객체 키에 아직 파일이 없음 |
 | 403 | `CONSENT_REQUIRED` | 동의 게이트가 켜진 환경에서 미동의 회원의 허용 목록 밖 요청 |
+| 409 | `STORY_NOT_TAKEDOWNABLE` | 신고 처리에서 공개 중단할 수 없는 스토리에 `TAKEN_DOWN` |
+| 409 | `STORY_NOT_DELETED` | 신고 처리에서 삭제되지 않은 스토리에 `STORY_DELETED` |
 
 <br>
 
