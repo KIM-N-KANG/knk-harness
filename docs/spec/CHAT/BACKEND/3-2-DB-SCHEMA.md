@@ -211,6 +211,7 @@ erDiagram
 | `reached_ending_name_snapshot` | varchar(100) | | 도달 턴 표식<br>FK가 비워져도 남음 |
 | `credit_transaction_id` | bigint | FK `credit_transactions.id` | 활성본을 생성한 턴의 `CHAT_TURN` 차감 행<br>체험 턴, 게스트 턴, 사용자 입력 행은 `NULL`<br>선차감 대사가 저장 여부를 판정하는 연결 |
 | `model_code` | varchar(20) | FK `chat_models.code` | AI 응답 행에 그 활성본을 만든 턴의 청구 모델 코드<br>게스트 턴은 채팅에 보관한 모델과 무관하게 `LITE`<br>재생성으로 활성본이 바뀌면 그 재생성의 청구 모델로 바뀜<br>사용자 입력 행과 컬럼 추가 전의 행은 `NULL` |
+| `turn_kind` | varchar(20) | CHECK `NULL` 또는 `STORY` `CRISIS_NOTICE` | AI 응답 행에 그 활성본의 턴 종류<br>위기 안내 턴만 `CRISIS_NOTICE`를 쓰고 이야기 턴은 `NULL`(`STORY`와 같음)<br>재생성으로 활성본이 바뀌면 그 재생성의 턴 종류로 바뀜<br>사용자 입력 행과 컬럼 추가 전의 행은 `NULL` |
 
 | 인덱스 | 컬럼 |
 |---|---|
