@@ -16,7 +16,7 @@
 | JSON 필드 이름 | camelCase |
 | 시각 | ISO 8601 UTC 문자열 |
 | 식별자 | 제출본, 스토리, 회원, 차단은 UUID 공개 식별자<br>내부 PK와 임대는 노출하지 않음<br>회차와 재시도 상태는 관리자 API에만 노출<br>작성자 차단 API는 작성자의 회원 식별자를 요청과 응답에 쓰지 않음 |
-| 사유 | 관리자 변경 작업의 요청 본문에 `reason` 필수<br>공개 중단은 `reason` 대신 사유 분류 `reasonCode`가 필수이고 `ETC`면 입력 사유 `reasonDetail`도 필수이며 메모 `memo`는 선택 |
+| 사유 | 관리자 변경 작업의 요청 본문에 `reason` 필수. 신고 처리도 `reason` 필수<br>공개 중단은 `reason` 대신 사유 분류 `reasonCode`가 필수이고 `ETC`면 입력 사유 `reasonDetail`도 필수이며 메모 `memo`는 선택 |
 | 위치 | 위반 항목과 이미지 오류의 `path`는 응답 폼 기준의 필드 경로<br>배열 인덱스는 0부터 |
 | 예시 값 | 모든 예시는 구조를 설명하기 위한 가상 값 |
 
@@ -879,6 +879,8 @@ Authorization: Bearer {adminToken}
 | 404 | `NOT_FOUND` | 없는 스토리 |
 | 409 | `CONFLICT` | 이미 공개 중단된 스토리, 삭제된 스토리, 공식 계정 소유 스토리, 소유 회원이 없는 스토리 |
 
+- 성공하면 그 스토리의 미처리 신고를 모두 결과 `TAKEN_DOWN`으로 종결한다. 응답은 바뀌지 않는다. ([4-1-13 공개 중단](4-1-PIPELINES.md#4-1-13-공개-중단))
+
 <details>
 <summary><b>요청·응답 예시</b></summary>
 
@@ -1169,7 +1171,7 @@ Authorization: Bearer {accessToken}
 
 | 도메인 | MODERATION이 제공하는 것 | MODERATION이 사용하는 것 |
 |---|---|---|
-| STORY | 등록과 수정의 접수, 대기 중 제출본 존재 확인, 수정 폼의 제출본 메타데이터<br>간편 제작 공개 검수 접수<br>요청한 회원이 차단한 작성자 판정 | 입력 검증과 이미지 객체 검증, 수정 폼 조회, 승인 시 등록 저장과 수정 적용, 공개 스냅샷 갱신, 초안 삭제<br>공개 중단 적용과 해제, 공개 중단 표시, 공개 검수 표시, 공식 계정 식별, 이름 토큰 치환<br>차단 기준 스토리의 조회와 읽기 판정 |
+| STORY | 등록과 수정의 접수, 대기 중 제출본 존재 확인, 수정 폼의 제출본 메타데이터<br>간편 제작 공개 검수 접수<br>요청한 회원이 차단한 작성자 판정 | 입력 검증과 이미지 객체 검증, 수정 폼 조회, 승인 시 등록 저장과 수정 적용, 공개 스냅샷 갱신, 초안 삭제<br>공개 중단 적용과 해제, 공개 중단 표시, 공개 검수 표시, 공식 계정 식별, 이름 토큰 치환<br>차단 기준 스토리의 조회와 읽기 판정<br>신고 행의 조회와 처리 기록 |
 | NOTIFICATION | 검수 완료 이벤트, 공개 중단 이벤트 | 없음 |
 | ACCOUNT | 회원의 제출본 전부 삭제 연산<br>회원의 차단 전부 삭제 연산 | 계정 상태, 사용자 행 잠금, 회원 공개 식별자<br>작성자의 닉네임과 프로필 이미지 URL |
 | ADMIN | 보류 중 제출본 수 | 관리자 요청자와 변경 감사 기록, 회원 요약 구조 |
@@ -1194,3 +1196,264 @@ Authorization: Bearer {accessToken}
 | 차단 조건 | 요청 회원 내부 ID | 조회 쿼리에 붙이는 제외 조건<br>요청 회원이 없으면 조건 없음 |
 | 회원 차단 전부 삭제 | 회원 내부 ID | 그 회원이 한 차단과 받은 차단 삭제<br>탈퇴 트랜잭션에 참여 |
 | 보류 중 제출본 수 | 없음 | 대기 상태이고 보류 시각이 있는 제출본 수 |
+
+<br>
+
+### 4-2-16 미처리 신고 목록
+
+| 항목 | 값 |
+|---|---|
+| 요청 | `GET /admin/moderation/reports` |
+| 인증 | 관리자 |
+| 성공 | 200<br>관리자 목록 공통의 페이지 구조 ([ADMIN 4-2-1 공통 규칙과 헤더](../../ADMIN/BACKEND/4-2-CONTRACT.md#4-2-1-공통-규칙과-헤더)) |
+
+미처리 신고가 있는 스토리를 한 항목으로 묶는다. `totalElements`는 스토리 수다.
+
+**1. 쿼리**
+
+| 필드명 | 타입 | 필수 | 의미와 기본값 |
+|---|---|---|---|
+| `sort` | `string` | 선택 | `oldestReportedAt`<br>기본 `oldestReportedAt` |
+| `order` | `string` | 선택 | 기본 `asc`<br>오래 기다린 스토리가 먼저 |
+| 페이지 쿼리 | | 선택 | 공통 페이지 쿼리 |
+
+- 정렬 값이 같으면 스토리 공개 식별자 오름차순이다.
+
+<br>
+
+**2. 응답**
+
+| 필드명 | 타입 | 의미 |
+|---|---|---|
+| `items` | `object[]` | 미처리 신고가 있는 스토리 |
+| `items[].story.storyId` | `string` | 스토리 공개 식별자 |
+| `items[].story.title` | `string` | 현재 스토리 제목 |
+| `items[].story.status` | `string` | `DRAFT`, `PUBLISHED` |
+| `items[].story.visibility` | `string` | `PUBLIC`, `PRIVATE` |
+| `items[].story.takenDownAt` | `string / null` | 공개 중단 시각 |
+| `items[].story.deletedAt` | `string / null` | 삭제 시각 |
+| `items[].openReportCount` | `integer` | 미처리 신고 수 |
+| `items[].reasonCounts` | `object` | 미처리 신고의 사유별 수<br>`SPAM`, `INAPPROPRIATE`, `ETC` 키를 항상 실음 |
+| `items[].oldestReportedAt` | `string` | 가장 오래된 미처리 신고의 접수 시각<br>마이크로초까지 |
+| `items[].latestReportedAt` | `string` | 가장 최근 미처리 신고의 접수 시각<br>마이크로초까지이며 신고 처리의 `reportedUntil`로 그대로 보냄 |
+| `items[].elapsedSeconds` | `integer` | `oldestReportedAt`부터 응답 시각까지의 초 |
+
+- 신고 설명, 신고자, 처리자는 싣지 않는다.
+
+<br>
+
+**3. 실패 응답**
+
+| 상태 | `code` | 조건 |
+|---|---|---|
+| 400 | `BAD_REQUEST` | 허용하지 않는 `sort`, `order`<br>공통 페이지 쿼리 오류 |
+
+<details>
+<summary><b>요청·응답 예시</b></summary>
+
+<br>
+
+**1) Request**
+
+```http
+GET /api/v1/admin/moderation/reports
+Authorization: Bearer {adminToken}
+```
+
+**2) 200 Response body**
+
+```json
+{
+  "items": [
+    {
+      "story": {
+        "storyId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "title": "달빛 아래의 약속",
+        "status": "PUBLISHED",
+        "visibility": "PUBLIC",
+        "takenDownAt": null,
+        "deletedAt": null
+      },
+      "openReportCount": 2,
+      "reasonCounts": { "SPAM": 0, "INAPPROPRIATE": 1, "ETC": 1 },
+      "oldestReportedAt": "2026-12-17T01:00:00.123456Z",
+      "latestReportedAt": "2026-12-17T03:00:00.654321Z",
+      "elapsedSeconds": 18000
+    }
+  ],
+  "page": 1,
+  "size": 20,
+  "totalElements": 1,
+  "totalPages": 1
+}
+```
+
+</details>
+
+<br>
+
+### 4-2-17 스토리 신고 상세
+
+| 항목 | 값 |
+|---|---|
+| 요청 | `GET /admin/moderation/stories/{storyId}/reports` |
+| 인증 | 관리자 |
+| 성공 | 200 |
+
+한 스토리의 신고를 처리 여부와 무관하게 접수 시각 오름차순으로 최대 200건 준다. 삭제된 스토리도 조회한다.
+
+**1. 경로**
+
+| 필드명 | 타입 | 필수 | 의미와 기본값 |
+|---|---|---|---|
+| `storyId` | `string` | 필수 | 경로 변수, 스토리 공개 식별자 |
+
+<br>
+
+**2. 응답**
+
+| 필드명 | 타입 | 의미 |
+|---|---|---|
+| `storyId` | `string` | 스토리 공개 식별자 |
+| `story` | `object` | 스토리 현재 상태<br>미처리 신고 목록의 `items[].story`와 같은 구조(`storyId`, `title`, `status`, `visibility`, `takenDownAt`, `deletedAt`)<br>처리 버튼을 정하는 데 씀 |
+| `openReportCount` | `integer` | 이 스토리의 미처리 신고 수<br>200건 제한과 무관하게 전체 |
+| `latestOpenReportedAt` | `string / null` | 가장 최근 미처리 신고의 접수 시각, 마이크로초까지<br>신고 처리의 `reportedUntil`로 보냄<br>미처리가 없으면 `null` |
+| `reports` | `object[]` | 신고 |
+| `reports[].reason` | `string` | `SPAM`, `INAPPROPRIATE`, `ETC` |
+| `reports[].detail` | `string / null` | 신고자가 쓴 설명 |
+| `reports[].reportedAt` | `string` | 접수 시각, 마이크로초까지 |
+| `reports[].resolution` | `string / null` | `TAKEN_DOWN`, `NO_VIOLATION`, `STORY_DELETED`<br>미처리면 `null` |
+| `reports[].resolvedAt` | `string / null` | 처리 시각<br>미처리면 `null` |
+| `truncated` | `boolean` | 200건을 넘어 뒤를 잘랐으면 `true` |
+
+- 신고자와 처리자는 싣지 않는다. 처리자는 감사 로그에서 본다.
+- 신고 설명은 응답에만 싣고 서버 로그에 남기지 않는다.
+
+<br>
+
+**3. 실패 응답**
+
+| 상태 | `code` | 조건 |
+|---|---|---|
+| 400 | `BAD_REQUEST` | `storyId` 형식 오류 |
+| 404 | `NOT_FOUND` | 없는 스토리 |
+
+<details>
+<summary><b>요청·응답 예시</b></summary>
+
+<br>
+
+**1) Request**
+
+```http
+GET /api/v1/admin/moderation/stories/7c9e6679-7425-40de-944b-e07fc1f90ae7/reports
+Authorization: Bearer {adminToken}
+```
+
+**2) 200 Response body**
+
+```json
+{
+  "storyId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+  "story": {
+    "storyId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+    "title": "달빛 아래의 약속",
+    "status": "PUBLISHED",
+    "visibility": "PUBLIC",
+    "takenDownAt": null,
+    "deletedAt": null
+  },
+  "openReportCount": 2,
+  "latestOpenReportedAt": "2026-12-17T03:00:00.654321Z",
+  "reports": [
+    { "reason": "ETC", "detail": "원작 소설과 같은 문장", "reportedAt": "2026-12-17T01:00:00.123456Z", "resolution": null, "resolvedAt": null },
+    { "reason": "INAPPROPRIATE", "detail": null, "reportedAt": "2026-12-17T03:00:00.654321Z", "resolution": null, "resolvedAt": null }
+  ],
+  "truncated": false
+}
+```
+
+</details>
+
+<br>
+
+### 4-2-18 신고 처리
+
+| 항목 | 값 |
+|---|---|
+| 요청 | `POST /admin/moderation/stories/{storyId}/reports/resolve` |
+| 인증 | 관리자 |
+| 성공 | 200 |
+
+그 스토리의 미처리 신고 가운데 접수 시각이 `reportedUntil` 이하인 신고를 한 번에 종결한다. 닫을 신고가 없으면 `resolvedCount` 0으로 200을 준다.
+
+**1. 경로**
+
+| 필드명 | 타입 | 필수 | 의미와 기본값 |
+|---|---|---|---|
+| `storyId` | `string` | 필수 | 경로 변수, 스토리 공개 식별자 |
+
+<br>
+
+**2. 요청 본문**
+
+| 필드명 | 타입 | 필수 | 의미와 기본값 |
+|---|---|---|---|
+| `resolution` | `string` | 필수 | `TAKEN_DOWN`, `NO_VIOLATION`, `STORY_DELETED` |
+| `reportedUntil` | `string` | 필수 | 관리자가 본 가장 최근 신고의 접수 시각<br>목록의 `latestReportedAt`이나 상세의 `latestOpenReportedAt`을 그대로 보냄<br>마이크로초 단위로 비교하며 더 세밀한 값은 마이크로초로 버림 |
+| `takedownReasonCode` | `string` | 조건부 | `TAKEN_DOWN`일 때 필수이고 다른 결과에서는 생략 또는 `null`<br>값은 공개 중단의 `reasonCode`와 같음 |
+| `takedownReasonDetail` | `string` | 조건부 | `takedownReasonCode`가 `ETC`일 때 필수이고 1~100자<br>다른 경우 생략 또는 `null` |
+| `reason` | `string` | 필수 | 처리 메모 1~500자, 공백만은 거절<br>감사 로그의 사유 |
+
+<br>
+
+**3. 응답**
+
+| 필드명 | 타입 | 의미 |
+|---|---|---|
+| `storyId` | `string` | 스토리 공개 식별자 |
+| `resolution` | `string` | 요청한 결과 |
+| `resolvedCount` | `integer` | 이번 요청으로 종결한 신고 수 |
+| `resolvedAt` | `string` | 처리 시각 |
+| `takenDown` | `boolean` | 이번 요청으로 공개 중단을 새로 했으면 `true` |
+| `remainingOpenCount` | `integer` | 처리 뒤 이 스토리에 남은 미처리 신고 수 |
+
+<br>
+
+**4. 실패 응답**
+
+| 상태 | `code` | 조건 |
+|---|---|---|
+| 400 | `BAD_REQUEST` | `resolution`, `reportedUntil`, `reason` 누락이나 형식 오류<br>`reason`이 공백만이거나 500자 초과<br>`TAKEN_DOWN`인데 `takedownReasonCode` 누락, 다른 결과인데 값이 있음<br>`ETC`인데 `takedownReasonDetail` 누락, 공백만, 100자 초과, `ETC`가 아닌데 값이 있음<br>`storyId` 형식 오류 |
+| 404 | `NOT_FOUND` | 없는 스토리 |
+| 409 | `STORY_NOT_TAKEDOWNABLE` | `TAKEN_DOWN`인데 삭제된 스토리<br>`TAKEN_DOWN`인데 공개 중단 표시가 없고 공식 계정 소유이거나 소유 회원이 없는 스토리 |
+| 409 | `STORY_NOT_DELETED` | `STORY_DELETED`인데 삭제되지 않은 스토리 |
+
+<details>
+<summary><b>요청·응답 예시</b></summary>
+
+<br>
+
+**1) Request**
+
+```http
+POST /api/v1/admin/moderation/stories/7c9e6679-7425-40de-944b-e07fc1f90ae7/reports/resolve
+Authorization: Bearer {adminToken}
+Content-Type: application/json
+
+{ "resolution": "TAKEN_DOWN", "reportedUntil": "2026-12-17T03:00:00.654321Z", "takedownReasonCode": "COPYRIGHT_INFRINGEMENT", "reason": "원작 문장 그대로 옮김 확인" }
+```
+
+**2) 200 Response body**
+
+```json
+{ "storyId": "7c9e6679-7425-40de-944b-e07fc1f90ae7", "resolution": "TAKEN_DOWN", "resolvedCount": 2, "resolvedAt": "2026-12-17T04:00:00Z", "takenDown": true, "remainingOpenCount": 0 }
+```
+
+**3) 같은 요청을 다시 보낸 200 Response body**
+
+```json
+{ "storyId": "7c9e6679-7425-40de-944b-e07fc1f90ae7", "resolution": "TAKEN_DOWN", "resolvedCount": 0, "resolvedAt": "2026-12-17T04:00:05Z", "takenDown": false, "remainingOpenCount": 0 }
+```
+
+</details>

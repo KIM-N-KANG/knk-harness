@@ -134,6 +134,8 @@ erDiagram
 | `stories` | `taken_down_at`, `takedown_reason`, `takedown_reason_detail` | 공개 중단 기록과 승인 시 해제<br>공개 범위 단독 변경의 검수 여부 판정 |
 | `stories` | `publish_review_status` | 간편 제작 공개 검수의 기록과 승인 시 해제<br>공개 범위 단독 변경의 검수 여부 판정<br>값과 규칙은 MODERATION이 정하고 컬럼은 STORY의 스토리 테이블에 있음 ([STORY 3-2-3 스토리](../../STORY/BACKEND/3-2-DB-SCHEMA.md#3-2-3-스토리)) |
 | `stories` | `user_id` | 차단 대상 작성자 판정 |
+| `story_reports` | `story_id`, `reason`, `detail`, `created_at` | 관리자 신고 목록과 상세<br>테이블과 접수 규칙은 STORY ([STORY 3-2-5 반응과 신고](../../STORY/BACKEND/3-2-DB-SCHEMA.md)) |
+| `story_reports` | `resolved_at`, `resolution`, `resolved_by_user_id` | 신고 처리 기록<br>값과 규칙은 MODERATION이 정하고 컬럼은 STORY의 신고 테이블에 있음 ([3-2-8 신고 처리 컬럼](#3-2-8-신고-처리-컬럼)) |
 | `story_creation_sessions` | `story_id`, `status` | 일괄 검수 대상인 간편 제작 스토리 판정 |
 | `users` | `nickname`, `profile_image_url`, `status` | 내 차단 목록의 작성자 표시<br>차단 대상 판정 |
 | `story_characters` | `public_id`, `name` | 수정 폼 조립과 인물 대응 |
@@ -151,6 +153,7 @@ erDiagram
 | 공개 검수 행 | 스토리 삭제, 소유자의 수정 접수(대기본, 반려본, 실패본)<br>회원 탈퇴 때는 지우지 않고 `user_id`만 NULL로 바꿔 탈퇴 뒤에도 공개로 남는 스토리의 검수를 이어감 |
 | 작성자 차단 | 해제, 차단한 회원의 탈퇴, 차단된 작성자의 탈퇴 시 물리 삭제<br>기준 스토리가 물리 삭제되면 `story_id`만 NULL |
 | 이미지 복사본 객체 | 없음 |
+| 신고 처리 기록 | 신고 행과 함께 삭제<br>처리해도 신고 행은 지우지 않음 |
 
 <br>
 
@@ -163,3 +166,23 @@ erDiagram
 | 컬럼 | `story_submissions`와 같은 이름, 타입, 순서<br>`story_submissions`에 컬럼을 더하면 같은 순서로 함께 더함 |
 | 제약 | 기본 키 `id`만 둠<br>기본값, 체크 제약, 외래 키는 두지 않음. 행은 `story_submissions`에서 그대로 옮겨 와 값이 이미 검증돼 있음 |
 | 외래 키를 두지 않는 이유 | 롤백 동안 이전 이미지가 회원 탈퇴와 스토리 삭제를 처리함<br>`users`, `stories`를 참조하면 그 삭제가 막히거나 보관 행이 연쇄로 사라짐<br>되돌릴 때 탈퇴 회원은 `user_id`를 비우고 사라진 스토리의 행은 지움 |
+
+<br>
+
+### 3-2-8 신고 처리 컬럼
+
+STORY의 `story_reports`에 처리 상태를 기록하는 컬럼이다. 값이 없으면 미처리다. 신고 접수는 이 컬럼을 쓰지 않는다. ([4-1-17 신고 처리](4-1-PIPELINES.md#4-1-17-신고-처리))
+
+| 컬럼 | 타입 | 제약 | 의미 |
+|---|---|---|---|
+| `resolved_at` | timestamptz | | 처리 시각<br>NULL이면 미처리 |
+| `resolution` | varchar(20) | CHECK `TAKEN_DOWN` `NO_VIOLATION` `STORY_DELETED` | 처리 결과<br>`TAKEN_DOWN` 공개 중단, `NO_VIOLATION` 문제 없음, `STORY_DELETED` 작성자가 이미 삭제한 스토리라 종결 |
+| `resolved_by_user_id` | bigint | FK `users.id` | 처리한 관리자<br>API에 노출하지 않음 |
+
+| 제약과 인덱스 | 내용 |
+|---|---|
+| `chk_story_reports_resolution` | 세 컬럼이 모두 NULL이거나 모두 NOT NULL |
+| `idx_story_reports_open` | `created_at`, 조건 `resolved_at IS NULL`<br>미처리 목록과 미처리 집계 |
+
+- 세 컬럼은 기존 행에 NULL로 더한다. 이전 버전이 접수한 신고도 미처리로 들어간다.
+- 처리 메모는 컬럼으로 두지 않고 감사 로그에 남긴다.
