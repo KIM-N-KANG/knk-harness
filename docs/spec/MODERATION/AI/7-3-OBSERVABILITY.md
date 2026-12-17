@@ -7,7 +7,7 @@
 | 조회 위치 | 확인 항목 |
 |---|---|
 | Langfuse `게시물 검수` | 요청 입력, 최종 결과, 제출본 식별자, 프롬프트 버전과 호출 기록 |
-| Langfuse `공유 대화 검수` | 턴 수, 결과 요약, 공유 식별자, 프롬프트 버전과 호출 기록 |
+| Langfuse `공유 대화 검수` | 턴 수, 결과 요약, 프롬프트 버전과 호출 기록<br>공유 식별자 없음 |
 | Langfuse `검수 모델 호출` | 시도별 모델, 공급자, 입력, 검증한 결과, 사용량과 소요 시간<br>두 API가 같은 이름을 씀 |
 | Sentry `feature=story_moderation` | 게시물 검수의 이미지 준비, 모델 호출과 응답 검사 오류 |
 | Sentry `feature=chat_share_moderation` | 공유 대화 검수의 모델 호출과 응답 검사 오류 |
@@ -20,7 +20,6 @@
 | `request_id` | 백엔드 요청과 AI 관측 기록 |
 | `submission_id` | 검수 제출본 |
 | `story_id` | 기존 스토리, 요청에 있을 때만 기록 |
-| `share_id` | 공유 대화 검수의 공유 식별자 |
 
 <br>
 
@@ -39,7 +38,7 @@
 |---|---|
 | 요청 입력 | 턴 수 |
 | 요청 출력 | `decision`, `error_code`, `issues`의 `path`와 `rule` |
-| 요청 metadata | `share_id`, `prompt_versions.MODERATION`, `prompt_versions.CHAT_SHARE_MODERATION_INPUT`, 호출별 `calls`<br>`calls[].result`도 요청 출력과 같은 요약 |
+| 요청 metadata | `prompt_versions.MODERATION`, `prompt_versions.CHAT_SHARE_MODERATION_INPUT`, 호출별 `calls`<br>`calls[].result`도 요청 출력과 같은 요약 |
 | 모델 호출 입력 | 턴 수와 글자 수 |
 | 모델 호출 출력 | 요청 출력과 같은 요약 |
 
@@ -81,5 +80,6 @@
 | Sentry 활성화 | `SENTRY_DSN` 설정 |
 | 미디어 정제 | 요청, 결과와 호출 기록의 URL 및 base64 제거<br>모델에 전달하는 원본은 유지 |
 | 텍스트 | 정제한 게시물 텍스트와 위반 이유는 Langfuse에 기록<br>공유 대화 원문과 위반 이유는 Langfuse에 기록하지 않음, API 응답의 `reason`은 유지 |
+| 공유 식별자 | 열람 토큰이라 Langfuse, 서버 로그와 Sentry에 원문과 해시 모두 기록하지 않음<br>공유 대화 요청은 `request_id`로 백엔드 요청과 연결 |
 | 관측 실패 | 검수 결과와 원래 예외를 유지하고 경고 기록 |
 | 미수집 | 비활성화, 표본 제외와 전송 실패로 기록이 누락될 수 있음 |

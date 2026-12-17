@@ -81,6 +81,7 @@
 | SHARE-08 | 턴 0개, 제목과 프롤로그가 없거나 공백 | 모델 호출 없이 `APPROVED` |
 | SHARE-09 | `turns` 누락, 공유 식별자 누락이나 잘못된 UUID, `aiOutput` 누락, `userInput` 타입 오류 | HTTP 422, 모델 호출 없음 |
 | SHARE-10 | 모델이 반려 사유에 대화 문장을 인용 | API 응답의 `reason`은 유지<br>Langfuse 기록에 대화 원문과 `reason` 없음 |
+| SHARE-12 | 공유 식별자가 포함된 요청의 승인, 반려, 상한 초과와 모델 실패 | Langfuse, 서버 로그와 Sentry에 공유 식별자의 원문과 해시 없음 |
 | SHARE-11 | 게시물 검수 응답 스키마 조회 | `INPUT_TOO_LARGE`가 게시물 검수 오류 코드에 없음 |
 
 <br>

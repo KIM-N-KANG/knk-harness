@@ -53,7 +53,7 @@
 | 프롬프트 | 변경 시 `version`과 `updated` 갱신<br>공유 대화 검수는 `MODERATION-TEMPLATE.md`와 `CHAT-SHARE-MODERATION-INPUT.md`의 버전을 함께 확인 |
 | 배포 이미지 | 배포 출력의 `ai: deployed <image>`가 대상 커밋 이미지, AI health 정상 |
 | 검수 결과 | 텍스트와 이미지 요청의 응답이 계약과 일치<br>HTTP 200 안의 승인, 반려와 검수 실패 구분<br>공유 대화 요청의 승인, 반려, `INPUT_TOO_LARGE` 구분 |
-| 관측 | 제출본 식별자나 공유 식별자로 요청 조회, 적용 모델과 프롬프트 버전 확인 |
+| 관측 | 게시물 검수는 제출본 식별자, 공유 대화 검수는 `request_id`로 요청 조회<br>적용 모델과 프롬프트 버전 확인 |
 
 | 공유 대화 검수 배포 순서 | 내용 |
 |---|---|
