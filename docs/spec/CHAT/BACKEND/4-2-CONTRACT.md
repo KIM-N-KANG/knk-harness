@@ -304,7 +304,7 @@ AI 서버로 보내는 값과 받은 값의 처리는 처리 흐름에, 앱 코�
 | `turns` | `object[]` | 숨기지 않은 완료 턴을 순서대로 제공 |
 | `turns[].id` | `integer` | 턴 ID |
 | `turns[].userInput` | `string` | |
-| `turns[].aiOutput` | `string` | 활성본 전문<br>이미지 마커 포함 |
+| `turns[].aiOutput` | `string` | 활성본 전문<br>인물 이미지 마커 포함, 실시간 이미지 마커는 제외 |
 | `turns[].choices` | `string[]` | 저장된 선택지<br>아직 생성하지 않았으면 빈 배열 |
 | `turns[].reachedEnding` | `string / null` | 이 턴이 도달 턴이면 엔딩 이름 |
 | `turns[].createdAt` | `string` | |
@@ -706,6 +706,8 @@ data: {"chatId":"7a1d3c5e-9b2f-4e6a-8c0d-1f2e3a4b5c6d","turnId":1203,"aiOutput":
 
 요청 본문은 없다. 같은 턴 수로 다시 호출하면 기존 공유를 반환한다. 턴이 진행된 뒤 발급하면 새 공유가 생기고 기존 공유도 유효하다.
 
+발급된 공유는 검수를 통과한 뒤에 열린다. 검수 중이거나 반려된 공유의 열람은 404다. 응답 모양은 바뀌지 않는다.
+
 **1. 응답**
 
 | 필드명 | 타입 | 의미 |
@@ -766,7 +768,7 @@ data: {"chatId":"7a1d3c5e-9b2f-4e6a-8c0d-1f2e3a4b5c6d","turnId":1203,"aiOutput":
 
 | 상태 | `code` | 조건 |
 |---|---|---|
-| 404 | `NOT_FOUND` | 토큰 형식 오류, 공유 없음, 원본 채팅 삭제 |
+| 404 | `NOT_FOUND` | 토큰 형식 오류, 공유 없음, 원본 채팅 삭제, 검수 전이거나 반려, 검수 뒤 내용이 바뀜 |
 
 <details>
 <summary><b>공유 열람 응답 예시</b></summary>

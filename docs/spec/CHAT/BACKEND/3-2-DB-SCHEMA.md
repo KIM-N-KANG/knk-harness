@@ -302,6 +302,20 @@ erDiagram
 | `public_id` | uuid | NOT NULL, UNIQUE | 열람 토큰 |
 | `chat_id` | bigint | NOT NULL, FK `story_chats.id` | |
 | `turn_cutoff` | integer | NOT NULL, UNIQUE `(chat_id, turn_cutoff)` | 발급 시점의 `current_turn` |
+| `review_status` | varchar(16) | NOT NULL, DEFAULT `PENDING`, CHECK `PENDING` `APPROVED` `REJECTED` `FAILED` | 공유 검수 상태. 기본값이라 기존 행과 롤링 배포 중 옛 서버가 만든 행도 검수 대상 |
+| `reviewed_hash` | char(64) | | 승인 때 검수한 공유 턴 내용의 SHA-256 |
+| `review_attempt` | integer | NOT NULL, DEFAULT 0 | 선점 회차. 결과 반영 때 일치해야 함 |
+| `review_retry_count` | integer | NOT NULL, DEFAULT 0 | 일시 실패 재시도 횟수 |
+| `review_next_attempt_at` | timestamptz | | 다음 재시도 시각 |
+| `review_dispatched_at` | timestamptz | | 선점 시각(임대) |
+| `review_held_at` | timestamptz | | 재시도를 다 쓰고 보류한 시각 |
+| `review_error_code` | varchar(40) | | 실패와 보류 원인 코드 |
+| `review_rules` | jsonb | NOT NULL, DEFAULT `[]` | 반려 규칙 코드와 경로만. AI의 사유 문장은 사용자 글을 인용할 수 있어 저장하지 않음 |
+| `reviewed_at` | timestamptz | | 판정 시각 |
+
+| 인덱스 | 컬럼 |
+|---|---|
+| `idx_story_chat_shares_review_pending` | `id` WHERE `review_status = 'PENDING' AND review_held_at IS NULL` |
 
 <br>
 
