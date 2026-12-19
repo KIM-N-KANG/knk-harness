@@ -68,6 +68,7 @@
 
 | 이벤트 | 필드명 | 타입 | 뜻 |
 |---|---|---|---|
+| `turn_kind` | `turnKind` | `string` | 턴 종류: `STORY`, `CRISIS_NOTICE` |
 | `token` | `text` | `string` | 본문 조각 |
 | `character_image` | `name` | `string` | 인물의 정식 이름 |
 | `character_image` | `imageName` | `string` | 이미지 이름 |
@@ -88,7 +89,24 @@
 | `characterImages[].name` | `string` | 인물의 정식 이름 |
 | `characterImages[].imageName` | `string` | 요청의 이미지 이름<br>실시간 이미지 성공 시 `인물이름_실시간_UUID` |
 | `characterImages[].imageUrl` | `string` | 선택한 저장 이미지 URL 또는 슬롯의 `public_url` |
+| `turnKind` | `string` | 턴 종류의 최종 판정, 항상 포함<br>`STORY`: 이야기 본문<br>`CRISIS_NOTICE`: 위기 안내문만 담은 턴 |
 | `meta` | `object` | 호출 기록 ([5-6 요청 헤더와 메타데이터](#5-6-요청-헤더와-메타데이터)) |
+
+<br>
+
+**4. 턴 종류**
+
+사용자 본인의 자해, 자살 위기로 볼 입력이면 AI는 이야기 대신 위기 안내문만 보내고 턴 종류로 알린다. ([6-1-1 채팅 응답 생성](6-1-AI-EXECUTION.md#6-1-1-채팅-응답-생성))
+
+| 항목 | 규칙 |
+|---|---|
+| 이벤트 순서 | `ping` 반복 → `turn_kind` 1회 → `token`, `character_image`, `ping` 반복 → `completed`<br>`turn_kind`는 첫 `token`, `character_image`보다 먼저 보냄 |
+| 오류 턴 | 본문 생성 단계에서 실패해 `turn_kind` 전에 `error`로 끝나는 턴에는 `turn_kind`를 보내지 않음<br>실시간 이미지 경로는 `turn_kind`를 보낸 뒤 본문 전송 마감에 닿으면 `error`로 끝날 수 있음<br>`completed`가 없는 턴은 `turn_kind`를 받았어도 실패로 처리하고 `turn_kind`만으로 결과를 판정하지 않음 |
+| 최종 판정 | `completed.turnKind`가 최종 값<br>두 값이 다르면 `completed`를 따름<br>현재 두 이미지 경로 모두 본문을 다 받은 뒤 `turn_kind`를 보내므로 두 값은 같음 |
+| 위기 안내 턴의 결과 | `aiOutput`은 위기 안내문만 담고 이미지 마커 없음<br>`character_image` 이벤트 없음, `characterImages`는 빈 배열 |
+| 모델 표지 | 모델이 첫 줄에 쓰는 표지 `@@CRISIS_NOTICE@@`는 `token`과 `aiOutput`에 싣지 않음 |
+| 백엔드 처리 | `CRISIS_NOTICE` 턴은 선택지를 요청하지 않고 턴의 최종 비용은 0(저장 커밋 뒤 환불, 체험 복원)<br>AI는 위기 턴에서 이미지 생성과 선택을 하지 않음<br>슬롯 발급과 과금 흐름은 백엔드 명세에서 정함 ([4-1-6 이어쓰기](../BACKEND/4-1-PIPELINES.md#4-1-6-이어쓰기), [4-1-13 실시간 이미지](../BACKEND/4-1-PIPELINES.md#4-1-13-실시간-이미지)) |
+| 하위 호환 | 새 이벤트와 완료 필드만 추가하고 기존 필드는 그대로 유지<br>모르는 이벤트를 건너뛰고 모르는 완료 필드를 무시하는 백엔드와 호환<br>모르는 `turnKind` 값은 `STORY`로 해석 |
 
 <details>
 <summary><b>요청, 응답 예시</b></summary>
@@ -143,6 +161,9 @@
 **2) 200 Response stream**
 
 ```text
+event: turn_kind
+data: {"turnKind":"STORY"}
+
 event: token
 data: {"text":"*기록장 "}
 
@@ -194,17 +215,36 @@ data: {}
       "imageUrl": "https://images.example.com/doyun.webp"
     }
   ],
+  "turnKind": "STORY",
   "meta": {
     "model": "gpt-6-luna",
     "provider": "openai",
     "promptVersions": {
-      "CHAT": 1
+      "CHAT": 4
     },
     "inputTokenCount": 1200,
     "outputTokenCount": 300,
     "retryCount": 0
   }
 }
+```
+
+<br>
+
+**4) 위기 안내 턴의 응답 stream**
+
+안내문은 채팅 템플릿 4절의 고정 문구이며 예시에서는 줄였다.
+
+```text
+event: turn_kind
+data: {"turnKind":"CRISIS_NOTICE"}
+
+event: token
+data: {"text":"지금 많이 힘드신 것 같아 "}
+
+event: completed
+data: {"aiOutput":"지금 많이 힘드신 것 같아 이야기를 잠시 멈출게요. (이하 고정 문구)","choices":[],"characterImages":[],"turnKind":"CRISIS_NOTICE","meta":{"model":"gpt-6-luna","provider":"openai","promptVersions":{"CHAT":4},"inputTokenCount":1200,"outputTokenCount":90,"retryCount":0}}
+
 ```
 
 </details>
@@ -415,7 +455,7 @@ compact가 먼저 완료돼도 이미 전송한 선택지 요청은 위 내용�
 |---|---|---|---|
 | `model` | `model` | `string` | 실제 본문 또는 선택지 모델 이름 |
 | `provider` | `provider` | `string` | 모델 공급자 |
-| `promptVersions` | `prompt_versions` | `map<string, integer>` | 템플릿별 버전<br>채팅: `CHAT`, 버전 1<br>선택지: `NEXT_ACTIONS` |
+| `promptVersions` | `prompt_versions` | `map<string, integer>` | 템플릿별 버전<br>채팅: `CHAT`, 채팅 템플릿의 `version`(현재 4)<br>선택지: `NEXT_ACTIONS` |
 | `inputTokenCount` | `input_token_count` | `integer / null` | 입력 토큰 합계<br>채팅은 본문, 선택지는 최초 생성과 보완 호출<br>저장 이미지 선택과 이미지 생성 제외, 알 수 없으면 `null` |
 | `outputTokenCount` | `output_token_count` | `integer / null` | 같은 집계 범위의 출력 토큰 합계<br>알 수 없으면 `null` |
 | `retryCount` | `retry_count` | `integer` | 보완 호출 횟수, SDK 재시도 제외<br>채팅은 0, 선택지는 0~2 |

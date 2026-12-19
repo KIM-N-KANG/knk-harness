@@ -94,7 +94,14 @@
 
 | 단위 | 기록 시점과 이름 | 기록 내용 |
 |---|---|---|
-| 채팅 턴 요청 | SSE 응답 생성 시작부터 종료까지<br>`채팅 턴` | 슬롯을 제외한 요청 입력, 연결 식별자, 프롬프트 버전, `retry_count=0`<br>metadata에 `user_id`, `model_tier`, `model`, `provider` 포함<br>유효한 `user_source`가 있으면 metadata에도 포함 |
+| 채팅 턴 요청 | SSE 응답 생성 시작부터 종료까지<br>`채팅 턴` | 슬롯을 제외한 요청 입력, 연결 식별자, 프롬프트 버전, `retry_count=0`<br>metadata에 `user_id`, `model_tier`, `model`, `provider` 포함<br>본문 완료 시 metadata에 `turn_kind`, `crisis_marker_missing`, `crisis_stray_markers` 포함<br>유효한 `user_source`가 있으면 metadata에도 포함 |
+| 위기 표지 이상 | 표지 누락이나 첫 줄 밖의 표지 줄이 있는 본문 완료 시<br>경고 로그 | `marker_missing`, `stray_markers`, 선택 모델<br>본문 제외 |
+
+| 위기 안내 metadata | 값과 의미 |
+|---|---|
+| `turn_kind` | `STORY` 또는 `CRISIS_NOTICE`<br>SSE `completed.turnKind`와 같은 최종 판정 |
+| `crisis_marker_missing` | 모델이 표지를 빠뜨려 고정 문구 보조 판정으로 `CRISIS_NOTICE`를 정했으면 `true` |
+| `crisis_stray_markers` | 첫 줄이 아닌 곳에서 지운 표지 줄 수 |
 
 | 정보 | 응답 `meta` | Langfuse | Sentry, 로그, 인프라 추적 |
 |---|---|---|---|
@@ -117,6 +124,7 @@
 |---|---|---|
 | 본문 전달 성공률 | 본문을 끝까지 전달한 턴 / 전체 채팅 턴 요청 | SSE 완료 수신 확인 필요<br>HTTP 상태나 모델 호출 성공만으로 집계 불가 |
 | 본문 재생성률 | 재생성 턴 / 전체 턴 | `is_regenerated`가 있는 채팅 요청<br>선택지 요청을 분모에 중복 포함하지 않음 |
+| 위기 표지 준수율 | 위기 안내 턴 중 `crisis_marker_missing=false` 비율<br>`crisis_stray_markers`가 1 이상인 턴은 따로 셈 | Langfuse 채팅 턴 metadata와 경고 로그<br>표본 비율 영향을 받음<br>표지와 고정 문구가 모두 없는 위기 응답은 `STORY`로 남아 집계되지 않음 |
 
 | 반응 | 현재 확인 가능한 자료 | 해석 범위 |
 |---|---|---|
@@ -142,7 +150,7 @@
 | 필드 | 값과 의미 |
 |---|---|
 | `status` | `not_started`, `running`, `skipped`, `success`, `failed`, `cancelled` |
-| `reason` | 정상 성공은 `null`<br>시작 전 `body_incomplete`<br>생략 사유 `body_timeout`, `body_error`, `no_parent`, `invalid_upload_url`<br>실패 사유 `timeout`, `rate_limited`, `rejected`, `generation_failed`, `unexpected_error`<br>취소 사유 `cancelled` |
+| `reason` | 정상 성공은 `null`<br>시작 전 `body_incomplete`<br>생략 사유 `body_timeout`, `body_error`, `no_parent`, `invalid_upload_url`, `crisis_notice`(위기 안내 턴)<br>실패 사유 `timeout`, `rate_limited`, `rejected`, `generation_failed`, `unexpected_error`<br>취소 사유 `cancelled` |
 | `duration_ms` | 업로드 주소 검사부터 이미지 작업 종료까지의 시간<br>본문 생성과 전송 시간 제외, 작업 미시작이면 `null` 가능 |
 | `parent_fallback` | 대상 인물의 이미지 연결 시 기본 이미지로 대체했는지 표시<br>대상 자체가 없는 `no_parent`와 구분 |
 | `prompt_version` | 실시간 이미지 템플릿 버전 |
@@ -300,6 +308,7 @@
 | 데이터 | 현재 기록 방식 |
 |---|---|
 | 채팅, 선택지, compact 요청, 프롬프트와 모델 출력 | 활성화된 Langfuse 요청 input과 하위 호출에 포함<br>태그, metadata에 사용자 자유입력을 추가하지 않음 |
+| 위기 안내 표지 | Langfuse 초기화 때 건 마스크가 관측 input, output과 metadata에서 표지 줄과 글 맨 앞의 표지를 지움<br>공급자 원문을 판정 전에 기록하는 자동 계측과 어댑터 기록 모두 적용<br>남는 안내문은 사용자에게 보낸 본문과 같음<br>표지가 없는 글과 문장 안에서 표지를 설명하는 프롬프트는 그대로 기록 |
 | Sentry 요청, 지역변수 | 전송 전 요청 정보 제거<br>지역 변수와 기본 개인정보 전송 안 함 |
 | 인프라 추적 | 등록 경로 템플릿과 허용된 기술 속성만 전송<br>본문, URL, 헤더, 예외 메시지, 이벤트와 링크 제외 |
 | 로그 | 구조화된 식별자와 메시지, 스택 기록<br>JSON 포매터 자체에는 원문을 제거하는 공통 정제 기능 없음 |

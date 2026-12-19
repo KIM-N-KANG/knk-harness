@@ -35,7 +35,7 @@ flowchart LR
 | 항목 | 비교 범위 |
 |---|---|
 | 기반 모델 | 아래 기반 모델 목록 |
-| 프롬프트 | `prompt/chat/general/CHAT-TEMPLATE.md` |
+| 프롬프트 | `prompt/chat/CHAT-TEMPLATE.md` |
 | 추론 강도 | `none`, `low`, `medium`, `high` |
 | 데이터 | test 데이터셋 |
 
