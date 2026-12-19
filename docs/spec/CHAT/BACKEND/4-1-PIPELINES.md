@@ -247,7 +247,7 @@ presigned PUT 1개
 | `user_input` | `string` | 요청의 `userInput` |
 | `summary` | `string` | 현재 요약<br>없거나 대화 요약이 꺼져 있으면 빈 문자열<br>요약과 원문은 같은 스냅샷에서 읽음 |
 | `user_source` | `string` | 요청의 `userSource`<br>없으면 필드 생략 |
-| `character_images` | `object[]` | 스토리 데이터의 인물 이미지 전체<br>`name`, `image_name`, `image_url` |
+| `character_images` | `object[]` | 스토리 데이터의 인물 이미지<br>`name`, `image_name`, `image_url`<br>업로드 위치를 발급한 턴은 사용자가 올린 사진(`characters/uploaded/` 경로)을 빼고(공식 계정 소유 오리지널은 유지), 발급하지 않은 턴은 전체 |
 | `main_events` | `object[]` | 스토리 데이터의 주요 사건 전체<br>이름은 AI 전달 이름, 설명과 핵심 문장은 치환 |
 | `target_main_event` | `object / null` | 채팅의 목표 사건과 진행 턴 수<br>스토리 데이터에서 ID로 찾고 없으면 현재 행의 이름으로 찾음 |
 | `occurred_main_event_names` | `string[]` | 거쳐온 사건 조인 행과 채팅에 저장된 이름 스냅샷의 합집합<br>스토리 데이터에 있는 이름만 표시 순서대로 전달 |
@@ -575,7 +575,11 @@ AI 응답에 차감 행 연결`"]
 flowchart LR
     A{"`**실시간 이미지 켬이고
 저장소 설정됨**`"} -->|아니오| Z["`**업로드 위치 없음**`"]
-    A -->|예| B["`**이미지 체험 예약**
+    A -->|예| U{"`**편집 원본으로 쓸
+인물 이미지 있음**
+오리지널은 올린 사진 포함`"}
+    U -->|아니오| Z
+    U -->|예| B["`**이미지 체험 예약**
 회원 또는 디바이스 카운터
 *PAYMENT*`"]
     B -->|예약 성공| C["`**비용 0**`"]
@@ -593,10 +597,11 @@ flowchart LR
     G -->|탈락| I["`**실시간 URL 제거, 이미지 환불**`"]
     classDef comp fill:#E8F2E8,stroke:#527A59,color:#182D1D
     classDef task fill:#F5D9C9,stroke:#B97450,color:#452B1D
-    class A,B,C,D,F,H,I,Z comp
+    class A,B,C,D,F,H,I,U,Z comp
     class E,G task
 ```
 
+- 사용자가 올린 사진(인물 이미지 URL 경로 `characters/uploaded/`)은 실시간 이미지 편집 원본으로 쓰지 않는다. 단, 공식 계정(`manyak.official-user-public-id`) 소유 스토리(운영 오리지널)는 우리가 만든 캐릭터라 올린 사진도 원본으로 계속 쓴다. 공식 계정 설정이 비어 있으면 오리지널도 올린 사진을 뺀다. 업로드 위치를 발급한 턴은 AI 요청의 `character_images`에서 올린 사진을 빼고, 인물 이미지가 올린 사진뿐이면 위치를 발급하지 않아 이미지 체험과 이프를 쓰지 않는다. 위치를 발급하지 않은 턴은 저장 이미지 표시를 위해 전체 목록을 싣는다.
 - 객체 키는 `chat-images/{채팅 공개 ID}/{턴 번호}-{UUID}.webp`다. 업로드 URL과 공개 URL은 HTTPS이고 443 이외 포트, 사용자 정보, fragment, 공백이 없어야 한다. 어기면 AI가 요청 자체를 거절한다. 재생성 턴은 UUID로 이전 파일과 구분한다.
 - 본문 마커에 발급한 CDN URL이 있고 객체가 존재할 때 성공으로 판정한다. 완료 이벤트의 이미지 목록에만 있는 URL은 성공이 아니다.
 - 실시간 경로의 URL 중 발급한 URL과 다르거나 객체가 없는 것은 본문 마커와 이미지 목록에서 제거한다. 인물 이미지 URL은 그대로 통과한다.
