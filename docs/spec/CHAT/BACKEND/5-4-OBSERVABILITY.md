@@ -91,7 +91,7 @@ AI 호출 1회마다 1행을 남긴다. 호출 전 `STARTED`로 적재하고 종
 | `input_token_count`, `output_token_count`, `retry_count` | AI 응답 `meta`, 음수는 0<br>`null`이면 덮어쓰지 않음 |
 | `prompt_versions` | AI 응답 `meta`<br>`null`이면 덮어쓰지 않음 |
 | `latency_ms` | 호출 시작부터 `completed` 수신까지<br>선택지와 요약은 응답 수신까지<br>`chat_image`는 본문 호출 시작부터 발급한 공개 URL이 실린 첫 `character_image` 이벤트 수신까지이고 그 이벤트가 없으면 `null` |
-| `error_code` | AI 구조화 오류는 AI 코드<br>그 외 본문은 `AI_STREAM_FAILED`, 선택지는 `AI_CHOICE_FAILED`<br>요약은 AI 호출 실패에만 `AI_COMPACT_FAILED`<br>공백만 있는 요약은 AI 호출 실패<br>`chat_image`는 본문 마커에 발급 URL이 없으면 `AI_IMAGE_MISSING`, 객체가 없거나 확인에 실패하면 `AI_IMAGE_NOT_FOUND`, 턴이 저장 전에 실패하면 `AI_IMAGE_TURN_FAILED` |
+| `error_code` | AI 구조화 오류는 AI 코드<br>그 외 본문은 `AI_STREAM_FAILED`, 선택지는 `AI_CHOICE_FAILED`<br>요약은 AI 호출 실패에만 `AI_COMPACT_FAILED`<br>공백만 있는 요약은 AI 호출 실패<br>`chat_image`는 본문 마커에 발급 URL이 없으면 `AI_IMAGE_MISSING`, 객체가 없거나 확인에 실패하면 `AI_IMAGE_NOT_FOUND`, 턴이 저장 전에 실패하면 `AI_IMAGE_TURN_FAILED`<br>위기 안내 턴의 검증 탈락은 `AI_IMAGE_SKIPPED_CRISIS_NOTICE` |
 | `sentry_event_id` | 본문 호출의 스트림 실패만 |
 
 **`chat_image` 행**
@@ -117,7 +117,7 @@ AI 호출 1회마다 1행을 남긴다. 호출 전 `STARTED`로 적재하고 종
 | 모든 API 요청 | 응답 종료<br>`api_request_completed`, 5xx는 `api_request_failed` | `endpoint`, `http_method`, `status_code`, `duration_ms`<br>SSE는 요청 디스패치가 끝나는 시점이라 스트림 전체 시간이 아님 |
 | AI 호출 | 호출 직전 `ai_call_started`, 종료 시 `ai_call_completed` | `feature`, `ai_call_log_id`<br>종료 시 `outcome`(`success`, `failure`), `duration_ms` |
 | 채팅 생성 | 저장 후<br>`chat_started` | `story_id`, `chat_id` |
-| 턴 저장 | 저장 확정 직후<br>`user_message_saved`, `ai_response_saved` | `chat_id`, `story_id`, `turn_number`<br>`message_length_bucket`, `ai_call_log_id`<br>`ai_response_saved`에는 `model_code`, `turn_cost`(차감한 이프, 체험과 게스트는 0), `long_response` |
+| 턴 저장 | 저장 확정 직후<br>`user_message_saved`, `ai_response_saved` | `chat_id`, `story_id`, `turn_number`<br>`message_length_bucket`, `ai_call_log_id`<br>`ai_response_saved`에는 `model_code`, `turn_cost`(차감한 이프, 체험과 게스트와 위기 안내 턴은 0), `long_response` |
 | 재생성 저장 | 교체 확정 직후<br>`ai_response_regenerated` | `chat_id`, `story_id`, `turn_number`, `ai_call_log_id`, `model_code`, `turn_cost`, `long_response` |
 | 스트림 실패 | AI 스트림 오류나 저장 오류<br>`ai_stream_failed` | `chat_id`, `story_id`, `ai_call_log_id`, `sentry_event_id` |
 | 생성 마감 | 연결과 무관한 생성 마감 도달<br>`chat_turn_timeout` | `chat_id`와 `worker_state`<br>`PENDING`, `RUNNING`, `SAVING`, `CANCELLED`, `FINISHED` 유지<br>`CANCELLED`는 생성 마감으로 종료<br>연결 종료로는 상태 전이 없음 |
@@ -172,7 +172,7 @@ AI 호출 1회마다 1행을 남긴다. 호출 전 `STARTED`로 적재하고 종
 | 지표 | 종류와 태그 | 의미 |
 |---|---|---|
 | `manyak.chat.turn.result` | Counter<br>`outcome`(`success`, `failure`, `rejected`)<br>`model_code`(청구 모델 코드, 스트림을 열기 전 거부는 `none`) | 이어쓰기와 재생성의 결과 분포<br>기존 `cancelled`는 과거 조회용 |
-| `manyak.chat.turn.refund` | Counter<br>`outcome`(`success`, `failure`) | 환불과 복원 결과<br>기동 시 두 시계열을 0으로 등록 |
+| `manyak.chat.turn.refund` | Counter<br>`outcome`(`success`, `failure`, `crisis_notice`) | 환불과 복원 결과<br>`crisis_notice`는 위기 안내 턴의 저장 뒤 환불 성공, 실패는 `failure`<br>기동 시 세 시계열을 0으로 등록 |
 | `manyak.chat.compact.result` | Counter<br>`outcome`(`saved`, `discarded`, `failed`, `disabled`) | 대화 요약 결과와 요약을 끈 채 요약 경계에 도달한 횟수<br>기동 시 `disabled` 시계열을 0으로 등록 |
 | `manyak.ai.call.duration` | Timer<br>`feature`, `outcome`(`success`, `failure`) | AI 호출 지연과 실패율<br>본문은 스트림 전체 시간을 측정 |
 | `chat.turn.queue` | 관측 스팬<br>기존 `outcome=cancelled`는 과거 조회용으로 유지<br>생성 마감 초과는 `failure`로 집계 | 백그라운드 작업 제출부터 시작까지의 대기 시간 |
@@ -267,7 +267,7 @@ Amplitude HTTP API로 비동기 발행한다. 분석 전송을 켜고 API 키가
 
 | 이벤트 | 시점 | 프로퍼티 |
 |---|---|---|
-| `server_chat_aiMessage_processed_succeeded` | 턴 저장 확정 | `chat_id`, `turn_number`, `is_regenerated`, `model_code`, `turn_cost`, `long_response`<br>`ending_id`는 도달 턴이고 현재 엔딩 행이 있을 때만 |
+| `server_chat_aiMessage_processed_succeeded` | 턴 저장 확정 | `chat_id`, `turn_number`, `is_regenerated`, `model_code`, `turn_cost`, `long_response`<br>위기 안내 턴의 `turn_cost`는 0<br>`ending_id`는 도달 턴이고 현재 엔딩 행이 있을 때만 |
 | `server_chat_aiMessage_processed_failed` | 저장 전 실패 | `chat_id`, `error_type`, `is_regenerated`, `model_code`, `long_response`<br>`turn_number`는 없음 |
 | `server_feedback_submission_processed_succeeded` | 피드백 커밋 | 없음 |
 | `server_feedback_submission_processed_failed` | 피드백 롤백 | `error_type` |

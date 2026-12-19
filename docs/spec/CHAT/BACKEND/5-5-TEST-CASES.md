@@ -68,6 +68,8 @@
 | 모델별 과금 | `AURORA` 채팅에서 회원 체험 잔여, 체험 잔여와 잔액 49, 체험 소진, `LITE`으로 변경 뒤 체험 잔여, `LITE`으로 변경 뒤 체험 소진 | 50 차감과 `model_tier=AURORA` 전달과 체험 카운터 유지, 402와 체험 카운터 유지, 50 차감, 체험 소모와 `model_tier=LITE` 전달, 20 차감 |
 | 프로모션 과금 | `LITE` 프로모션 0 진행 중에 회원 체험 잔여, 체험 소진과 잔액 0, 재생성, 게스트<br>`LITE` 프로모션 10 진행 중에 체험 잔여, 체험 소진<br>`AURORA` 프로모션 30 진행 중<br>시작 전, 종료 시각과 같은 시각, 해제 뒤 | 원장 행과 체험 카운터 변화 없이 진행하고 AI 응답의 `credit_transaction_id`는 `NULL`, 같은 결과, 같은 결과, 게스트 체험 예약<br>체험 소모, 10 차감<br>30 차감<br>모델 가격 규칙 그대로 |
 | 프로모션 경계와 진행 중 턴 | 프로모션 0 진행 중 시작한 턴이 종료 시각 뒤 저장, 프로모션 밖에서 시작한 턴이 설정 뒤 저장 | 시작 시점 가격 유지, 무료와 20 차감 그대로 |
+| 위기 안내 턴 과금 | `completed.turnKind`가 `CRISIS_NOTICE`인 회원 유료 턴, 회원 `LITE` 체험 턴, 게스트 턴<br>저장 트랜잭션이 개정 충돌로 롤백 | 턴 저장 뒤 환불(키 `refund:charge:{차감 행 ID}`)과 `credit_transaction_id` 유지, 체험 복원, 게스트 체험 복원과 모두 `refund{outcome=crisis_notice}` 1 증가와 `turn_cost` 0<br>실패 환불만 한 번 일어나고 `crisis_notice`는 늘지 않음 |
+| 턴 종류 판정 | `turn_kind` 이벤트와 `completed.turnKind`가 다름, `completed.turnKind` 없음, 모르는 값 | `completed` 값을 따름, `STORY`, `STORY` |
 | AI 요청의 식별자와 모델 코드 | 회원 턴, 게스트 턴(`AURORA` 저장), 재생성 | `user_id`는 공개 UUID와 `model_tier`는 청구 모델, `user_id`는 `null`과 `model_tier=LITE`, 요청 시점 모델 |
 | 생성 중 모델 변경 | AI 호출 중 `AURORA`에서 `LITE`으로 변경 뒤 완료, 변경 뒤 AI 실패 | 50 차감 유지와 `model_tier=AURORA`, 환불 50 |
 | AI 요청의 출력 분량 | 출력 분량을 켠 회원 채팅의 이어쓰기, 끈 상태에서 만든 턴을 켠 뒤 재생성, 출력 분량을 켠 게스트 채팅의 이어쓰기, 출력 분량을 끈 채팅의 이어쓰기 | `long_response=true`, `true`, `true`, `false`<br>`false`도 필드를 생략하지 않음 |
@@ -122,6 +124,7 @@
 | 재생성 경쟁 | 재생성 중 이어쓰기와 다른 재생성 요청 | 추가 요청은 409 `CHAT_TURN_IN_PROGRESS`<br>추가 과금과 AI 호출 없음 |
 | 선택지 | 마지막 턴, 현재 마지막 턴이 아닌 턴, 다른 채팅의 턴, 이미 있는 선택지, AI 실패 | 저장과 응답, 409, 409, AI 호출 없이 기존 값, 502 |
 | 선택지 경쟁 | AI 호출 중 재생성 커밋, 동시 호출 2건 | 409, 먼저 저장한 값 |
+| 위기 안내 턴 선택지 | 마지막 턴이 위기 안내 턴, 두 번 호출<br>재생성으로 이야기 턴이 됨, 다시 재생성으로 위기 안내 턴이 됨 | 200과 빈 배열, AI 호출과 저장 없음<br>선택지 생성, 다시 200과 빈 배열 |
 | 요약 범위 안 대상의 재생성 | 요약 끝 턴이 10이고 턴이 10개인 채팅의 재생성 | `summary` 빈 문자열, `history`는 1~9번째 턴 원문, `user_input`은 10번째 턴 입력 |
 | 요약 범위 밖 대상의 재생성 | 요약 끝 턴이 10이고 턴이 12개인 채팅의 재생성 | `summary`는 저장한 요약이고 `history`는 11번째 턴만 |
 | 요약 범위 안 대상의 선택지 | 요약 끝 턴이 10이고 턴이 10개인 채팅의 선택지 생성 | `summary` 빈 문자열, `history`는 1~9번째 턴 원문, `user_input`과 `ai_output`은 10번째 턴<br>저장된 요약 유지 |
@@ -145,6 +148,7 @@
 | 이미지 호출 기록 적재 | 업로드 위치 발급 성공<br>미발급(끔, 저장소 미설정, 게스트 체험 소진, presign 예외) | `feature=chat_image`, `STARTED` 행 하나<br>`chat_image` 행 없음 |
 | 이미지 호출 성공 기록 | 발급 URL 마커와 객체 존재, 발급 URL이 실린 `character_image` 이벤트가 시작 1.2초 뒤 도착 | `SUCCEEDED`, `latency_ms` 1200, `turn_number`가 저장된 턴 번호, `chat_id`가 채팅 공개 ID, 토큰 컬럼 `null` |
 | 이미지 호출 실패 기록 | 마커에 발급 URL 없음<br>객체 없음<br>턴이 저장 전에 스트림 실패 | `FAILED`와 `AI_IMAGE_MISSING`<br>`FAILED`와 `AI_IMAGE_NOT_FOUND`<br>`FAILED`와 `AI_IMAGE_TURN_FAILED`, `turn_number` `null` |
+| 위기 안내 턴 이미지 | 업로드 위치를 발급한 위기 안내 턴에서 마커 없음 | `FAILED`와 `AI_IMAGE_SKIPPED_CRISIS_NOTICE`, 이미지 체험 복원 |
 | 이미지 이벤트 없음 | 검증은 통과했지만 발급 URL이 실린 `character_image` 이벤트가 없음 | `SUCCEEDED`, `latency_ms` `null` |
 | 이미지 기록 실패 격리 | `chat_image` 행 적재 또는 전이가 예외 | 턴 저장과 `completed` 정상, 이미지 처리 결과 그대로, WARN 로그 |
 
