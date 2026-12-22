@@ -32,7 +32,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    Menu["상세 옵션의 작성자 차단하기"] --> Member{"회원인가"}
+    Menu["상세 옵션의 제작자 차단하기"] --> Member{"회원인가"}
     Member -->|아니오| Login["로그인 화면"]
     Login -->|로그인 완료| Detail["같은 상세"]
     Member -->|예| Confirm["옵션을 닫고 차단 확인"]
