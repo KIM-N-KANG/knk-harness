@@ -25,3 +25,40 @@ flowchart TD
 4. 전송하지 않고 닫으면 원래 화면을 유지한다. 다시 열면 사유 미선택과 빈 상세로 시작한다.
 
 전송 중 바깥 탭이나 닫기 조작으로 시트를 닫지 않는다. 뒤로가기의 공용 오버레이 처리는 플랫폼 셸 규칙을 따른다.
+
+<br>
+
+### 3-2-2 작성자 차단
+
+```mermaid
+flowchart TD
+    Menu["상세 옵션의 작성자 차단하기"] --> Member{"회원인가"}
+    Member -->|아니오| Login["로그인 화면"]
+    Login -->|로그인 완료| Detail["같은 상세"]
+    Member -->|예| Confirm["옵션을 닫고 차단 확인"]
+    Confirm -->|취소| Detail
+    Confirm -->|차단하기| Lock["상세 조작 잠금"]
+    Lock --> Result{"결과"}
+    Result -->|성공| Back["성공 안내와 이전 화면 복귀"]
+    Back --> Lists["그 작성자의 스토리가 빠진 목록"]
+    Result -->|차단할 수 없는 작성자| Refused["차단 불가 안내"]
+    Result -->|그 밖의 실패| Failed["실패 안내"]
+    Refused --> Detail
+    Failed --> Detail
+```
+
+<br>
+
+### 3-2-3 차단 해제
+
+```mermaid
+flowchart TD
+    List["차단 목록"] -->|차단 해제| Row["해당 항목 잠금"]
+    Row --> RowResult{"결과"}
+    RowResult -->|성공| Removed["항목 제거와 성공 안내"]
+    RowResult -->|실패| Kept["항목 유지와 실패 안내"]
+    Blocked["차단한 작성자의 스토리 안내"] -->|차단 해제하기| Button["버튼 잠금"]
+    Button --> StoryResult{"결과"}
+    StoryResult -->|성공| Reload["성공 안내와 같은 상세 조회"]
+    StoryResult -->|실패| Stay["안내 화면 유지와 실패 안내"]
+```
